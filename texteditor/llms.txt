@@ -1,0 +1,125 @@
+# TextEditor Studio — EmEditor-Grade Large-File, CSV & Regex Web Editor
+
+A local-first browser text, log, and CSV workbench at https://texteditor.8020lab.com/.
+It runs 100% client-side with zero outbound network requests, zero sign-in, virtualized 100,000+ line rendering, RFC-4180 CSV/TSV cell-selection mode, live regex filtering, batch replace pipelines, side-by-side LCS diff compare, and safe JSON macros.
+
+An AI agent or developer can drive TextEditor Studio in four ways.
+
+## 1. Browser Automation API (`window.textEditor`)
+
+Open https://texteditor.8020lab.com/ and wait for `window.textEditor`.
+
+```js
+// Load text into the active tab (or a new tab)
+textEditor.load("id,region,amount\n1,US,42.5\n2,EU,18.0\n3,US,99.5", {
+  name: "sales.csv",
+  mode: "csv",
+  delimiter: ","
+});
+
+// Live regex or negative filter
+textEditor.setFilter("ERROR|502", { regex: true, matchCase: true, invert: false });
+
+// Batch Find & Replace pipeline
+textEditor.batchReplace([
+  { find: "\\s+$", replace: "", regex: true, matchCase: false },
+  { find: "WARN", replace: "WARNING", regex: false, matchCase: true }
+]);
+
+// Compute CSV column statistics (0-based column index)
+const stats = textEditor.csvStats(2);
+// => { column, colIdx, count, nonEmpty, unique, sum, avg, min, max, numericCount }
+```
+
+Available methods and properties:
+
+- `textEditor.load(text, opts?)`: loads a string into the active tab (or creates a tab when `opts.newTab` is true). Supports `{ name, mode, syntax, delimiter, eol, newTab }`. Pushes an Undo step.
+- `textEditor.export()`: returns a JSON snapshot of the workspace (`activeTabId`, `theme`, `mode`, `text`, `lines`, `eol`, `syntax`, `delimiter`, `bookmarks`, `filter`, `batchRules`, `macroSteps`, `tabs`).
+- `textEditor.link()`: returns a full `#d=<base64url>` share URL encoding the active document and settings.
+- `textEditor.getLines(opts?)`: returns the active tab's line array (pass `{ filtered: true }` for currently visible filtered lines).
+- `textEditor.setMode(mode)`: switches view mode (`'text' | 'csv' | 'diff'`).
+- `textEditor.setFilter(query, opts?)`: sets the live non-destructive filter (`{ regex, matchCase, invert, logic, rules }`) and returns `{ matched, total }`.
+- `textEditor.replaceAll(find, rep, opts?)`: runs Find & Replace (`{ regex, matchCase, escapes }`) on the active document and returns `{ count }`.
+- `textEditor.batchReplace(rules)`: runs an ordered array of `{ find, replace, regex, matchCase, enabled }` rules in one Undo transaction and returns `{ totalReplacements, perRule }`.
+- `textEditor.sort(kind)`: sorts lines by `'asc' | 'desc' | 'num-asc' | 'num-desc' | 'len-asc' | 'len-desc' | 'ipv4' | 'reverse' | 'shuffle'`.
+- `textEditor.dedupe(opts?)`: removes duplicate lines (`{ ignoreCase }`) preserving first occurrence and returns `{ removed, remaining }`.
+- `textEditor.csvStats(colIdx?)`: calculates `count`, `nonEmpty`, `unique`, `sum`, `avg`, `min`, `max`, and `numericCount` for the column.
+- `textEditor.compareTabs(idA, idB)`: opens side-by-side LCS Diff Compare between two tabs (by tab id, index, or name) and returns `{ added, removed, modified, unchanged, hunks }`.
+- `textEditor.generateStressFile(n = 100000)`: creates a new tab populated with `n` structured lines to benchmark virtualized scrolling and filtering; returns `{ count, elapsedMs, tabId }`.
+- `textEditor.runMacro(steps)`: executes a safe structured JSON macro pipeline (no dynamic code execution) and returns `{ executed, results }`.
+- `textEditor.undo()` / `textEditor.redo()`: steps through the active tab's undo/redo history.
+- `textEditor.setTheme(mode)`: sets `'dark' | 'light' | 'auto'`.
+- `textEditor.docs`: `'/llms.txt'`.
+
+## 2. Stateless Share Links (`#d=<base64url>`)
+
+Encode a JSON payload `{ name, text, mode, syntax, delimiter, eol, filterQuery, filterCase, filterRegex, filterInvert }` as UTF-8, convert to URL-safe base64 (`-` and `_`, no `=` padding), and open:
+
+    https://texteditor.8020lab.com/#d=<base64url>
+
+Opening the link hydrates the document locally in the browser with full HTML escaping and zero server storage.
+
+## 3. Batch Replace & Safe Macro JSON Schemas
+
+### Batch Replace Rules Schema
+```json
+[
+  { "find": "(\\d{4})-(\\d{2})-(\\d{2})", "replace": "$2/$3/$1", "regex": true, "matchCase": false, "enabled": true },
+  { "find": "\\t+", "replace": ",", "regex": true, "matchCase": false, "enabled": true }
+]
+```
+
+### Safe Macro Pipeline Schema
+Macros run exclusively via a deterministic command dispatcher without dynamic code execution. Supported `op` values:
+
+```json
+[
+  { "op": "trim" },
+  { "op": "removeEmpty" },
+  { "op": "replaceAll", "find": "foo", "replace": "bar", "regex": false, "matchCase": true },
+  { "op": "batchReplace", "rules": [{ "find": "\\s+", "replace": " ", "regex": true }] },
+  { "op": "setFilter", "query": "ERROR", "regex": false, "matchCase": true, "invert": false },
+  { "op": "extractFiltered" },
+  { "op": "sort", "kind": "asc" },
+  { "op": "dedupe", "ignoreCase": false },
+  { "op": "case", "kind": "upper" },
+  { "op": "codec", "kind": "json-pretty" },
+  { "op": "affix", "prefix": "[LOG] ", "suffix": "" },
+  { "op": "numberLines" },
+  { "op": "columnOp", "action": "insert", "startCol": 1, "endCol": 5, "text": "# " }
+]
+```
+
+## 4. Companion Local MCP Server Kit
+
+Open the **Macros & MCP** drawer to download `texteditor-mcp.mjs`, a zero-dependency Node.js JSON-RPC 2.0 stdio MCP server exposing:
+- `filter_lines` — plain, regex, case-sensitive, and inverted line filtering
+- `batch_replace` — ordered multi-rule find & replace pipeline with capture groups
+- `csv_stats` — RFC-4180 CSV/TSV column statistics (`count`, `nonEmpty`, `unique`, `sum`, `avg`, `min`, `max`)
+- `sort_dedupe` — sorting (`asc`, `desc`, `num-asc`, `num-desc`, `len-asc`, `len-desc`, `ipv4`, `reverse`), deduplication, trim, and empty-line removal
+- `diff_texts` — line-level LCS diff with added/removed counts and hunks
+
+Register with Claude Code:
+
+    claude mcp add texteditor -- node ./texteditor-mcp.mjs
+
+Or add to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "texteditor": {
+      "command": "node",
+      "args": ["./texteditor-mcp.mjs"]
+    }
+  }
+}
+```
+
+## Keyboard Shortcuts
+
+- `Ctrl/Cmd+K`: Command Palette
+- `Ctrl/Cmd+F` / `Ctrl/Cmd+H`: Open Find & Replace / Batch drawer
+- `Ctrl+G`: Jump to Line
+- `F2` / `Shift+F2`: Next / Previous Bookmark
+- `Ctrl/Cmd+Z` / `Ctrl/Cmd+Y`: Undo / Redo

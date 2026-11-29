@@ -1,0 +1,142 @@
+# Sketch board
+
+A drawing board for flow diagrams: boxes, decision diamonds, right-angle arrows and labels. It runs entirely in the
+browser. Nothing is sent to a server, there is no sign-in, and a drawing is saved in the visitor's own browser.
+
+An AI tool can use it in two ways.
+
+## 1. With a browser: one call places the whole drawing
+
+Open https://sketch.8020lab.com/ and wait for `window.sketch`. Then, in the page:
+
+    sketch.load({
+      boxes: [
+        { id: "client", text: "Client", row: 0, col: 0 },
+        { id: "api",    text: "API: checks the key", row: 0, col: 1 },
+        { id: "ready",  text: "Replica ready?", row: 0, col: 2, decision: true },
+        { id: "cold",   text: "Cold start", row: 1, col: 2 },
+        { id: "model",  text: "Model server", row: 2, col: 0, star: true }
+      ],
+      arrows: [
+        { from: "client", to: "api" },
+        { from: "api", to: "ready" },
+        { from: "ready", to: "cold", label: "no" },
+        { from: "ready", to: "model", label: "yes" }
+      ],
+      labels: [ { x: 300, y: 30, text: "p95 under 2 s" } ]
+    })
+
+It returns the drawing as the board now holds it (the same value as `sketch.export()`).
+
+Other calls:
+
+- `sketch.export()`: the drawing in the format above, with each box's flow number as its id.
+- `sketch.link()`: a share link holding the whole drawing (see 2).
+- `sketch.svg()`: the drawing as a standalone SVG string, cut to the drawing with a 12 pixel margin ("" when the board is empty).
+- `sketch.tidy()`, `sketch.autoSpace()`, `sketch.autoSize()`, `sketch.center()`: the Layout buttons. Each returns the export.
+- `sketch.fit()`: zooms the view so the whole drawing is on screen. It moves nothing.
+- `sketch.path()`: the boxes the flow passes through, in order, as "number title".
+- `sketch.flip(id)`: sends the flow down the next arrow of a gate (id is the box's flow number); returns the new path.
+- `sketch.play()`, `sketch.stop()`: animate the path on the board.
+- `sketch.clear()`: empties the board.
+- `sketch.scheme()`: "light" or "dark", whichever is showing. `sketch.scheme("light")` or `sketch.scheme("dark")` picks one and keeps it in this browser; `sketch.scheme("auto")` follows the system again. `sketch.svg()` and Screenshot are drawn in the colors showing; Print is always on light paper.
+- `sketch.keys()`: `{ context, label, strip, all }`. `strip` is what the foot of the board shows now, the few keys that matter most for what is selected, each `{ key, does }`; `all` is every key the board answers to, each `{ id, does, keys, group }`. Keys are written as on a PC: "Mod" is Ctrl there and Cmd on a Mac.
+
+Every change is one Undo step for the person at the board.
+
+## 2. Without a browser: a share link
+
+Build the same JSON, encode it as UTF-8, then base64url (`-` and `_`, no `=` padding), and give the person
+
+    https://sketch.8020lab.com/#d=<base64url of the JSON>
+
+Opening the link puts the drawing on their board. If their board already holds a different drawing they are asked first.
+
+## A grid: let the board do the layout
+
+When the positions do not matter, send the structure with `grid: true` and the board sets every size and place:
+
+    sketch.load({
+      grid: true,
+      boxes: [
+        { id: "1", text: "App: 32 ask at once", row: 0, col: 0 },
+        { id: "2", text: "Read the request: every word, every time", row: 0, col: 1 },
+        { id: "3", text: "Cache: keeps the shared part", row: 1, col: 1, star: true }
+      ],
+      arrows: [ { from: "1", to: "2" }, { from: "2", to: "3", label: "read once" } ],
+      labels: [ { text: "The shared part of every request is read once" }, { text: "Measured:" }, { text: "first reply 256 ms → 56 ms" } ]
+    })
+
+Rows run 0 to 2 and columns 0 to 4, one box to a cell; boxes carry no x, y, w or h. Row 0 is the main path; what explains a
+step hangs under it in the same column. Keep a box title under 24 characters. Labels carry words only: the first is the
+title (top left), the rest are short lines for the top right corner (30 characters each reads best). An arrow keeps its
+`label` only when it runs between rows, or along a row past a box in between (that one is drawn over the top). The same JSON works in a share link (see 2).
+
+## Keeping drawings
+
+Under the board, "Save to library" keeps the drawing by name in the visitor's browser (`localStorage.i1lib`), "Save as
+file" writes it to a `.sketch.json` file (the format below, with `name` and `saved`), and "Open a file" reads such a
+file back onto the board. `sketch.load` accepts the content of that file as it is.
+
+## The format
+
+- The board is 760 wide and 440 tall, origin top left, x to the right, y down. A larger drawing loads and the view
+  zooms out to show it, but staying inside 760 by 440 is best.
+- **boxes**: `id` (any string, unique; defaults to the position in the list, from 1), `text`, and a place: either
+  `x`, `y` (top left corner) or `row`, `col` (a grid: col steps 188, row steps 104, from x 20, y 46).
+  Optional: `w` (default 148), `h` (default 64), `decision: true` (a diamond), `star: true` (the box that matters
+  most), `collapsed: true` (its child steps are folded away), `gate` (which leaving arrow the flow takes, from 0),
+  `number` (a place in the count set by hand: boxes that have one are numbered first, in that order, as 1, 2, 3;
+  every other box follows by the flow).
+- **text** of a box: "Title" or "Title: detail". Several details are split with ";" ("Queue: bounded; sheds load").
+  Details wrap to the box width; `sketch.autoSize()` makes boxes tall enough for their words.
+- **arrows**: `{ from, to }` by box id, optional `label` (written beside the arrow), `both: true` (an arrowhead at each end) and `over: true` (route over the
+  top of the drawing, for a return arrow). `[from, to]` and `[from, to, label]` also work. The board routes every
+  arrow itself in right angles; do not supply points. A free arrow is `{ x1, y1, x2, y2 }`.
+- **labels**: `{ x, y, text }`, x and y being the left end of the text baseline.
+- **pens**: freehand lines, each a list of `[x, y]` points.
+
+## Rules the board applies (so the result holds no surprises)
+
+- **Numbering** follows the flow. Rows are taken top to bottom; the boxes of a row are main-line steps, numbered left
+  to right: 1, 2, 3, 4. A second row carries on: 5, 6. A box that an arrow leads down to from a main-line box, standing
+  under it, is a child step: 4.1, 4.2. Lay the happy path out in rows and hang each exception under its step.
+- **Wrap**: an arrow from the last box of one row to the first box of the next goes down, back along the gap between
+  the rows and into the box from above. When boxes stand in that gap (child steps under the first row), it runs out the
+  side and down the margin instead. Leave at least 16 pixels of clear space above the second row for it.
+- A label rides with what it sits beside: an arrow within 14 pixels of it, else the nearest box within 24. Move or resize
+  the box and the label keeps its place. A label further from both (a title) stays where it is.
+- **Decisions**: an arrow joins a diamond at one of its four points: the right point for a shape to its right, the
+  bottom point for one below. When the other shape is not level with that point the arrow steps across in right angles.
+- Two arrows never share a line out of a box: when the top or bottom of a box already holds an arrow, the next one
+  leaves by the side, or a quarter of the way along the same edge.
+- **Gates and Play**: a box with two or more arrows leaving it is a gate. Its arrows are ranked: next main-line step
+  first, then child steps, then arrows leading back. Play follows the first unless the gate is flipped, so an
+  untouched drawing plays the happy path.
+- **Tidy** (`sketch.tidy()`) joins a loose arrow end to a box within 40 of it and removes an arrow that still has a
+  loose end or repeats another, so do not rely on free arrows surviving it.
+- **Room for labels**: Tidy and Auto space center an arrow's label on its arrow when a box covers it, and move the
+  boxes beyond that arrow apart when the arrow is shorter than the label, as far as the board has room. A label beside
+  a box that the next box covers gets room the same way.
+- **Auto space applies to everything**: labels keep their place on their arrow or beside their box, and what rides
+  with nothing (a title, a free arrow, a pen line in the open) moves with the box nearest to it. A title above the
+  drawing that starts within 60 of its left edge is lined up with that edge.
+- Boxes are never moved by `load`. Arrows between boxes are re-routed whenever a box moves.
+
+## Game (on by default; the Game checkbox in the Arrange panel turns it off)
+
+Under the board a strip shows a level, XP and a bar to the next level (100 XP a level), and a "Readable diagram"
+checklist that turns green as the drawing meets it: every shape is named; every shape is joined by an arrow; every
+decision has two labeled exits (met when there is no decision); nothing overlaps. XP is paid for structure, each piece
+once: 10 a named shape, 10 a pair of shapes joined by an arrow, 5 a labeled arrow, 15 a decision with two labeled exits,
+and 50 once per drawing when the whole checklist is green with three or more shapes. Each count pays only above the
+highest it has reached, so Undo, Redo, renaming, moving, deleting, and a shape drawn in place of a deleted one pay
+nothing; `sketch.load` and a share link pay nothing either. Clearing a finished drawing starts a new one (Undo back to
+it pays nothing). The game only reads the drawing: the tools, the keys, `window.sketch`, the share link and every export
+are the same with it on or off, and nothing about it is sent anywhere. It is kept in this browser:
+`localStorage.i1boardgame` ("0" when off) and `localStorage.i1boardxp` (the XP and, per board, the highest counts).
+
+## For the person at the board
+
+Tools: Box (B), Decision (D), Arrow (A), Label (T), Move (M), Pen (P), Star (S), Number (N), Pan (H). A shape that is clicked shows what it can do in a short row of buttons beside it: a box offers Name, Detail, Arrow to… (then click the box the arrow goes to), Make it a decision, Star and Delete; an arrow offers Label, Turn round and Delete; a label offers Edit and Delete. To remove something, click it
+with Move and press Delete; Ctrl+Z undoes and Ctrl+Y redoes. F2 edits the selected box or label, and on a selected arrow writes its label. A click on an arrow with Arrow or Label writes a label on it, or edits the label it has. Ctrl+plus or Enter adds the next box to the right with its arrow; Ctrl+minus adds it below; Shift+Enter adds a box before the selected one; Ctrl+Enter or Insert adds a decision. The arrow keys nudge the selected box (Shift: by 1). Pasting two or more lines of text draws them as boxes joined in a row, each indented line a child step under the line above it. The strip along the foot of the board names what is selected and the few keys that matter most for it; a key shown there as a button can be clicked. Holding Alt, Ctrl or Cmd for a moment lists every key that goes with it. The sun and moon button switches light and dark. Ctrl or Cmd+K lists every command by name, ? shows every key, F8 plays, Shift+1 fits the drawing and Shift+0 is 100%. Alt+an arrow key moves to the box on that side, drawing the arrow, and adds a box there when there is none; the + handles on the selected box do the same with a click. A drag on empty board moves the view. With an arrow selected, R turns it round, then makes it two-way, then puts it back. In the Box, Decision and Move tools a click on a box selects it and a drag moves it; a double click opens its text at the detail line (its name first, when it has none). Screenshot saves a PNG; Print (or Ctrl/Cmd+P) prints that same picture alone on one landscape page; Share link copies a link. Number (N): click the boxes in the order of the path and each takes the next number (shown in bold); a box clicked again moves to the end of the count; boxes not clicked follow by the flow; Auto numbers puts the automatic numbering back. The canvas: at 100% the layout tools (Auto size, Auto space, Same size, Tidy arrows, Center) and new boxes keep to the board, 760 wide. Zoom out and the canvas grows to what the view shows, and it stays that large when the zoom goes back to 100%, so a wide drawing is not squeezed; Fit all shows the whole drawing.

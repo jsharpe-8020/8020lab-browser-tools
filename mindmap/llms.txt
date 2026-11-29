@@ -1,0 +1,115 @@
+# Mindmap
+
+A keyboard-driven mind map and flowchart page. It runs entirely in the browser. Nothing is sent to a server, there is no
+sign-in, and a map is saved in the visitor's own browser.
+
+An AI tool can use it in two ways.
+
+## 1. With a browser: one call places the whole map
+
+Open https://mindmap.8020lab.com/ and wait for `window.mindmap`. Then, in the page:
+
+    mindmap.load({
+      name: "Trip to Lisbon",
+      layout: "radial",              // radial | right | left | org | tree
+      theme: "ocean",                // classic (MindJet Blue) | ocean | forest | sunset | mono | bold | cw_comp | cw_analog | cw_triad | cw_split | cw_tetrad | cw_square | cw_mono | dyt1 | dyt2 | dyt3 | dyt4 | brand
+      topics: [
+        { id: "c",  text: "Trip to Lisbon" },                           // the first topic with no parent is the central topic
+        { id: "f",  text: "Flights", parent: "c", priority: 1 },
+        { id: "f1", text: "Compare prices", parent: "f", progress: 50 },
+        { id: "h",  text: "Hotel", parent: "c", tags: ["book"], notes: "Near the station." },
+        { id: "w",  text: "Pack warm layers", parent: "c", kind: "callout" },
+        { id: "x",  text: "Ideas", kind: "float", x: 400, y: 260 }       // a free-standing topic
+      ],
+      relations: [ { from: "f1", to: "h", label: "before" } ],          // curved lines between any two topics
+      boundaries: [ "f" ]                                              // an outline around a topic and its branch
+    })
+
+It returns the map as the page now holds it (the same value as `mindmap.export()`).
+The same call takes an indented outline (a string, one topic per line, a tab or two spaces per level) or a nested object
+`{ text, children: [ { text, children } ] }`.
+
+Other calls:
+
+- `mindmap.export()`: the map in the format below.
+- `mindmap.link()`: a share link holding the whole map (see 2).
+- `mindmap.svg()`: the map as a standalone SVG string.
+- `mindmap.outline()`: the map as an indented text outline.
+- `mindmap.add(parentId, text)`: adds a subtopic (the central topic when parentId is null) and returns its id.
+- `mindmap.select(id)`, `mindmap.selected()`, `mindmap.layout(name)`, `mindmap.theme(name)`, `mindmap.themes()`, `mindmap.scheme("light" | "dark" | "auto")`, `mindmap.fit()`.
+- `mindmap.brand(paletteOrCss)`: builds and applies a contrast-safe custom brand color template from a palette object `{ name, mode, style, paper, card, ink, root, a2, branches }` or pasted CSS/HTML/SVG/Tailwind `oklch()`/`rgb()`/`hsl()`/`hwb()`/hex/named-color string (one Undo step).
+- `mindmap.extractColors(text)`: extracts a contrast-safe brand palette from website CSS, HTML, meta `theme-color`, SVG, Tailwind `oklch()`, `rgb()`, `hsl()`, `hwb()`, named colors, or hex/palette codes without changing the map.
+- `mindmap.wheel(baseColorOrHue, harmony, opts)`: builds and applies a contrast-safe color wheel combination theme (`comp` | `analog` | `triad` | `split` | `tetrad` | `square` | `mono`) from any base hex/CSS color or hue angle `0–359` (one Undo step). Optional `opts`: `{ mode?: "auto" | "light" | "dark", style?: "soft" | "solid", name?: string }`.
+- `mindmap.harmonyColors(baseColorOrHue, harmony, opts)`: returns the generated color wheel palette object without changing the map (same `opts` as `mindmap.wheel`).
+- `mindmap.topics()`: every visible topic with its place and size on the canvas: `{ id, text, x, y, w, h }`.
+- `mindmap.undo()`, `mindmap.redo()`.
+- `mindmap.clear()`: replaces every topic, line and boundary with one fresh central topic, keeping the layout, theme and title (one Undo step; no confirmation is asked). Does nothing on a map that is only its central topic.
+- `mindmap.keys()`: what the keyboard can do with the current selection: `{ context, label, actions: [ { id, label, keys } ] }`.
+  Use it to tell the person which key does what they asked for; build the map itself with `mindmap.load`.
+- `mindmap.docs`: the address of this file.
+
+Every change is one Undo step for the person at the page. Topic places are worked out by the page: do not supply x and y
+for a topic in a tree; only floating topics and flowchart shapes carry them.
+
+The most common map is a tree that opens to the right: give `layout: "right"`, one topic with no parent, main topics as
+its children and details under them. Keep a topic to a few words; put sentences in `notes`.
+
+## 2. Without a browser: a share link
+
+Build the same JSON, encode it as UTF-8, then base64url (`-` and `_`, no `=` padding), and give the person
+
+    https://mindmap.8020lab.com/#d=<base64url of the JSON>
+
+Opening the link puts the map on their page. If their page already holds a map with work in it they are asked first.
+
+## The format
+
+- **topics**: an array. Each topic has `id` (any string, unique) and `text`. Optional: `parent` (the id of the topic it hangs
+  from), `notes`, `tags` (strings; "group:name" groups them in the index), `priority` (1 to 9), `progress` (0 to 100),
+  `icons` (numbers 1 to 9), `collapsed` (its subtopics are folded away), `layout` (right | left | org | tree: this branch
+  only), `kind`.
+- **kind**: none for a mind map topic; `callout` (a bubble on its parent); `float` (free-standing, with `x` and `y`, the
+  centre of the topic); `step`, `decision` and `end` (flowchart shapes, with `x` and `y`).
+- **relations**: `{ from, to, label }` between any two topic ids.
+- **boundaries**: topic ids; each draws an outline around that topic's branch.
+- **connectors**: `{ from, to, label }` between flowchart shapes. The page routes them in right angles and keeps them
+  attached when shapes move; do not supply points.
+- **brand** (required when `theme: "brand"`): `{ name, mode, style, paper, card, ink, root, a2, branches }` where `mode` is
+  `"auto" | "light" | "dark"`, `style` is `"soft" | "solid"` (default `"soft"` tinted pills), and colors are `#rrggbb` hex
+  strings (`branches` is 1 to 8 colors). Omitting `brand` when `theme: "brand"` falls back to `"classic"`. You can also
+  pre-fill Brand Colors Setup via `#brand=<base64url JSON>`.
+- Mind map topics and flowchart shapes can share one map.
+
+## A flowchart
+
+    mindmap.load({
+      topics: [
+        { id: "s", text: "Start", kind: "end",      x: 0,   y: 0 },
+        { id: "a", text: "Read the file", kind: "step", x: 200, y: 0 },
+        { id: "d", text: "Valid?", kind: "decision", x: 420, y: 0 },
+        { id: "o", text: "Save", kind: "step",       x: 640, y: 0 },
+        { id: "e", text: "Report the error", kind: "step", x: 420, y: 140 }
+      ],
+      connectors: [
+        { from: "s", to: "a" }, { from: "a", to: "d" },
+        { from: "d", to: "o", label: "Yes" }, { from: "d", to: "e", label: "No" }
+      ]
+    })
+
+## For the person at the page
+
+A whole map can be built from the keys. Alt with an arrow key (Option on a Mac) goes to the neighbor on that side and makes
+one where there is none: on a right-hand tree, Alt+Right goes to the first subtopic or adds one, Alt+Down goes to the next
+sibling or adds one after the last, Alt+Left goes back to the parent. It works while typing, so the usual rhythm is: type,
+Alt+arrow, type. On a flowchart shape Alt+arrow joins the neighbor that way with a connector, or adds a step there.
+
+Enter adds a topic below the selected one (on a flowchart shape, a step to the right already connected); Shift+Enter adds
+one above (a step to the left); Insert or Ctrl+Enter adds a subtopic (a decision on a flowchart shape); F2 or Space edits;
+the arrow keys move the selection (on a flowchart shape they nudge it); Tab goes to the next topic; Delete removes; Ctrl+Z
+and Ctrl+Y undo and redo. F4 shows one branch alone, F3 focuses on it, F8 walks through the map topic by topic. Paste an
+indented outline with Ctrl+V to build a whole branch. Drag a topic onto another to move its branch.
+
+The line under the canvas names what is selected and the keys that act on it. Holding Alt or Ctrl (Option or Cmd) for a
+moment lists every key that goes with it for that selection. Ctrl+K opens the command list and ? shows every key, with
+the ones that have nothing to act on shown faint. Where a browser keeps a key for itself (Ctrl+T, F3, Ctrl+D and the
+like) a second key always works and is shown on the sheet. A new map starts with the layout last chosen in the panel.
