@@ -4,14 +4,14 @@
 
 UiPath gave the web `bpmn.uipath.com`. Every SaaS, data, fintech, or engineering company can ship:
 
-- **`texteditor.<yourdomain>.com`** — Large-file, CSV, regex, diff, and column-edit workbench
-- **`sketch.<yourdomain>.com`** — Keyboard-driven flow diagram board
-- **`mindmap.<yourdomain>.com`** — Mind map & flowchart studio with custom brand-color theming
+- **`texteditor.<yourdomain>.com`**: Large-file, CSV, regex, diff, and column-edit workbench
+- **`sketch.<yourdomain>.com`**: Keyboard-driven flow diagram board
+- **`mindmap.<yourdomain>.com`**: Mind map & flowchart studio with custom brand-color theming
 
 Each tool is **one static HTML file** with **zero backend**, **zero sign-in**, **zero trackers**, browser-enforced `connect-src 'none'`, and a built-in `/llms.txt` + JavaScript API so AI tools can generate diagrams, mind maps, and `#d=` share links directly.
 
 > **Why host these on your own domain?**
-> Employees and customers routinely paste sensitive CSVs, JSON logs, and architecture diagrams into random ad-filled web utilities. Hosting zero-network workspaces on your own subdomain eliminates that Shadow IT leak and gives prospects a branded utility they actually bookmark.
+> Employees and customers routinely paste sensitive CSVs, JSON logs, and architecture diagrams into random ad-filled web utilities. Hosting zero-network workspaces on your own subdomain eliminates that Shadow IT leak and gives prospects a branded utility they keep bookmarked.
 
 ---
 
@@ -19,9 +19,9 @@ Each tool is **one static HTML file** with **zero backend**, **zero sign-in**, *
 
 | Tool | Live Demo | What It Does | AI Interface |
 |---|---|---|---|
-| **TextEditor** | [texteditor.8020lab.com](https://texteditor.8020lab.com/) | Virtualized 100k+ line editor, RFC-4180 CSV cell mode, regex/batch replace, box/column edit, side-by-side diff, JSON macro recorder | [`/llms.txt`](https://texteditor.8020lab.com/llms.txt) · `window.textEditor` · `#d=` |
-| **Sketch** | [sketch.8020lab.com](https://sketch.8020lab.com/) | Flowcharts, decision diamonds, right-angle auto-routing, animated path playback, SVG/PNG export | [`/llms.txt`](https://sketch.8020lab.com/llms.txt) · `window.sketch` · `#d=` |
-| **Mindmap** | [mindmap.8020lab.com](https://mindmap.8020lab.com/) | Radial, tree, org, and flowchart layouts, outline paste, `#brand=` palette extraction, SVG/PNG export | [`/llms.txt`](https://mindmap.8020lab.com/llms.txt) · `window.mindmap` · `#d=` |
+| **TextEditor** | [texteditor.8020lab.com](https://texteditor.8020lab.com/) | Virtualized 100k+ line editor, RFC-4180 CSV cell mode, regex/batch replace, box/column edit, side-by-side diff, JSON macro recorder, a workspace file that saves every tab and reopens it later | [`/llms.txt`](https://texteditor.8020lab.com/llms.txt) · `window.textEditor` · `#d=` |
+| **Sketch** | [sketch.8020lab.com](https://sketch.8020lab.com/) | Flowcharts, decision diamonds, right-angle auto-routing, animated path playback, Save as file and Open a file, PNG and SVG exports that reopen as the drawing, Mermaid flowcharts out and in | [`/llms.txt`](https://sketch.8020lab.com/llms.txt) · `window.sketch` · `#d=` |
+| **Mindmap** | [mindmap.8020lab.com](https://mindmap.8020lab.com/) | Radial, tree, org, and flowchart layouts, outline paste, `#brand=` palette extraction, Save as file and Open a file, OPML and Markdown out and in, Mermaid flowcharts in, PNG and SVG exports that reopen as the map | [`/llms.txt`](https://mindmap.8020lab.com/llms.txt) · `window.mindmap` · `#d=` |
 
 ---
 
@@ -29,7 +29,7 @@ Each tool is **one static HTML file** with **zero backend**, **zero sign-in**, *
 
 No database, no build step, no API keys, and **$0/month** on Cloudflare Pages' free tier.
 
-### Option A — CLI (`wrangler`)
+### Option A: CLI (`wrangler`)
 
 ```bash
 # 1. Authenticate once with Cloudflare
@@ -41,7 +41,7 @@ npx wrangler pages deploy ./sketch     --project-name my-sketch
 npx wrangler pages deploy ./mindmap    --project-name my-mindmap
 ```
 
-### Option B — Cloudflare Dashboard (Drag & Drop)
+### Option B: Cloudflare Dashboard (Drag & Drop)
 
 1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Direct Upload**.
 2. Upload the `texteditor/`, `sketch/`, or `mindmap/` folder directly (each folder already includes `index.html`, `llms.txt`, `_headers`, and `404.html`).
@@ -51,7 +51,7 @@ npx wrangler pages deploy ./mindmap    --project-name my-mindmap
    - `mindmap.yourdomain.com`
 4. If your DNS is hosted outside Cloudflare, add the `CNAME` record Cloudflare shows (pointing `<subdomain>` → `<project>.pages.dev`). HTTPS certificates issue automatically.
 
-> **Other static hosts (Netlify, Vercel, GitHub Pages, S3/CloudFront, Nginx):** Copy the headers from `_headers` into your host's response-header config so the browser enforces `connect-src 'none'` and `X-Frame-Options: DENY`.
+> **Other static hosts (Netlify, Vercel, GitHub Pages, S3/CloudFront, Nginx):** Copy the headers from `_headers` into your host's response-header config so the browser enforces `connect-src 'none'`, `form-action 'none'` and `X-Frame-Options: DENY`. A host that cannot set response headers serves the pages without that protection.
 
 ---
 
@@ -71,16 +71,16 @@ Mindmap includes built-in brand color extraction and contrast-safe palette gener
 
 Having **no login and no server database** makes cross-user privacy strictly stronger than cloud tools:
 
-- **Cross-user isolation:** Nothing is ever uploaded. Documents, diagrams, and mind maps exist only in each visitor's own browser (`localStorage` + page memory), isolated per origin by the browser's Same-Origin Policy.
-- **Browser-enforced zero network (`_headers`):** Every tool ships with:
+- **Cross-user isolation:** Nothing is ever uploaded. Documents, diagrams, and mind maps exist only in each visitor's own browser (`localStorage` + page memory), isolated per origin by the browser's Same-Origin Policy, and in the files a visitor chooses to save to their own computer.
+- **Browser-enforced network block (`_headers`):** Every tool ships with:
   ```text
-  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   ```
-  Any security reviewer can verify in Chrome DevTools → **Network** & **Headers** that `connect-src 'none'` causes the browser itself to block `fetch`, `XMLHttpRequest`, `WebSocket`, and `sendBeacon`.
+  Any security reviewer can verify in Chrome DevTools → **Network** & **Headers** that `connect-src 'none'` causes the browser itself to block `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, and `EventSource`, that `default-src 'none'` blocks images, scripts, style sheets, frames, and fonts from any other site, and that `form-action 'none'` blocks form posts. A response header cannot stop a visitor from following a link to another site.
 - **Stateless `#d=` share links are bearer links:** When a user clicks **Share link**, the document is base64url-encoded in the URL `#hash`. Hashes are never sent to the server in HTTP requests, **but** anyone who receives the link (via Slack, email, or browser history) can read its contents, and there is no server-side revocation.
 - **Shared computers:** Data saved in `localStorage` stays in that browser profile until cleared. On shared or kiosk computers, use a private/incognito window or clear browser storage when done.
 - **Cookie hygiene for SaaS teams:** If your main SaaS app sets session cookies, scope them to `app.yourdomain.com` (not wildcard `Domain=.yourdomain.com`) so static utility subdomains never receive authentication cookies.
@@ -92,12 +92,13 @@ Having **no login and no server database** makes cross-user privacy strictly str
 Every tool serves a plain-text specification at `/llms.txt`:
 - **With browser automation:** call `window.sketch.load(...)`, `window.mindmap.load(...)`, or `window.textEditor` to render a full diagram/map/document in one call.
 - **Without a browser:** encode the JSON payload as UTF-8 base64url and hand the user `https://<subdomain>/#d=<payload>`.
+- **As files:** each tool saves and reopens its own JSON file (`.sketch.json`, `.mindmap.json`, `.texteditor.json`); Sketch and Mindmap also open a Mermaid flowchart (`.mmd`). The formats are in each `/llms.txt`.
 
 ---
 
 ## Attribution, Support & Done-For-You Setup
 
-Licensed under **MIT** — free to self-host, customize, and deploy commercially. Optional Cloudflare Pages config templates live under `wrangler/` (kept outside the published static folders so `wrangler.toml` is never uploaded to public URLs).
+Licensed under **MIT**: free to self-host, customize, and deploy commercially. Optional Cloudflare Pages config templates live under `wrangler/` (kept outside the published static folders so `wrangler.toml` is never uploaded to public URLs).
 
 - **Support boundary:** Provided as-is under MIT with no SLA. Focused bug reports with a minimal repro and small pull requests are welcome; feature requests are triaged as time permits.
 - **Done-for-you setup:** Want a custom-branded suite deployed on your domain (custom presets, logo, brand palette, or internal MCP companion)? Write to **hello@8020lab.com** or visit **[8020lab.com](https://8020lab.com/)**.

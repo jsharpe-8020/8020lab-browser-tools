@@ -3,7 +3,7 @@
 A local-first browser text, log, and CSV workbench at https://texteditor.8020lab.com/.
 It runs 100% client-side with zero outbound network requests, zero sign-in, virtualized 100,000+ line rendering, RFC-4180 CSV/TSV cell-selection mode, live regex filtering, batch replace pipelines, side-by-side LCS diff compare, and safe JSON macros.
 
-An AI agent or developer can drive TextEditor Studio in four ways.
+An AI agent or developer can drive TextEditor Studio in five ways.
 
 ## 1. Browser Automation API (`window.textEditor`)
 
@@ -36,9 +36,13 @@ Available methods and properties:
 - `textEditor.load(text, opts?)`: loads a string into the active tab (or creates a tab when `opts.newTab` is true). Supports `{ name, mode, syntax, delimiter, eol, newTab }`. Pushes an Undo step.
 - `textEditor.export()`: returns a JSON snapshot of the workspace (`activeTabId`, `theme`, `mode`, `text`, `lines`, `eol`, `syntax`, `delimiter`, `bookmarks`, `filter`, `batchRules`, `macroSteps`, `tabs`).
 - `textEditor.link()`: returns a full `#d=<base64url>` share URL encoding the active document and settings.
+- `textEditor.exportWorkspace()`: returns the whole workspace as the body of a `.texteditor.json` file (section 5): every tab in full, with filters, bookmarks, batch rules, macro steps and the diff pairing.
+- `textEditor.loadWorkspace(body, opts?)`: restores a workspace from that body (an object or its JSON text) without asking. Returns `{ ok: true, tabs, active, cut, leftOut, heldFilters }`, or `{ ok: false, error }` and changes nothing when the body is not a valid workspace. `cut` counts fields shortened by a length limit, `leftOut` counts entries dropped, and `heldFilters` counts regex filters restored but not run (section 5). `{ merge: true }` keeps the open tabs, rules and macro steps and adds the file's tabs beside them.
+- `textEditor.saveWorkspace()`: downloads the workspace file and returns its file name.
 - `textEditor.getLines(opts?)`: returns the active tab's line array (pass `{ filtered: true }` for currently visible filtered lines).
 - `textEditor.setMode(mode)`: switches view mode (`'text' | 'csv' | 'diff'`).
-- `textEditor.setFilter(query, opts?)`: sets the live non-destructive filter (`{ regex, matchCase, invert, logic, rules }`) and returns `{ matched, total }`.
+- `textEditor.setFilter(query, opts?)`: sets the live non-destructive filter (`{ regex, matchCase, invert, logic, rules }`) and returns `{ matched, total }`. A call runs the filter, a held one included.
+- `textEditor.applyHeldFilter()`: runs the active tab's regex filter that came with a file or a link and is waiting (the same as Enter in the filter box); returns `true` when there was one.
 - `textEditor.replaceAll(find, rep, opts?)`: runs Find & Replace (`{ regex, matchCase, escapes }`) on the active document and returns `{ count }`.
 - `textEditor.batchReplace(rules)`: runs an ordered array of `{ find, replace, regex, matchCase, enabled }` rules in one Undo transaction and returns `{ totalReplacements, perRule }`.
 - `textEditor.sort(kind)`: sorts lines by `'asc' | 'desc' | 'num-asc' | 'num-desc' | 'len-asc' | 'len-desc' | 'ipv4' | 'reverse' | 'shuffle'`.
@@ -57,7 +61,10 @@ Encode a JSON payload `{ name, text, mode, syntax, delimiter, eol, filterQuery, 
 
     https://texteditor.8020lab.com/#d=<base64url>
 
-Opening the link hydrates the document locally in the browser with full HTML escaping and zero server storage.
+Opening the link hydrates the document locally in the browser with full HTML escaping and zero server storage. `text` holds at most 120,000 characters; the page says so when a link holds less than its tab.
+
+- Once the shared tab is on the page the `#d=` part leaves the address bar. The tab is not kept in the browser until the first change (the foot reads "Opened from a link · not kept yet"); a reload before that shows the tabs the browser kept. After a change, or after a workspace file is opened, a reload shows the page as it was left, never the link again.
+- A link's filter with `filterRegex: true` is put in the filter box but not run: every line shows, a notice beside the filter says the filter came with the link, and Enter in the filter box (or Apply) runs it. A plain-text filter runs at once.
 
 ## 3. Batch Replace & Safe Macro JSON Schemas
 
@@ -116,7 +123,56 @@ Or add to `.cursor/mcp.json`:
 }
 ```
 
+## 5. Workspace Files (`.texteditor.json`)
+
+A workspace file is the way to keep work without an account: it is written to the visitor's own disk and reopens in any browser on any machine. **Save Workspace** (`Ctrl/Cmd+Shift+S`, the box-with-arrow button in the head, or "Save Workspace as File" in the Command Palette) downloads it. **Open Files** (`Ctrl/Cmd+O`, the Open button, or a drop anywhere on the page) reads it back; the same picker and drop also open ordinary text, CSV, TSV, log and JSON files as tabs, several at once.
+
+Browser autosave keeps about 250 KB of text. A larger tab is not kept in the browser; the foot of the page says so ("1 tab not kept in this browser") for as long as that is true, and a workspace file holds every tab in full. After a save the foot reads "file current" until the next change: an edit, a rename, a bookmark, a filter, a CSV sort or header switch, a delimiter, syntax or line-ending change, a batch rule, a macro step or a diff pairing. Another tab, mode or theme is not a change. A narrow window shows only the two states that need attention: the autosave notice and "file not current".
+
+```json
+{
+  "app": "texteditor",
+  "v": 1,
+  "saved": "2026-11-28T18:04:11.000Z",
+  "name": "q3 clean-up",
+  "theme": "light",
+  "active": 1,
+  "tabs": [
+    {
+      "name": "orders.csv",
+      "text": "order_id,total\nORD-1,12.00",
+      "mode": "csv",
+      "syntax": "csv",
+      "delimiter": ",",
+      "eol": "LF",
+      "bookmarks": [0, 4],
+      "filter": { "query": "ORD", "matchCase": false, "regex": false, "invert": false, "logic": "AND", "rules": [{ "query": "paid", "regex": false, "matchCase": false, "invert": true }] },
+      "csv": { "freezeHeader": true, "sortCol": -1, "sortDir": "" }
+    },
+    { "name": "server.log", "text": "..." }
+  ],
+  "batchRules": [{ "find": "\\s+$", "replace": "", "regex": true, "matchCase": false, "enabled": true }],
+  "macroSteps": [{ "op": "sort", "kind": "asc" }],
+  "diff": { "left": 0, "right": 1, "ignoreWs": false }
+}
+```
+
+Rules a writer of this file can rely on:
+
+- Required: `app` is `"texteditor"`, `v` is `1`, `tabs` holds 1 to 200 tabs, and every tab has a string `text` (lines joined with `\n`; `eol` says which ending a download uses). Everything else is optional and falls back to a default.
+- `active`, `diff.left` and `diff.right` are 0-based tab indexes. `diff.left` and `diff.right` are written only when two tabs have been paired for a compare, and a file without both gets no pairing made up. `bookmarks` are 0-based line numbers. `mode` is `text`, `csv` or `diff`; `delimiter` is `auto`, `,`, a tab, `|` or `;`; `sortDir` is `asc`, `desc` or empty.
+- `batchRules` and `macroSteps` use the schemas in section 3. A macro step with an `op` the editor does not know is dropped.
+- Opening a file runs no macro step (they wait for Play), no batch rule (they wait for Run) and no regular expression from the file. A tab filter whose query or any stacked rule has `regex: true` is restored into the filter box and the rule list but held: every line shows, a notice beside the filter says so, and Enter in the filter box (or Apply, or `applyHeldFilter()`) runs it. A plain-text filter is applied at once. A restored tab in `diff` mode is compared when it is shown.
+- Limits on open: 200 tabs and 120,000,000 characters of text (a larger file is refused with the reason), 200 batch rules, 50 stacked filter rules, 500 macro steps, 200,000 bookmarks per tab, 4,000 characters per query, find, replace, prefix, suffix or inserted text, 120 per tab name, and 50 files per pick or drop. When a field is shortened or an entry dropped, the note that follows the open counts them ("2 long fields were cut short; 1 entry was left out"). Saving applies none of these limits.
+- A JSON file with another string `app` value and a `v` or a `saved` is another app's file: the page opens it as an ordinary text tab and says so. Any other JSON is opened as a document, with no note. A file named `.texteditor.json` that is not valid opens nothing and replaces nothing, and the note names the reason.
+- Opening a workspace over work that is in no file asks first: Replace, Add as tabs, or Cancel. While the question shows, a file dropped or picked and the file shortcuts do nothing but say to answer first. Tab ids are never read from a file.
+
 ## Keyboard Shortcuts
+
+- `Ctrl/Cmd+O`: Open local files or a workspace file
+- `Ctrl/Cmd+S`: Download the active document
+- `Ctrl/Cmd+Shift+S`: Save the workspace as a `.texteditor.json` file
+- These three keys do nothing but say so while the Command Palette, the shortcut sheet, the go-to-line box or the inline line editor is open: close it with `Esc` first.
 
 - `Ctrl/Cmd+K`: Command Palette
 - `Ctrl/Cmd+F` / `Ctrl/Cmd+H`: Open Find & Replace / Batch drawer

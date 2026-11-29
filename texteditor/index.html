@@ -600,6 +600,21 @@ textarea { font-family: var(--mono); resize: vertical; }
   padding-bottom: 2px;
 }
 .filter-chips:empty { display: none; }
+.filter-held {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 3px 8px;
+  margin-bottom: 2px;
+  border-radius: 6px;
+  background: var(--warn);
+  color: var(--warn-fg);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.filter-held[hidden] { display: none; }
+.filter-held .flt-btn { height: 22px; background: var(--card); color: var(--fg); border-color: var(--line); }
 .rule-chip {
   display: inline-flex;
   align-items: center;
@@ -1089,10 +1104,14 @@ textarea { font-family: var(--mono); resize: vertical; }
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  flex: none;
   font-size: 11.5px;
 }
+/* The file-state text gives way before the /llms.txt link does: a narrow foot shows it cut short, never the link clipped */
+.foot-right { flex: 0 0.05 auto; min-width: 0; }
+#saved { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#saved.warn { flex: none; overflow: visible; }
 .foot-llms {
+  flex: none;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--a2);
@@ -1368,6 +1387,13 @@ textarea { font-family: var(--mono); resize: vertical; }
   font-weight: 600;
 }
 
+.ws-pop { width: min(420px, 100%); }
+.ws-pop p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--fg); overflow-wrap: anywhere; }
+.ws-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+#saved.warn { color: var(--fg); }
+#saved .foot-btn { color: var(--fg); border-color: var(--line); cursor: pointer; }
+#saved .foot-btn:hover { border-color: var(--a2); }
+
 /* Toast */
 #toast {
   position: fixed;
@@ -1442,6 +1468,13 @@ textarea { font-family: var(--mono); resize: vertical; }
   #head .tb { padding: 0 8px; }
   #doc-name { width: min(110px, 24vw); }
   #saved { display: none; }
+  #saved.warn { display: inline-flex; }
+  #saved.note { display: block; flex: none; color: var(--fg); }   /* "file not current" (or "not kept yet") in two or three words */
+  #saved .wide { display: none; }
+}
+/* The Save Workspace button leaves the head where one more button would push the last one off its single row; the command list and the shortcut keep it in reach */
+@media (max-width: 720px), (min-width: 920px) and (max-width: 959px) {
+  #btn-save-ws { display: none; }
 }
 @media (max-width: 560px) {
   #head { padding: 4px 8px; gap: 2px; }
@@ -1449,6 +1482,9 @@ textarea { font-family: var(--mono); resize: vertical; }
   .seg button { padding: 0 7px; font-size: 11.5px; }
   #foot { padding: 0 8px; gap: 6px; }
   .foot-stats .st-dot, #st-bytes, #st-enc { display: none; }
+  /* a phone-wide foot has room for the notice or for the link, the hint strip and the line count; the notice matters more (the link is also in the panel) */
+  #saved.warn ~ .foot-llms, #foot:has(#saved.warn) #hint, #foot:has(#saved.warn) #st-lines { display: none; }
+  #saved.note ~ .foot-llms, #foot:has(#saved.note) #hint { display: none; }   /* the words, whole, in place of a hint cut mid-word */
 }
 @media (prefers-reduced-motion: reduce) {
   button, #toast { transition: none; }
@@ -1485,14 +1521,18 @@ textarea { font-family: var(--mono); resize: vertical; }
     </button>
     <span class="bsep" aria-hidden="true"></span>
 
-    <input id="file-input" type="file" class="sr" aria-label="Open local file">
-    <button id="btn-open-file" type="button" class="ib" data-tip="open" aria-label="Open local file">
+    <input id="file-input" type="file" class="sr" multiple aria-label="Open local files or a workspace file">
+    <button id="btn-open-file" type="button" class="ib" data-tip="open" aria-label="Open local files or a workspace file">
       <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M4 16h12"/></svg>
       <span class="sr">Open file</span>
     </button>
     <button id="btn-download" type="button" class="ib" data-tip="save" aria-label="Download current document">
       <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M4 16h12"/></svg>
       <span class="sr">Save file</span>
+    </button>
+    <button id="btn-save-ws" type="button" class="ib" data-tip="saveWs" aria-label="Save workspace as a file">
+      <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3.5" width="14" height="4" rx="1"/><path d="M4.5 7.5v9h11v-9M10 9.8v4.2M8.1 12.2L10 14l1.9-1.8"/></svg>
+      <span class="sr">Save workspace</span>
     </button>
     <select id="preset-select" aria-label="Load built-in preset">
       <option value="">Presets…</option>
@@ -1636,6 +1676,10 @@ textarea { font-family: var(--mono); resize: vertical; }
         <button id="btn-filter-clear" type="button" class="flt-btn" title="Clear active filter and rules">Clear</button>
       </div>
       <div id="filter-rules-chips" class="filter-chips" aria-label="Stacked filter rules"></div>
+      <div id="filter-held" class="filter-held" role="status" hidden>
+        <span id="filter-held-msg"></span>
+        <button id="btn-filter-apply" type="button" class="flt-btn">Apply filter</button>
+      </div>
     </section>
 
     <!-- VIEW 1: Virtualized Large-File Text View -->
@@ -1724,8 +1768,8 @@ textarea { font-family: var(--mono); resize: vertical; }
     <div id="drop-overlay" hidden aria-hidden="true">
       <div class="drop-box">
         <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M4 16h12"/></svg>
-        <b>Drop file to open in new tab</b>
-        <span>Supports .csv, .tsv, .log, .json, .txt — 100% local in this browser</span>
+        <b>Drop files to open</b>
+        <span>Text, .csv, .tsv, .log and .json files open as tabs; a .texteditor.json workspace file restores every tab — 100% local in this browser</span>
       </div>
     </div>
 
@@ -1750,7 +1794,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     </div>
     <div id="hint" role="group" aria-label="Contextual actions"></div>
     <div class="foot-right">
-      <span id="saved" class="mut">Saved in this browser</span>
+      <span id="saved" class="mut" role="status">Saved in this browser</span>
       <a href="/llms.txt" class="foot-llms">/llms.txt</a>
     </div>
   </footer>
@@ -1992,6 +2036,24 @@ textarea { font-family: var(--mono); resize: vertical; }
   </div>
 </div>
 
+<!-- Open Workspace Confirmation Modal -->
+<div id="ws-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ws-modal-title" aria-describedby="ws-modal-msg">
+  <div class="pop goto-pop ws-pop">
+    <div class="goto-head">
+      <span id="ws-modal-title">Open workspace</span>
+      <button id="btn-ws-close" type="button" class="ib" style="width:26px;height:26px;" aria-label="Cancel opening the workspace">
+        <svg class="ic" style="width:15px;height:15px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>
+      </button>
+    </div>
+    <p id="ws-modal-msg"></p>
+    <div class="ws-actions">
+      <button id="btn-ws-cancel" type="button">Cancel</button>
+      <button id="btn-ws-add" type="button">Add as tabs</button>
+      <button id="btn-ws-replace" type="button" class="primary">Replace</button>
+    </div>
+  </div>
+</div>
+
 <!-- Floating Hover Tooltip (#tip) & Toast -->
 <div id="tip" role="tooltip" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2043,6 +2105,8 @@ textarea { font-family: var(--mono); resize: vertical; }
     sun: '<circle cx="10" cy="10" r="3.4"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4"/>',
     moon: '<path d="M15.6 12.2A6.2 6.2 0 0 1 7.8 4.4a6.4 6.4 0 1 0 7.8 7.8z"/>',
     save: '<path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M4 16h12"/>',
+    open: '<path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M4 16h12"/>',
+    ws: '<rect x="3" y="3.5" width="14" height="4" rx="1"/><path d="M4.5 7.5v9h11v-9M10 9.8v4.2M8.1 12.2L10 14l1.9-1.8"/>',
     side: '<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M12 4v12"/>',
     keys: '<rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M5.5 8.5h.01M8.5 8.5h.01M11.5 8.5h.01M14.5 8.5h.01M6.5 11.8h7"/>',
     link: '<path d="M8.5 11.5a3 3 0 0 0 4.2 0l3-3a3 3 0 0 0-4.2-4.2l-1 1M11.5 8.5a3 3 0 0 0-4.2 0l-3 3a3 3 0 0 0 4.2 4.2l1-1"/>'
@@ -2415,6 +2479,9 @@ textarea { font-family: var(--mono); resize: vertical; }
   function makeTab({ id, name, text, mode = 'text', syntax = 'auto', delimiter = 'auto', eol = 'LF', bookmarks = [] }) {
     const cleanText = String(text == null ? '' : text).replace(/\r\n/g, '\n');
     const lines = cleanText.length === 0 ? [''] : cleanText.split('\n');
+    // An id restored from this browser's store moves the counter past it, so the next new tab cannot be given the same one.
+    const kept = /^tab-(\d{1,9})$/.exec(typeof id === 'string' ? id : '');
+    if (kept) tabCounter = Math.max(tabCounter, Number(kept[1]) + 1);
     return {
       id: id || ('tab-' + (tabCounter++)),
       name: String(name || 'untitled.txt').slice(0, 120),
@@ -2439,6 +2506,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       filterRules: [],
       filteredIndices: null,
       filterError: '',
+      filterHeld: '',   // 'file' or 'link': a regex filter that came in with one and waits for Enter or Apply
       directEdit: false,
       undoStack: [],
       redoStack: []
@@ -2467,9 +2535,14 @@ textarea { font-family: var(--mono); resize: vertical; }
     diffLeftId: '',
     diffRightId: '',
     diffIgnoreWs: false,
+    diffPaired: false,
     diffResult: null,
-    diffHunkIdx: -1
+    diffHunkIdx: -1,
+    workspaceName: ''
   };
+  const STARTER_TABS = ['orders.csv', 'server.log', 'config.json'];
+  const STARTER_SYNTAX = ['csv', 'log', 'json'];
+  const STARTER_RULES = JSON.stringify(state.batchRules);
 
   function getActiveTab() {
     return state.tabs.find(t => t.id === state.activeTabId) || state.tabs[0];
@@ -2515,12 +2588,12 @@ textarea { font-family: var(--mono); resize: vertical; }
 
   /* ==================== Toast Notifications ==================== */
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, ms = 2500) {
     const el = document.getElementById('toast');
     el.textContent = String(msg);
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
   }
 
   /* ==================== Filtering Engine ==================== */
@@ -2535,9 +2608,40 @@ textarea { font-family: var(--mono); resize: vertical; }
     return specs;
   }
 
+  // A filter that arrives in a file or a link is data until the person runs it. One that holds a regular expression is
+  // kept in the box and the rule list but not run: a pattern such as (a+)+$ can lock the page on a short line. Enter in
+  // the filter box or Apply runs it. A plain-text filter runs at once.
+  const filterHasRegex = tab => Boolean(tab.filterQuery && tab.filterRegex) || tab.filterRules.some(r => r && r.query && r.regex);
+  function holdRestoredFilter(tab, from) {
+    tab.filterHeld = filterHasRegex(tab) ? from : '';
+    recomputeFilter(tab);
+    return Boolean(tab.filterHeld);
+  }
+  function applyHeldFilter(tab = getActiveTab()) {
+    if (!tab || !tab.filterHeld) return false;
+    tab.filterHeld = '';
+    recomputeFilter(tab);
+    syncAll();
+    return true;
+  }
+  const filterSig = tab => JSON.stringify([tab.filterQuery, tab.filterCase, tab.filterRegex, tab.filterInvert, tab.filterLogic, tab.filterRules]);
+  // Every change the person makes to the active tab's filter passes through here.
+  function editFilter(change, run) {
+    const tab = getActiveTab();
+    if (!tab) return null;
+    const was = filterSig(tab);
+    change(tab);
+    if (run || !filterHasRegex(tab)) tab.filterHeld = '';
+    const res = recomputeFilter(tab);
+    if (filterSig(tab) !== was) touchWorkspace();
+    syncAll();
+    return res;
+  }
+
   function recomputeFilter(tab) {
-    const specs = getEffectiveFilterSpecs(tab);
     tab.filterError = '';
+    if (tab.filterHeld) { tab.filteredIndices = null; return { matched: tab.lines.length, total: tab.lines.length, held: true }; }
+    const specs = getEffectiveFilterSpecs(tab);
     if (!specs.length) {
       tab.filteredIndices = null;
       return { matched: tab.lines.length, total: tab.lines.length };
@@ -2587,7 +2691,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       const m = buildMatcher(state.findQuery, { regex: state.findRegex, matchCase: state.findCase });
       if (m && m.re) return m.re;
     }
-    if (tab.filterQuery && !tab.filterInvert) {
+    if (tab.filterQuery && !tab.filterInvert && !tab.filterHeld) {
       const m = buildMatcher(tab.filterQuery, { regex: tab.filterRegex, matchCase: tab.filterCase });
       if (m && m.re) return m.re;
     }
@@ -3200,7 +3304,8 @@ textarea { font-family: var(--mono); resize: vertical; }
     return state.tabs[0] ? state.tabs[0].id : '';
   }
 
-  function runDiffCompare(idA, idB) {
+  function runDiffCompare(idA, idB, auto) {
+    if (!auto) state.diffPaired = true;   // the person compared, or chose the two tabs; a view that only redraws itself pairs nothing
     if (idA) state.diffLeftId = resolveTabId(idA);
     if (idB) state.diffRightId = resolveTabId(idB);
     syncDiffSelectors();
@@ -3218,7 +3323,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   function renderDiffView(tabA, tabB) {
     const activeTab = getActiveTab();
     if (!activeTab || activeTab.mode !== 'diff') return;
-    if (!state.diffResult) { runDiffCompare(); return; }
+    if (!state.diffResult) { runDiffCompare(undefined, undefined, true); return; }
     const leftTab = tabA || state.tabs.find(t => t.id === state.diffLeftId);
     const rightTab = tabB || state.tabs.find(t => t.id === state.diffRightId);
     const res = state.diffResult;
@@ -3651,6 +3756,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     else tab.bookmarks.add(lineIdx);
     renderVirtualText();
     updateStatusBar();
+    saveLocalStorage();
   }
 
   function bookmarkMatches(tab = getActiveTab()) {
@@ -3659,6 +3765,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     for (let v = 0; v < count; v++) tab.bookmarks.add(getLineIndexAtVisible(tab, v));
     renderVirtualText();
     updateStatusBar();
+    saveLocalStorage();
     showToast('Bookmarked ' + count + ' visible line(s)');
     return count;
   }
@@ -3690,6 +3797,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     tab.bookmarks = next;
     renderVirtualText();
     updateStatusBar();
+    saveLocalStorage();
   }
 
   function extractBookmarked() {
@@ -4024,7 +4132,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       runDiffCompare();
     }
     syncAll();
-    saveLocalStorage();
+    saveLocalStorage(true);
   }
 
   function setDrawer(open, pane) {
@@ -4072,8 +4180,15 @@ textarea { font-family: var(--mono); resize: vertical; }
     document.getElementById('filter-logic').value = tab.filterLogic;
     document.getElementById('syntax-select').value = tab.syntax;
 
+    const held = document.getElementById('filter-held');
+    held.hidden = !tab.filterHeld;
+    if (tab.filterHeld) document.getElementById('filter-held-msg').textContent = 'This regex filter came with the ' + (tab.filterHeld === 'link' ? 'link' : 'file') + ' and has not run. Press Enter in the filter box to apply it.';
+
     const stats = document.getElementById('filter-stats');
-    if (tab.filterError) {
+    if (tab.filterHeld) {
+      stats.textContent = 'Not applied';
+      stats.className = 'pill warn';
+    } else if (tab.filterError) {
       stats.textContent = 'Invalid regex';
       stats.className = 'pill err';
     } else if (tab.filteredIndices === null) {
@@ -4163,7 +4278,7 @@ textarea { font-family: var(--mono); resize: vertical; }
 
     document.getElementById('st-pos').textContent = 'Ln ' + (tab.activeLine + 1) + ', Col ' + (tab.activeCol + 1);
     document.getElementById('st-lines').textContent = tab.lines.length.toLocaleString('en-US') + ' lines';
-    document.getElementById('st-filtered').textContent = tab.filteredIndices === null
+    document.getElementById('st-filtered').textContent = tab.filterHeld ? 'Filter not applied' : tab.filteredIndices === null
       ? 'All visible'
       : ('Filtered: ' + visCount.toLocaleString('en-US') + '/' + tab.lines.length.toLocaleString('en-US'));
     document.getElementById('st-bytes').textContent = formatBytes(byteCount);
@@ -4270,16 +4385,32 @@ textarea { font-family: var(--mono); resize: vertical; }
     state.theme = resolved === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
     renderThemeButton();
-    saveLocalStorage();
+    saveLocalStorage(true);
   }
 
-  function saveLocalStorage() {
+  // A #d= link in the address would win over this browser's store on the next reload. Once the shared tab is on the page,
+  // and again whenever the page is stored, the link leaves the address, so a reload brings back what the store holds.
+  function dropShareHash() {
+    if (!(location.hash || '').startsWith('#d=')) return;
+    try { history.replaceState(null, '', location.href.split('#')[0]); } catch {}
+  }
+  // A change the workspace file holds and the browser store does not (a filter, the CSV header switch).
+  function touchWorkspace() {
+    wsDirty = true;
+    dropShareHash();
+    renderSavedState();
+  }
+  function saveLocalStorage(viewOnly) {
+    if (viewOnly !== true) wsDirty = true;   // every change to the workspace passes through here; a change of view alone (another tab, mode or theme) leaves a saved file current
+    linkOnly = false;
+    dropShareHash();
+    let skipped = 0, failed = false;
     try {
       const saveTabs = [];
       let totalSize = 0;
       for (const t of state.tabs) {
         const text = t.lines.join('\n');
-        if (text.length > STORAGE_CAP_BYTES || totalSize + text.length > STORAGE_CAP_BYTES) continue;
+        if (text.length > STORAGE_CAP_BYTES || totalSize + text.length > STORAGE_CAP_BYTES) { skipped++; continue; }
         totalSize += text.length;
         saveTabs.push({ id: t.id, name: t.name, text, mode: t.mode, syntax: t.syntax, delimiter: t.delimiter, eol: t.eol, bookmarks: [...t.bookmarks] });
       }
@@ -4290,15 +4421,50 @@ textarea { font-family: var(--mono); resize: vertical; }
         batchRules: state.batchRules,
         tabs: saveTabs
       }));
-    } catch {}
+    } catch { failed = true; }
+    autosaveSkipped = skipped;
+    autosaveFailed = failed;
+    renderSavedState();
   }
 
+  /* ==================== Autosave Limits & File State (#saved) ==================== */
+  // Browser autosave keeps at most STORAGE_CAP_BYTES of text. A tab left out is named here, in the foot, for as long as it
+  // is left out, with the way to keep it: a workspace file. The same line says whether the last workspace file is current.
+  let autosaveSkipped = 0, autosaveFailed = false, wsDirty = false, wsFileName = '', lastSavedHtml = '';
+  let linkOnly = false;   // the page shows a tab from a #d= link that the store does not hold yet
+  function renderSavedState() {
+    const el = document.getElementById('saved');
+    if (!el) return;
+    const n = autosaveFailed ? state.tabs.length : autosaveSkipped;
+    let html;
+    if (n > 0) {
+      const why = autosaveFailed
+        ? 'This browser refused to store the workspace. Save Workspace writes every tab to a file.'
+        : 'Too large for browser autosave (' + formatBytes(STORAGE_CAP_BYTES) + ' in all). Save Workspace writes every tab to a file.';
+      html = '<button type="button" class="foot-btn" id="btn-saved-ws" title="' + esc(why) + '">' + n + (n === 1 ? ' tab' : ' tabs') +
+        ' not kept<span class="wide"> in this browser · ' + (wsFileName && !wsDirty ? 'file current' : 'Save workspace') + '</span></button>';
+    } else if (linkOnly) {
+      html = '<span class="wide">Opened from a link · </span>not kept yet';
+    } else {
+      html = wsFileName ? '<span class="wide">Saved in this browser · </span>' + (wsDirty ? 'file not current' : 'file current') : 'Saved in this browser';
+    }
+    if (html !== lastSavedHtml) {
+      lastSavedHtml = html;
+      el.innerHTML = html;
+      el.classList.toggle('warn', n > 0);
+      el.classList.toggle('note', n === 0 && (linkOnly || (Boolean(wsFileName) && wsDirty)));   // the one state a narrow foot shows besides the autosave notice
+      el.title = n > 0 ? '' : (linkOnly ? 'This tab came from a link. The first change keeps it in this browser, in place of the tabs kept before.'
+        : (wsFileName ? (wsDirty ? 'Changed since ' + wsFileName + ' was written or opened.' : wsFileName + ' holds this workspace as it is now.') : ''));
+    }
+  }
+
+  const SHARE_MAX_CHARS = 120000;
   function buildShareLink() {
     const tab = getActiveTab();
     if (!tab) return location.href.split('#')[0];
     const payload = {
       name: tab.name,
-      text: tab.lines.join('\n').slice(0, 120000),
+      text: tab.lines.join('\n').slice(0, SHARE_MAX_CHARS),
       mode: tab.mode,
       syntax: tab.syntax,
       delimiter: tab.delimiter,
@@ -4330,9 +4496,11 @@ textarea { font-family: var(--mono); resize: vertical; }
       tab.filterCase = Boolean(json.filterCase !== undefined ? json.filterCase : fObj.matchCase);
       tab.filterRegex = Boolean(json.filterRegex !== undefined ? json.filterRegex : fObj.regex);
       tab.filterInvert = Boolean(json.filterInvert !== undefined ? json.filterInvert : fObj.invert);
-      recomputeFilter(tab);
+      holdRestoredFilter(tab, 'link');
       state.tabs = [tab];
       state.activeTabId = tab.id;
+      linkOnly = true;
+      dropShareHash();
       return true;
     } catch { return false; }
   }
@@ -4371,6 +4539,338 @@ textarea { font-family: var(--mono); resize: vertical; }
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  /* ==================== Workspace File (.texteditor.json) ==================== */
+  // One file holds the whole workspace: every tab in full, its filters and bookmarks, the batch rules, the macro steps and
+  // the diff pairing. buildWorkspace() writes the file body. parseWorkspace() is the only way a file comes back in: it
+  // copies nothing by key, coerces every field, caps every count and answers with plain data or a reason, with a count
+  // of what a cap shortened or left out (wsLoss), which the opening note states. Saving caps nothing. Tab ids are never
+  // read from a file. Opening a file runs no macro step and no batch rule (they wait for Play and Run) and no regular
+  // expression from the file: a regex filter is restored but held until Enter or Apply (holdRestoredFilter), and a
+  // plain-text filter is applied at once. A restored tab in Diff mode is compared when it is shown.
+  const WS_APP = 'texteditor';
+  const WS_EXT = '.' + WS_APP + '.json';
+  const WS_MAX = { files: 50, tabs: 200, chars: 120000000, rules: 200, filterRules: 50, macroSteps: 500, bookmarks: 200000, str: 4000 };
+  const wsObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  let wsLoss = null;      // { cut, left } while parseWorkspace reads a file: fields shortened and entries left out
+  let wsSaving = false;   // buildWorkspace is writing: the same cleaners shape the data and no cap applies
+  const wsStr = (v, max = WS_MAX.str) => {
+    const str = typeof v === 'string' ? v : (typeof v === 'number' && Number.isFinite(v) ? String(v) : '');
+    if (wsSaving || str.length <= max) return str;
+    if (wsLoss) wsLoss.cut++;
+    return str.slice(0, max);
+  };
+  const wsList = (v, max, clean) => {
+    const all = Array.isArray(v) ? v : [];
+    const out = (wsSaving ? all : all.slice(0, max)).map(clean).filter(Boolean);
+    if (wsLoss) wsLoss.left += all.length - out.length;
+    return out;
+  };
+  const wsKind = (v, fallback) => (typeof v === 'string' && /^[a-z0-9-]{1,24}$/i.test(v) ? v : fallback);
+
+  function cleanBatchRule(r) {
+    if (!wsObj(r)) return null;
+    return { find: wsStr(r.find), replace: wsStr(r.replace), regex: Boolean(r.regex), matchCase: Boolean(r.matchCase), enabled: r.enabled !== false };
+  }
+  function cleanFilterRule(r) {
+    if (!wsObj(r)) return null;
+    const query = wsStr(r.query);
+    return query ? { query, regex: Boolean(r.regex), matchCase: Boolean(r.matchCase), invert: Boolean(r.invert) } : null;
+  }
+  // A macro step is rebuilt field by field from the ops runMacroSteps() knows; any other step is dropped.
+  function cleanMacroStep(s) {
+    if (!wsObj(s)) return null;
+    const op = typeof s.op === 'string' ? s.op : '';
+    if (op === 'trim' || op === 'removeEmpty' || op === 'join' || op === 'numberLines' || op === 'extractFiltered') return { op };
+    if (op === 'affix') return { op, prefix: wsStr(s.prefix), suffix: wsStr(s.suffix) };
+    if (op === 'sort') return { op, kind: wsKind(s.kind, 'asc') };
+    if (op === 'dedupe') return { op, ignoreCase: Boolean(s.ignoreCase) };
+    if (op === 'replaceAll') return { op, find: wsStr(s.find), replace: wsStr(s.replace), regex: Boolean(s.regex), matchCase: Boolean(s.matchCase), escapes: s.escapes !== false };
+    if (op === 'batchReplace') return { op, rules: wsList(s.rules, WS_MAX.rules, cleanBatchRule) };
+    if (op === 'case') return { op, kind: wsKind(s.kind, 'upper') };
+    if (op === 'codec') return { op, kind: wsKind(s.kind, 'json-pretty') };
+    if (op === 'columnOp') return { op, action: wsKind(s.action, 'insert'), startCol: Math.max(0, Math.min(1000000, safeInt(s.startCol, 1))), endCol: Math.max(0, Math.min(1000000, safeInt(s.endCol, 1))), text: wsStr(s.text) };
+    if (op === 'setFilter') {
+      const o = { op, query: wsStr(s.query) };
+      for (const k of ['regex', 'matchCase', 'invert']) if (s[k] !== undefined) o[k] = Boolean(s[k]);
+      if (s.logic === 'AND' || s.logic === 'OR') o.logic = s.logic;
+      if (Array.isArray(s.rules)) o.rules = wsList(s.rules, WS_MAX.filterRules, cleanFilterRule);
+      return o;
+    }
+    if (op === 'csvSort') {
+      const o = { op };
+      if (s.col !== undefined) o.col = Math.max(0, Math.min(100000, safeInt(s.col, 0)));
+      o.kind = wsKind(s.kind, 'asc');
+      return o;
+    }
+    return null;
+  }
+
+  function buildWorkspace() {
+    const at = id => state.tabs.findIndex(t => t.id === id);
+    const left = at(state.diffLeftId), right = at(state.diffRightId);
+    const diff = state.diffPaired && left >= 0 && right >= 0 ? { left, right, ignoreWs: state.diffIgnoreWs } : { ignoreWs: state.diffIgnoreWs };   // no pairing made: none written
+    wsSaving = true;
+    try { return {
+      app: WS_APP,
+      v: 1,
+      saved: new Date().toISOString(),
+      name: state.workspaceName,
+      theme: state.theme,
+      active: Math.max(0, at(state.activeTabId)),
+      tabs: state.tabs.map(t => ({
+        name: t.name,
+        text: t.lines.join('\n'),
+        mode: t.mode,
+        syntax: t.syntax,
+        delimiter: t.delimiter,
+        eol: t.eol,
+        bookmarks: [...t.bookmarks].sort((a, b) => a - b),
+        filter: { query: t.filterQuery, matchCase: t.filterCase, regex: t.filterRegex, invert: t.filterInvert, logic: t.filterLogic, rules: wsList(t.filterRules, WS_MAX.filterRules, cleanFilterRule) },
+        csv: { freezeHeader: t.csvFreezeHeader, sortCol: t.csvSortCol, sortDir: t.csvSortDir }
+      })),
+      batchRules: wsList(state.batchRules, WS_MAX.rules, cleanBatchRule),
+      macroSteps: wsList(state.macroSteps, WS_MAX.macroSteps, cleanMacroStep),
+      diff
+    }; } finally { wsSaving = false; }
+  }
+
+  function parseWorkspace(raw) {
+    wsLoss = { cut: 0, left: 0 };
+    try { return readWorkspace(raw, wsLoss); } finally { wsLoss = null; }
+  }
+  function readWorkspace(raw, loss) {
+    const fail = error => ({ ok: false, error });
+    if (!wsObj(raw)) return fail('it is not a workspace');
+    if (raw.app !== WS_APP) return fail(typeof raw.app === 'string' ? 'it was made by another app (' + raw.app.slice(0, 40) + ')' : 'it has no app marker');
+    const v = Number(raw.v);
+    if (!Number.isFinite(v) || v < 1) return fail('it has no format version');
+    if (v >= 2) return fail('it was written by a newer TextEditor (format ' + Math.trunc(v) + ')');
+    if (!Array.isArray(raw.tabs) || !raw.tabs.length) return fail('it holds no tabs');
+    if (raw.tabs.length > WS_MAX.tabs) return fail('it holds ' + raw.tabs.length.toLocaleString('en-US') + ' tabs (the limit is ' + WS_MAX.tabs + ')');
+    const tabs = [];
+    let chars = 0;
+    for (let i = 0; i < raw.tabs.length; i++) {
+      const t = raw.tabs[i];
+      if (!wsObj(t) || typeof t.text !== 'string') return fail('tab ' + (i + 1) + ' has no text');
+      chars += t.text.length;
+      if (chars > WS_MAX.chars) return fail('its text is larger than ' + formatBytes(WS_MAX.chars));
+      const f = wsObj(t.filter) ? t.filter : {};
+      const c = wsObj(t.csv) ? t.csv : {};
+      tabs.push({
+        name: wsStr(t.name, 120) || 'untitled.txt',
+        text: t.text,
+        mode: t.mode,
+        syntax: t.syntax,
+        delimiter: t.delimiter,
+        eol: t.eol,
+        bookmarks: wsList(t.bookmarks, WS_MAX.bookmarks, b => (Number.isInteger(b) && b >= 0 ? [b] : null)).map(b => b[0]),
+        filter: { query: wsStr(f.query), matchCase: Boolean(f.matchCase), regex: Boolean(f.regex), invert: Boolean(f.invert), logic: f.logic === 'OR' ? 'OR' : 'AND', rules: wsList(f.rules, WS_MAX.filterRules, cleanFilterRule) },
+        csv: { freezeHeader: c.freezeHeader !== false, sortCol: Math.max(-1, Math.min(100000, safeInt(c.sortCol, -1))), sortDir: c.sortDir === 'asc' || c.sortDir === 'desc' ? c.sortDir : '' }
+      });
+    }
+    const n = tabs.length;
+    const at = (val, fallback) => { const k = typeof val === 'number' ? safeInt(val, -1) : -1; return k >= 0 && k < n ? k : fallback; };
+    const d = wsObj(raw.diff) ? raw.diff : {};
+    const left = at(d.left, -1), right = at(d.right, -1);
+    return {
+      ok: true,
+      ws: {
+        loss,
+        name: wsStr(raw.name, 80),
+        theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : '',
+        active: at(raw.active, 0),
+        tabs,
+        batchRules: Array.isArray(raw.batchRules) ? wsList(raw.batchRules, WS_MAX.rules, cleanBatchRule) : null,   // null: the file names none, keep what is here
+        macroSteps: Array.isArray(raw.macroSteps) ? wsList(raw.macroSteps, WS_MAX.macroSteps, cleanMacroStep) : null,
+        diff: { left, right, paired: left >= 0 && right >= 0, ignoreWs: Boolean(d.ignoreWs) }   // a file that pairs no tabs gets no pairing made up
+      }
+    };
+  }
+
+  // Puts a parsed workspace on screen. merge keeps the open tabs, rules and macro steps and adds the file's tabs beside them.
+  function applyWorkspace(ws, { merge = false } = {}) {
+    const made = ws.tabs.map(spec => {
+      const tab = makeTab(spec);
+      tab.filterQuery = spec.filter.query;
+      tab.filterCase = spec.filter.matchCase;
+      tab.filterRegex = spec.filter.regex;
+      tab.filterInvert = spec.filter.invert;
+      tab.filterLogic = spec.filter.logic;
+      tab.filterRules = spec.filter.rules;
+      tab.csvFreezeHeader = spec.csv.freezeHeader;
+      tab.csvSortCol = spec.csv.sortCol;
+      tab.csvSortDir = spec.csv.sortDir;
+      ws.loss.left += spec.bookmarks.length - tab.bookmarks.size;   // a bookmark past the last line, or named twice
+      if (holdRestoredFilter(tab, 'file')) ws.held = (ws.held || 0) + 1;
+      return tab;
+    });
+    if (merge) {
+      state.tabs.push(...made);
+    } else {
+      state.tabs = made;
+      if (ws.batchRules) state.batchRules = ws.batchRules;
+      if (ws.macroSteps) state.macroSteps = ws.macroSteps;
+      state.macroRecording = false;
+      state.diffPaired = ws.diff.paired;
+      state.diffLeftId = ws.diff.paired ? made[ws.diff.left].id : '';
+      state.diffRightId = ws.diff.paired ? made[ws.diff.right].id : '';
+      state.diffIgnoreWs = ws.diff.ignoreWs;
+      state.workspaceName = ws.name;
+      if (ws.theme) {
+        state.theme = ws.theme;
+        document.documentElement.setAttribute('data-theme', state.theme);
+        renderThemeButton();
+      }
+    }
+    state.activeTabId = made[ws.active].id;
+    state.diffResult = null;
+    state.diffHunkIdx = -1;
+    document.getElementById('diff-ignore-ws').checked = state.diffIgnoreWs;
+    renderBatchRules();
+    renderMacroPanel();
+    recomputeFindMatches();
+    syncAll();
+    saveLocalStorage();
+    return made.length;
+  }
+
+  // What the opening note adds when the file did not come back whole or as a running filter.
+  function workspaceOpenNote(ws) {
+    const parts = [];
+    const { cut, left } = ws.loss;
+    if (cut) parts.push(cut + (cut === 1 ? ' long field was' : ' long fields were') + ' cut short');
+    if (left) parts.push(left + (left === 1 ? ' entry was' : ' entries were') + ' left out');
+    if (ws.held) parts.push(ws.held + (ws.held === 1 ? ' regex filter waits' : ' regex filters wait') + ' for Enter in the filter box');
+    return parts.length ? '. ' + parts.join('; ') : '';
+  }
+
+  function workspaceFileName(name) {
+    const stem = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+    return (stem || 'workspace-' + new Date().toISOString().slice(0, 10)) + WS_EXT;
+  }
+
+  function saveWorkspaceFile() {
+    const body = buildWorkspace();
+    const fileName = workspaceFileName(body.name);
+    triggerDownload(fileName, JSON.stringify(body, null, 1), 'application/json');
+    wsFileName = fileName;
+    wsDirty = false;
+    lastSavedHtml = '';
+    renderSavedState();
+    showToast('Saved workspace as ' + fileName + ' (' + body.tabs.length + (body.tabs.length === 1 ? ' tab' : ' tabs') + '). Open File reads it back.', 4500);
+    return fileName;
+  }
+
+  // The untouched starter state is the three presets with nothing done to them: there is nothing in it to lose.
+  function isStarterState() {
+    if (state.tabs.length !== STARTER_TABS.length || state.macroSteps.length || JSON.stringify(state.batchRules) !== STARTER_RULES) return false;
+    return state.tabs.every((t, i) => t.name === STARTER_TABS[i] && !t.bookmarks.size && !t.filterQuery && !t.filterRules.length &&
+      !t.filterCase && !t.filterRegex && !t.filterInvert && t.filterLogic === 'AND' && t.eol === 'LF' && t.csvFreezeHeader && t.csvSortCol < 0 &&
+      t.syntax === STARTER_SYNTAX[i] && t.delimiter === (i === 0 ? ',' : 'auto') &&
+      t.lines.join('\n') === PRESETS[STARTER_TABS[i]].replace(/\r\n/g, '\n'));
+  }
+  const workspaceHoldsWork = () => wsDirty && !isStarterState();
+
+  let wsAsk = null;
+  const WS_ASK_FIRST = 'Answer the Open workspace question first';
+  const WS_ASK_STOPS = ['btn-ws-close', 'btn-ws-cancel', 'btn-ws-add', 'btn-ws-replace'];
+  // Tab and Shift+Tab walk the four buttons of the question and nothing behind it.
+  function stepWorkspaceQuestion(back) {
+    const at = WS_ASK_STOPS.indexOf(document.activeElement && document.activeElement.id);
+    const next = at < 0 ? 1 : (at + (back ? WS_ASK_STOPS.length - 1 : 1)) % WS_ASK_STOPS.length;
+    document.getElementById(WS_ASK_STOPS[next]).focus();
+  }
+  function askOpenWorkspace(label, count) {
+    if (wsAsk) wsAsk('cancel');
+    const cameFrom = document.activeElement;
+    closeCmdModal();
+    toggleKeysModal(false);
+    hideTip();
+    const open = state.tabs.length;
+    document.getElementById('ws-modal-msg').textContent = label + ' holds ' + count + (count === 1 ? ' tab' : ' tabs') + '. Replace closes the ' +
+      open + (open === 1 ? ' tab' : ' tabs') + ' open now, with the batch rules and macro steps (Save Workspace first keeps a copy). Add as tabs opens the file beside them.';
+    const modal = document.getElementById('ws-modal');
+    modal.classList.add('open');
+    document.getElementById('btn-ws-cancel').focus();
+    return new Promise(resolve => {
+      wsAsk = choice => {
+        wsAsk = null;
+        modal.classList.remove('open');
+        // focus goes back to where it was before the question; to the stage when that place is gone or was nowhere
+        const back = cameFrom && cameFrom !== document.body && document.contains(cameFrom) && cameFrom.getClientRects().length ? cameFrom : stageEl;
+        back.focus({ preventScroll: true });
+        resolve(choice);
+      };
+    });
+  }
+
+  async function openWorkspaceObject(obj, fileName) {
+    const res = parseWorkspace(obj);
+    if (!res.ok) { showToast(fileName + ' is not a valid workspace file: ' + res.error, 6000); return false; }
+    let merge = false;
+    if (workspaceHoldsWork()) {
+      const choice = await askOpenWorkspace(fileName, res.ws.tabs.length);
+      if (choice !== 'replace' && choice !== 'add') { showToast('Kept the workspace as it was'); return false; }
+      merge = choice === 'add';
+    }
+    const stem = fileName.replace(/\.json$/i, '').replace(/\.texteditor$/i, '').slice(0, 80);
+    if (stem) res.ws.name = stem;   // the file's own name wins: a renamed file keeps its new name on the next save
+    const n = applyWorkspace(res.ws, { merge });
+    if (!merge) { wsFileName = fileName.slice(0, 120); wsDirty = false; lastSavedHtml = ''; renderSavedState(); }
+    const more = workspaceOpenNote(res.ws);
+    showToast((merge ? 'Added ' : 'Opened workspace ' + fileName + ': ') + n + (n === 1 ? ' tab' : ' tabs') + (merge ? ' from ' + fileName : '') + more, more ? 8000 : 4000);
+    return true;
+  }
+
+  /* ==================== Opening Local Files (picker and drop share one path) ==================== */
+  function readFileText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error || new Error('read failed'));
+      reader.readAsText(file);
+    });
+  }
+  // What a file is: a workspace of this app, a file named as one that is not one, a JSON file of another app, or a document.
+  function sniffFile(name, content) {
+    const named = String(name).toLowerCase().endsWith(WS_EXT);
+    const body = content.charCodeAt(0) === 0xFEFF ? content.slice(1) : content;
+    if (!named && !(/^\s*\{/.test(body.slice(0, 64)) && body.slice(0, 4096).includes('"app"'))) return { kind: 'text' };
+    let obj;
+    try { obj = JSON.parse(body); } catch { return named ? { kind: 'invalid', error: 'it is not JSON' } : { kind: 'text' }; }
+    if (wsObj(obj) && obj.app === WS_APP && Array.isArray(obj.tabs)) return { kind: 'workspace', obj };
+    if (named) return { kind: 'invalid', error: parseWorkspace(obj).error };
+    if (wsObj(obj) && typeof obj.app === 'string' && obj.app !== WS_APP && (obj.v !== undefined || obj.saved !== undefined)) return { kind: 'foreign', app: obj.app.slice(0, 40) };
+    return { kind: 'text' };
+  }
+  function openTextFile(name, content) {
+    const eol = content.includes('\r\n') ? 'CRLF' : 'LF';
+    return addNewTab(name, content, /\.(csv|tsv)$/i.test(name) ? 'csv' : 'text', { eol });
+  }
+  async function openFiles(fileList) {
+    if (wsAsk) { showToast(WS_ASK_FIRST); return { tabs: 0, workspaces: 0 }; }   // a file let go or picked while the question shows is not opened behind it
+    const all = Array.from(fileList || []);
+    const files = all.slice(0, WS_MAX.files);
+    let tabs = 0, workspaces = 0, last = '', note = '', said = false;
+    for (const file of files) {
+      let content;
+      try { content = await readFileText(file); } catch { note = file.name + ' could not be read'; continue; }
+      const hit = sniffFile(file.name, content);
+      if (hit.kind === 'workspace') { said = true; if (await openWorkspaceObject(hit.obj, file.name)) workspaces++; continue; }   // it says what happened itself
+      if (hit.kind === 'invalid') { note = file.name + ' is not a valid workspace file: ' + hit.error; continue; }
+      openTextFile(file.name, content);
+      tabs++;
+      last = file.name;
+      if (hit.kind === 'foreign') note = file.name + ' is a file from another app (' + hit.app + '); opened as text';
+    }
+    if (all.length > files.length) note = 'Opened the first ' + files.length + ' of ' + all.length + ' files';
+    if (note) showToast(note, 6000);
+    else if (said) { /* the workspace message stands */ }
+    else if (tabs === 1) showToast('Opened ' + last);
+    else if (tabs > 1) showToast('Opened ' + tabs + ' files as tabs');
+    return { tabs, workspaces };
+  }
+
   /* ==================== Floating Hover Tooltips (#tip) ==================== */
   const TIPS = {
     modeText: ['Text Mode', '1', 'Virtualized large-file editor with overview gutter.'],
@@ -4386,8 +4886,9 @@ textarea { font-family: var(--mono); resize: vertical; }
     stress: ['100k Stress File', '!', 'Generate a 100,000-line log file to benchmark scrolling.'],
     undo: ['Undo', MOD + '+Z', 'Revert the last edit on this tab.'],
     redo: ['Redo', MOD + '+Y', 'Reapply an undone edit on this tab.'],
-    open: ['Open File', '', 'Read a local .csv, .log, .json, or .txt file into a tab.'],
-    save: ['Save File', '', 'Download the active tab with its selected line endings.'],
+    open: ['Open Files', MOD + '+O', 'Read local text, .csv, .log or .json files into tabs, or reopen a .texteditor.json workspace file.'],
+    save: ['Save File', MOD + '+S', 'Download the active tab with its selected line endings.'],
+    saveWs: ['Save Workspace', MOD + '+Shift+S', 'Write every tab, filter, bookmark, batch rule and macro step to one .texteditor.json file. Open Files reads it back in any browser.'],
     cmd: ['Commands', MOD + '+K', 'Run any action by name.'],
     keys: ['Keyboard Shortcuts', '?', 'Every shortcut grouped by mode.'],
     theme: ['Light / Dark Theme', '', 'Toggle between warm paper and warm ink themes.'],
@@ -4438,8 +4939,9 @@ textarea { font-family: var(--mono); resize: vertical; }
     { name: 'Switch to CSV Grid Mode', group: 'View', ic: 'csv', kbd: '2', run: () => setMode('csv') },
     { name: 'Switch to Diff Compare Mode', group: 'View', ic: 'diff', kbd: '3', run: () => setMode('diff') },
     { name: 'Toggle Inspector Panel', group: 'View', ic: 'side', kbd: MOD + '+\\', run: () => setDrawer(!state.drawerOpen) },
-    { name: 'Open Local File…', group: 'File', ic: 'open', kbd: '', run: () => document.getElementById('file-input').click() },
-    { name: 'Save / Download Document', group: 'File', ic: 'save', kbd: '', run: () => document.getElementById('btn-download').click() },
+    { name: 'Open Local Files or Workspace…', group: 'File', ic: 'open', kbd: MOD + '+O', run: () => document.getElementById('file-input').click() },
+    { name: 'Save / Download Document', group: 'File', ic: 'save', kbd: MOD + '+S', run: () => document.getElementById('btn-download').click() },
+    { name: 'Save Workspace as File (.texteditor.json)', group: 'File', ic: 'ws', kbd: MOD + '+Shift+S', run: () => saveWorkspaceFile() },
     { name: 'Copy Stateless Share Link (#d=)', group: 'File', ic: 'link', kbd: '', run: () => document.getElementById('btn-share').click() },
     { name: 'Focus Live Line Filter', group: 'Filter', ic: 'filter', kbd: '/', run: () => document.getElementById('filter-input').focus() },
     { name: 'Extract Filtered Lines to New Tab', group: 'Filter', ic: 'filter', kbd: '', run: () => extractFilteredToTab() },
@@ -4561,6 +5063,9 @@ textarea { font-family: var(--mono); resize: vertical; }
     {
       title: 'File & Workspace',
       rows: [
+        ['Open files or a workspace file', MOD + '+O', ['text', 'csv', 'diff']],
+        ['Download current document', MOD + '+S', ['text', 'csv', 'diff']],
+        ['Save workspace as a file', MOD + '+Shift+S', ['text', 'csv', 'diff']],
         ['Command palette', MOD + '+K', ['text', 'csv', 'diff']],
         ['Keyboard shortcuts sheet', '?', ['text', 'csv', 'diff']],
         ['Open Macros & MCP panel', 'M', ['text', 'csv', 'diff']],
@@ -4654,7 +5159,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   document.addEventListener('keydown', e => {
     if (e.key === 'Alt' && !e.repeat && !e.ctrlKey && !e.metaKey) {
       if (isTextInputEl(e.target)) return;
-      if (document.querySelector('#cmd-modal.open, #keys.open, #goto-modal.open')) return;
+      if (document.querySelector('#cmd-modal.open, #keys.open, #goto-modal.open, #ws-modal.open')) return;
       if (!peekTimer && !peekVisible) peekTimer = setTimeout(() => { peekTimer = 0; showPeek(); }, 340);
     } else if (e.key !== 'Alt') {
       hidePeek();
@@ -4674,59 +5179,44 @@ textarea { font-family: var(--mono); resize: vertical; }
   const stageEl = document.getElementById('stage');
   const dropOverlay = document.getElementById('drop-overlay');
   let dragDepth = 0;
+  const dragHasFiles = e => Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
   function resetDropOverlay() { dragDepth = 0; dropOverlay.hidden = true; }
-  stageEl.addEventListener('dragenter', e => {
-    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
-      e.preventDefault();
-      dragDepth++;
-      dropOverlay.hidden = false;
-    }
+  // The whole window takes a drop: a file let go over the head or the panel opens here too, where the browser would
+  // otherwise leave the page to show it.
+  window.addEventListener('dragenter', e => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    dropOverlay.hidden = false;
   });
-  stageEl.addEventListener('dragover', e => {
-    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
-    }
+  window.addEventListener('dragover', e => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
   });
-  stageEl.addEventListener('dragleave', e => {
-    if (!e.relatedTarget || !stageEl.contains(e.relatedTarget)) {
-      resetDropOverlay();
-      return;
-    }
+  window.addEventListener('dragleave', e => {
+    if (!e.relatedTarget) { resetDropOverlay(); return; }
     dragDepth = Math.max(0, dragDepth - 1);
     if (dragDepth === 0) dropOverlay.hidden = true;
   });
   window.addEventListener('dragend', resetDropOverlay);
-  window.addEventListener('drop', resetDropOverlay);
-  stageEl.addEventListener('drop', e => {
+  window.addEventListener('drop', e => {
     resetDropOverlay();
-    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!file) return;
+    if (!dragHasFiles(e)) return;
     e.preventDefault();
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = String(reader.result || '');
-      const eol = content.includes('\r\n') ? 'CRLF' : 'LF';
-      const isCsv = /\.(csv|tsv)$/i.test(file.name);
-      addNewTab(file.name, content, isCsv ? 'csv' : 'text', { eol });
-      showToast('Opened ' + file.name);
-    };
-    reader.readAsText(file);
+    openFiles(e.dataTransfer.files);
   });
 
   /* ==================== Filter API Helper ==================== */
   function applyFilterApi(query, opts = {}) {
-    const tab = getActiveTab();
-    if (!tab) return { matched: 0, total: 0 };
-    tab.filterQuery = String(query == null ? '' : query);
-    if (opts.regex !== undefined) tab.filterRegex = Boolean(opts.regex);
-    if (opts.matchCase !== undefined) tab.filterCase = Boolean(opts.matchCase);
-    if (opts.invert !== undefined) tab.filterInvert = Boolean(opts.invert);
-    if (opts.logic === 'AND' || opts.logic === 'OR') tab.filterLogic = opts.logic;
-    if (Array.isArray(opts.rules)) tab.filterRules = opts.rules.slice();
-    const res = recomputeFilter(tab);
-    syncAll();
-    return res;
+    return editFilter(tab => {
+      tab.filterQuery = String(query == null ? '' : query);
+      if (opts.regex !== undefined) tab.filterRegex = Boolean(opts.regex);
+      if (opts.matchCase !== undefined) tab.filterCase = Boolean(opts.matchCase);
+      if (opts.invert !== undefined) tab.filterInvert = Boolean(opts.invert);
+      if (opts.logic === 'AND' || opts.logic === 'OR') tab.filterLogic = opts.logic;
+      if (Array.isArray(opts.rules)) tab.filterRules = opts.rules.slice();
+    }, true) || { matched: 0, total: 0 };
   }
 
   /* ==================== Event Bindings ==================== */
@@ -4763,18 +5253,18 @@ textarea { font-family: var(--mono); resize: vertical; }
 
   document.getElementById('btn-open-file').addEventListener('click', () => document.getElementById('file-input').click());
   document.getElementById('file-input').addEventListener('change', e => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const content = String(reader.result || '');
-      const eol = content.includes('\r\n') ? 'CRLF' : 'LF';
-      addNewTab(file.name, content, file.name.toLowerCase().endsWith('.csv') ? 'csv' : 'text', { eol });
-      showToast('Opened ' + file.name);
-    };
-    reader.readAsText(file);
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
+    if (files.length) openFiles(files);
   });
+  document.getElementById('btn-save-ws').addEventListener('click', () => saveWorkspaceFile());
+  document.getElementById('saved').addEventListener('click', e => { if (e.target.closest('#btn-saved-ws')) saveWorkspaceFile(); });
+  document.getElementById('btn-ws-replace').addEventListener('click', () => { if (wsAsk) wsAsk('replace'); });
+  document.getElementById('btn-ws-add').addEventListener('click', () => { if (wsAsk) wsAsk('add'); });
+  document.getElementById('btn-ws-cancel').addEventListener('click', () => { if (wsAsk) wsAsk('cancel'); });
+  document.getElementById('btn-ws-close').addEventListener('click', () => { if (wsAsk) wsAsk('cancel'); });
+  document.getElementById('ws-modal').addEventListener('pointerdown', e => { if (e.target.id === 'ws-modal' && wsAsk) wsAsk('cancel'); });
+  document.addEventListener('focusin', e => { if (wsAsk && !document.getElementById('ws-modal').contains(e.target)) document.getElementById('btn-ws-cancel').focus(); });
 
   document.getElementById('btn-download').addEventListener('click', () => {
     const tab = getActiveTab();
@@ -4862,9 +5352,11 @@ textarea { font-family: var(--mono); resize: vertical; }
 
   document.getElementById('btn-share').addEventListener('click', () => {
     const url = buildShareLink();
+    const tab = getActiveTab();
+    const whole = !tab || tab.lines.join('\n').length <= SHARE_MAX_CHARS;
     try { history.replaceState(null, '', url); } catch {}
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(() => {});
-    showToast('Share link ready in URL hash (#d=...)');
+    showToast(whole ? 'Share link ready in URL hash (#d=...)' : 'Share link ready (#d=...). It holds the first ' + SHARE_MAX_CHARS.toLocaleString('en-US') + ' characters of this tab; a workspace file holds all of it.', whole ? undefined : 7000);
   });
 
   document.getElementById('btn-theme').addEventListener('click', () => {
@@ -4899,7 +5391,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     state.activeTabId = tabEl.getAttribute('data-tab-id');
     recomputeFindMatches();
     syncAll();
-    saveLocalStorage();
+    saveLocalStorage(true);
   });
   document.getElementById('btn-new-tab').addEventListener('click', () => addNewTab('untitled-' + tabCounter + '.txt', '', 'text'));
   document.getElementById('btn-dup-tab').addEventListener('click', () => {
@@ -4909,71 +5401,37 @@ textarea { font-family: var(--mono); resize: vertical; }
   });
 
   // Live Filter Bar events
-  document.getElementById('filter-input').addEventListener('input', e => {
-    const tab = getActiveTab();
-    if (!tab) return;
-    tab.filterQuery = e.target.value;
-    recomputeFilter(tab);
-    syncAll();
-  });
-  document.getElementById('filter-case').addEventListener('click', () => {
-    const tab = getActiveTab();
-    if (!tab) return;
-    tab.filterCase = !tab.filterCase;
-    recomputeFilter(tab);
-    syncAll();
-  });
-  document.getElementById('filter-regex').addEventListener('click', () => {
-    const tab = getActiveTab();
-    if (!tab) return;
-    tab.filterRegex = !tab.filterRegex;
-    recomputeFilter(tab);
-    syncAll();
-  });
-  document.getElementById('filter-invert').addEventListener('click', () => {
-    const tab = getActiveTab();
-    if (!tab) return;
-    tab.filterInvert = !tab.filterInvert;
-    recomputeFilter(tab);
-    syncAll();
-  });
-  document.getElementById('filter-logic').addEventListener('change', e => {
-    const tab = getActiveTab();
-    if (!tab) return;
-    tab.filterLogic = e.target.value === 'OR' ? 'OR' : 'AND';
-    recomputeFilter(tab);
-    syncAll();
-  });
+  // A filter the person edits runs live, as before. One held from a file or a link stays held through these edits
+  // for as long as it still holds a regular expression: Enter or Apply is what runs it.
+  document.getElementById('filter-input').addEventListener('input', e => editFilter(tab => { tab.filterQuery = e.target.value; }));
+  document.getElementById('filter-input').addEventListener('keydown', e => { if (e.key === 'Enter') applyHeldFilter(); });
+  document.getElementById('btn-filter-apply').addEventListener('click', () => applyHeldFilter());
+  document.getElementById('filter-case').addEventListener('click', () => editFilter(tab => { tab.filterCase = !tab.filterCase; }));
+  document.getElementById('filter-regex').addEventListener('click', () => editFilter(tab => { tab.filterRegex = !tab.filterRegex; }));
+  document.getElementById('filter-invert').addEventListener('click', () => editFilter(tab => { tab.filterInvert = !tab.filterInvert; }));
+  document.getElementById('filter-logic').addEventListener('change', e => editFilter(tab => { tab.filterLogic = e.target.value === 'OR' ? 'OR' : 'AND'; }));
   document.getElementById('btn-add-filter-rule').addEventListener('click', () => {
     const tab = getActiveTab();
     if (!tab || !tab.filterQuery.trim()) { showToast('Enter a filter query before stacking a rule'); return; }
-    tab.filterRules.push({ query: tab.filterQuery, regex: tab.filterRegex, matchCase: tab.filterCase, invert: tab.filterInvert });
-    tab.filterQuery = '';
-    tab.filterInvert = false;
-    recomputeFilter(tab);
-    syncAll();
+    editFilter(t => {
+      t.filterRules.push({ query: t.filterQuery, regex: t.filterRegex, matchCase: t.filterCase, invert: t.filterInvert });
+      t.filterQuery = '';
+      t.filterInvert = false;
+    });
   });
   document.getElementById('filter-rules-chips').addEventListener('click', e => {
     const btn = e.target.closest('button[data-del-frule]');
     if (!btn) return;
-    const tab = getActiveTab();
-    if (!tab) return;
-    tab.filterRules.splice(safeInt(btn.getAttribute('data-del-frule'), 0), 1);
-    recomputeFilter(tab);
-    syncAll();
+    editFilter(tab => { tab.filterRules.splice(safeInt(btn.getAttribute('data-del-frule'), 0), 1); });
   });
   document.getElementById('btn-filter-extract').addEventListener('click', extractFilteredToTab);
   document.getElementById('btn-filter-delete').addEventListener('click', deleteFilteredFromTab);
   document.getElementById('btn-filter-bookmark').addEventListener('click', () => bookmarkMatches());
-  document.getElementById('btn-filter-clear').addEventListener('click', () => {
-    const tab = getActiveTab();
-    if (!tab) return;
+  document.getElementById('btn-filter-clear').addEventListener('click', () => editFilter(tab => {
     tab.filterQuery = '';
     tab.filterRules = [];
     tab.filterInvert = false;
-    recomputeFilter(tab);
-    syncAll();
-  });
+  }));
   document.getElementById('syntax-select').addEventListener('change', e => {
     const tab = getActiveTab();
     if (!tab) return;
@@ -5034,6 +5492,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     if (!tab) return;
     tab.csvFreezeHeader = e.target.checked;
     renderCsvView();
+    touchWorkspace();
   });
   document.getElementById('btn-csv-sort-az').addEventListener('click', () => sortCsvByActiveCol('asc'));
   document.getElementById('btn-csv-sort-za').addEventListener('click', () => sortCsvByActiveCol('desc'));
@@ -5050,9 +5509,9 @@ textarea { font-family: var(--mono); resize: vertical; }
   document.getElementById('csv-cell-input').addEventListener('keydown', e => { if (e.key === 'Enter') applyCsvCellEdit(e.target.value); });
 
   // Diff Toolbar events
-  document.getElementById('diff-left-select').addEventListener('change', e => { state.diffLeftId = e.target.value; runDiffCompare(); });
-  document.getElementById('diff-right-select').addEventListener('change', e => { state.diffRightId = e.target.value; runDiffCompare(); });
-  document.getElementById('diff-ignore-ws').addEventListener('change', e => { state.diffIgnoreWs = e.target.checked; runDiffCompare(); });
+  document.getElementById('diff-left-select').addEventListener('change', e => { state.diffLeftId = e.target.value; runDiffCompare(); touchWorkspace(); });
+  document.getElementById('diff-right-select').addEventListener('change', e => { state.diffRightId = e.target.value; runDiffCompare(); touchWorkspace(); });
+  document.getElementById('diff-ignore-ws').addEventListener('change', e => { state.diffIgnoreWs = e.target.checked; runDiffCompare(); touchWorkspace(); });
   document.getElementById('btn-diff-run').addEventListener('click', () => runDiffCompare());
   document.getElementById('btn-diff-prev').addEventListener('click', () => stepDiffHunk(-1));
   document.getElementById('btn-diff-next').addEventListener('click', () => stepDiffHunk(1));
@@ -5077,7 +5536,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     state.batchRules.push({ find: state.findQuery, replace: state.replaceQuery, regex: state.findRegex, matchCase: state.findCase, enabled: true });
     renderBatchRules(); saveLocalStorage();
   });
-  document.getElementById('btn-batch-add-blank').addEventListener('click', () => { state.batchRules.push({ find: '', replace: '', regex: false, matchCase: false, enabled: true }); renderBatchRules(); });
+  document.getElementById('btn-batch-add-blank').addEventListener('click', () => { state.batchRules.push({ find: '', replace: '', regex: false, matchCase: false, enabled: true }); renderBatchRules(); saveLocalStorage(); });
   document.getElementById('btn-batch-run').addEventListener('click', () => { const res = runBatchReplace(state.batchRules); showToast('Batch replace finished: ' + res.totalReplacements + ' change(s)'); });
   document.getElementById('btn-batch-export').addEventListener('click', () => triggerDownload('batch-replace-rules.json', JSON.stringify(state.batchRules, null, 2), 'application/json'));
   document.getElementById('btn-batch-import').addEventListener('click', () => {
@@ -5139,22 +5598,25 @@ textarea { font-family: var(--mono); resize: vertical; }
   document.getElementById('btn-bm-clear').addEventListener('click', () => {
     const tab = getActiveTab();
     if (!tab) return;
+    if (!tab.bookmarks.size) return;
     tab.bookmarks.clear();
     renderVirtualText();
     updateStatusBar();
+    saveLocalStorage();
   });
 
   // Macros & MCP Drawer events
   document.getElementById('btn-macro-rec').addEventListener('click', () => { state.macroRecording = true; renderMacroPanel(); showToast('Macro recording started'); });
   document.getElementById('btn-macro-stop').addEventListener('click', () => { state.macroRecording = false; renderMacroPanel(); showToast('Macro recording stopped (' + state.macroSteps.length + ' steps)'); });
   document.getElementById('btn-macro-play').addEventListener('click', () => { const res = runMacroSteps(state.macroSteps); showToast('Replayed ' + res.executed + ' macro step(s)'); });
-  document.getElementById('btn-macro-clear').addEventListener('click', () => { state.macroSteps = []; state.macroRecording = false; renderMacroPanel(); });
+  document.getElementById('btn-macro-clear').addEventListener('click', () => { const had = state.macroSteps.length; state.macroSteps = []; state.macroRecording = false; renderMacroPanel(); if (had) touchWorkspace(); });
   document.getElementById('btn-macro-run-json').addEventListener('click', () => {
     try {
       const steps = JSON.parse(document.getElementById('macro-json').value);
       state.macroSteps = Array.isArray(steps) ? steps : [];
       const res = runMacroSteps(state.macroSteps);
       renderMacroPanel();
+      touchWorkspace();
       showToast('Executed ' + res.executed + ' JSON macro step(s)');
     } catch (e) { showToast('Macro JSON error: ' + (e.message || 'invalid JSON')); }
   });
@@ -5188,12 +5650,32 @@ textarea { font-family: var(--mono); resize: vertical; }
     const mod = e.ctrlKey || e.metaKey;
     const inField = isTextInputEl(e.target);
 
+    // the three file keys: download the document, save the workspace, open files
+    const key = e.key.toLowerCase();
+    const fileKey = mod && !e.altKey && (key === 's' || (key === 'o' && !e.shiftKey));
+
     if (e.key === 'Escape') {
+      if (wsAsk) { wsAsk('cancel'); return; }   // the question takes Esc alone, and puts the focus back itself
       closeCmdModal();
       toggleKeysModal(false);
       document.getElementById('goto-modal').classList.remove('open');
       document.getElementById('inline-edit-bar').classList.remove('open');
       if (inField) { e.target.blur(); stageEl.focus({ preventScroll: true }); }
+      return;
+    }
+    if (wsAsk) {   // the open-workspace question is up: only its buttons and Esc answer
+      if (e.key === 'Tab') { e.preventDefault(); stepWorkspaceQuestion(e.shiftKey); }
+      else if (fileKey) { e.preventDefault(); showToast(WS_ASK_FIRST); }
+      return;
+    }
+    if (fileKey) {
+      e.preventDefault();
+      // One rule for all three: with the command list, the shortcut sheet, the go-to box or the line editor open, the key
+      // does nothing but say so. No download or file picker ever opens under a box, and a half-typed line edit is not lost.
+      if (document.querySelector('#cmd-modal.open, #keys.open, #goto-modal.open, #inline-edit-bar.open')) { showToast('Close this box first (Esc), then save or open'); return; }
+      if (key === 'o') document.getElementById('file-input').click();
+      else if (e.shiftKey) saveWorkspaceFile();
+      else document.getElementById('btn-download').click();
       return;
     }
     if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmdModal(); return; }
@@ -5288,6 +5770,17 @@ textarea { font-family: var(--mono); resize: vertical; }
       };
     },
     link() { return buildShareLink(); },
+    exportWorkspace() { return buildWorkspace(); },
+    loadWorkspace(obj, opts = {}) {
+      let raw = obj;
+      if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { return { ok: false, error: 'it is not JSON' }; } }
+      const res = parseWorkspace(raw);
+      if (!res.ok) return { ok: false, error: res.error };
+      const merge = Boolean(opts && opts.merge);
+      applyWorkspace(res.ws, { merge });
+      return { ok: true, tabs: state.tabs.length, active: getActiveTab().name, cut: res.ws.loss.cut, leftOut: res.ws.loss.left, heldFilters: res.ws.held || 0 };
+    },
+    saveWorkspace() { return saveWorkspaceFile(); },
     getLines(opts = {}) {
       const tab = getActiveTab();
       if (!tab) return [];
@@ -5296,6 +5789,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     },
     setMode(mode) { setMode(mode); return getActiveTab().mode; },
     setFilter(query, opts = {}) { return applyFilterApi(query, opts); },
+    applyHeldFilter() { return applyHeldFilter(); },
     replaceAll(find, rep, opts = {}) { return replaceAllInTab(find, rep, opts); },
     batchReplace(rules) { return runBatchReplace(rules); },
     sort(kind) { sortLinesInTab(kind); return getActiveTab().lines.length; },
@@ -5319,7 +5813,9 @@ textarea { font-family: var(--mono); resize: vertical; }
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   state.theme = prefersDark ? 'dark' : 'light';
 
+  wsDirty = true;   // work that came from a link or from this browser's store is in no file yet
   if (!tryHydrateFromHash() && !tryHydrateFromStorage()) {
+    wsDirty = false;
     state.tabs = [
       makeTab({ name: 'orders.csv', text: PRESETS['orders.csv'], mode: 'text', syntax: 'csv', delimiter: ',' }),
       makeTab({ name: 'server.log', text: PRESETS['server.log'], mode: 'text', syntax: 'log' }),
@@ -5334,6 +5830,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   renderBatchRules();
   renderMacroPanel();
   syncAll();
+  renderSavedState();
 })();
 </script>
 </body>

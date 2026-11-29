@@ -98,6 +98,7 @@ button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-
 .cf{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
 #keys .pop{width:min(820px,100%);padding:18px 22px;overflow:auto}#keys h2{font-size:16px;margin:0 0 2px}#keys p{margin:0 0 4px;font-size:12px;color:var(--mut)}#keys h3{font-size:11.5px;font-weight:500;color:var(--mut);margin:14px 0 4px}.kc{columns:2 330px;column-gap:32px}.kg{break-inside:avoid}.kr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:13px}.kr span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:80;padding:8px 14px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:13px;box-shadow:var(--sh2);pointer-events:none}#toast[hidden]{display:none}
+#drop{position:fixed;inset:8px;z-index:90;display:flex;align-items:center;justify-content:center;border:2px dashed var(--acc);border-radius:14px;background:var(--bg);opacity:.92;font-size:15px;font-weight:600;color:var(--fg);pointer-events:none}#drop[hidden]{display:none}
 #app:not(.noside) [data-act=side]{background:var(--hov)}
 @media(min-width:920px){
  #app{display:grid;height:100dvh;min-height:0;grid-template-columns:49px minmax(0,1fr) 264px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"head head head" "rail stage side" "rail foot side"}
@@ -109,7 +110,9 @@ button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-
  .tg-side{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:0;padding:6px 12px 8px}.sec{border-right:0;margin:0;padding:0;min-height:34px}.sl{display:block;width:54px;flex:none}.sec select{flex:1}
  #lib{flex:1}
 }
-@media(max-width:820px){#head .lbl{display:none}#head .tb kbd{display:none}#head .tb{padding:0 8px}}
+@media(max-width:1399px){#head .lbl{display:none}#head .tb kbd{display:none}#head .tb{padding:0 8px}}
+@media(min-width:721px){#head{flex-wrap:nowrap}#mname{flex:0 1 220px;min-width:80px}}   /* one row at every width from 721 px: the name field gives way before a button moves to a second row */
+@media(max-width:720px){#head [data-act=open],#head [data-act=savefile]{display:none}}
 @media(max-width:560px){#head [data-act=keys],#head .bsep,#saved,#head .brand b{display:none}#mname{width:34vw}}
 @media(pointer:coarse){.ib,.gb .ib{width:40px;height:40px}.tb,#lname,#brandm .tb,#bname,#bmode,#bstyle,.bpair input[type=text],.bwhbase input[type=text]{height:40px}.bpair input[type=color],.bwhbase input[type=color]{width:40px;height:40px}#bwhue{min-height:40px}#brandm .tb,.bwharms .tb{min-width:40px;min-height:40px;height:auto}#brandm .chip{min-height:40px;padding:0 4px 0 12px}#brandm .chip button{min-width:40px;height:40px}.bmkbtn{min-height:40px;padding:0 12px}.bbmk summary{display:flex;align-items:center;min-height:40px}#hint{height:36px}#app #hint .hc,#app #hint .hk{height:34px}#hint .hk kbd,#hint span.hk{display:none}#app #hint .hk{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}.ib:active,.tb:active{transform:none}#world.an{transition:none}}
@@ -118,7 +121,7 @@ button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-
 <div id="stage" tabindex="0" aria-label="Map canvas"><svg id="cv" role="application" aria-label="Mind map and flowchart canvas"><g id="world"></g></svg><textarea id="ed" hidden aria-label="Topic text"></textarea><div id="wbar" hidden></div><div id="peek" hidden aria-hidden="true"></div></div>
 <div id="foot"><div id="vslot"></div><div class="mut" id="hint" role="group" aria-label="Keys for what is selected"></div><span class="mut" id="saved">Saved in this browser as it is built.</span></div>
 <aside id="side" aria-label="Panel"><div class="tg tg-side" id="props"></div><div id="chips"></div><div id="lib"></div><p class="mut small" id="agents">AI agents: how to build a map here is at <a href="llms.txt">mindmap.8020lab.com/llms.txt</a></p></aside></div>
-<div id="live" class="sr" aria-live="polite"></div><div id="toast" hidden></div>
+<div id="live" class="sr" aria-live="polite"></div><div id="toast" hidden></div><div id="drop" hidden>Drop the file to open it</div>
 <script>
 
 'use strict';
@@ -455,7 +458,8 @@ function pal(){const d=isDark();
  const at=(a,i)=>a[((i%a.length)+a.length)%a.length];
  return {d,solid:!!s.solid,br:i=>at(br,i),brFg:i=>at(fg,i),brStroke:i=>at(st,i),ink:s.ink,mut:s.mut,card:s.card,paper:s.paper,dot:s.dot,line:s.line,root:s.root,rootFg,rootStroke:s.rootStroke||s.root,a2:s.a2,acc:s.acc,call:s.call,callFg:onC(s.call),good:s.good};}
 /* ---- the model. M holds every topic by id; positions are never stored for a tree topic, only worked out (LY). ---- */
-const NEWMAP=()=>({v:1,name:'',layout:'radial',theme:'classic',root:'t1',seq:1,topics:{t1:{id:'t1',text:'Central topic',ch:[],co:[]}},rels:[],bounds:[],conns:[]});
+let FIDN=0;const newFid=()=>'f'+Date.now().toString(36)+'-'+(++FIDN);   // fid: which document a map is. It stays through edits, Undo and Redo, is new for every map made or opened, and is never written to a file or a link
+const NEWMAP=()=>({v:1,name:'',layout:'radial',theme:'classic',root:'t1',seq:1,topics:{t1:{id:'t1',text:'Central topic',ch:[],co:[]}},rels:[],bounds:[],conns:[],fid:newFid()});
 let M=NEWMAP(),LY={},ORD=[],V=new Set(),cur='t1',sel=['t1'],selX=null,view={x:0,y:0,z:1},ed=null,alone=null,focus=null,wt=null,pick=null,drag=null,hist=[],fut=[],shist=[],shi=-1,flt={tags:[],pri:[],icon:[],prog:[],text:''},CLIP=null,pasteMode='child',lastMerge={k:'',t:0},toastT=0,msgT=0,msgTxt='';
 const T=id=>M.topics[id];
 const nid=()=>{let i;do{i='t'+(++M.seq);}while(M.topics[i]||M.rels.some(r=>r.id===i)||M.conns.some(r=>r.id===i)||M.bounds.some(r=>r.id===i));return i;};
@@ -578,6 +582,10 @@ function route(c){const a=LY[c.a],b=LY[c.b];if(!a||!b)return null;const others=O
  if(b.px>=a.px+a.w+12||b.px+b.w<=a.px-12){const rt=b.px>a.px,s=[rt?a.px+a.w:a.px,ac[1]],e=[rt?b.px:b.px+b.w,bc[1]],m=(s[0]+e[0])/2;for(const d of[0,-18,18,-36,36,-64,64])cs.push([s,[m+d,s[1]],[m+d,e[1]],e]);}
  else if(b.py>=a.py+a.h+12||b.py+b.h<=a.py-12){const dn=b.py>a.py,s=[ac[0],dn?a.py+a.h:a.py],e=[bc[0],dn?b.py:b.py+b.h],m=(s[1]+e[1])/2;for(const d of[0,-18,18,-36,36,-64,64])cs.push([s,[s[0],m+d],[e[0],m+d],e]);}
  else{const x=Math.max(a.px+a.w,b.px+b.w)+24;cs.push([[a.px+a.w,ac[1]],[x,ac[1]],[x,bc[1]],[b.px+b.w,bc[1]]]);}
+ if(cs.every(p=>cost(p)>=10)){/* every straight way crosses a shape (an arrow that leads back along a row): go round, over the top or under the bottom of what stands between */const x0=Math.min(ac[0],bc[0]),x1=Math.max(ac[0],bc[0]),btw=[a,b,...others.filter(o=>o.px<x1&&o.px+o.w>x0)],yt=Math.min(...btw.map(o=>o.py))-26,yb=Math.max(...btw.map(o=>o.py+o.h))+26;const over=[[ac[0],a.py],[ac[0],yt],[bc[0],yt],[bc[0],b.py]],under=[[ac[0],a.py+a.h],[ac[0],yb],[bc[0],yb],[bc[0],b.py+b.h]];
+  /* and for two in one column, round the side of what stands between. The way back takes the top or the left and the way on takes the bottom or the right, so an arrow there and an arrow back do not share a line */
+  const y0=Math.min(ac[1],bc[1]),y1=Math.max(ac[1],bc[1]),bh=[a,b,...others.filter(o=>o.py<y1&&o.py+o.h>y0&&o.px<Math.max(a.px+a.w,b.px+b.w)&&o.px+o.w>Math.min(a.px,b.px))],xl=Math.min(...bh.map(o=>o.px))-26,xr=Math.max(...bh.map(o=>o.px+o.w))+26,lt=[[a.px,ac[1]],[xl,ac[1]],[xl,bc[1]],[b.px,bc[1]]],rt=[[a.px+a.w,ac[1]],[xr,ac[1]],[xr,bc[1]],[b.px+b.w,bc[1]]];
+  cs.push(...(bc[0]<ac[0]?[over,under]:[under,over]),...(bc[1]<ac[1]?[lt,rt]:[rt,lt]));}
  let best=cs[0],bc2=1e9;for(const p of cs){const k=cost(p);if(k<bc2){bc2=k;best=p;}}
  const out=[];for(const p of best){const l=out[out.length-1];if(l&&Math.abs(l[0]-p[0])<.01&&Math.abs(l[1]-p[1])<.01)continue;out.push(p);}
  for(let i=out.length-2;i>0;i--){const p=out[i-1],q=out[i],r=out[i+1];if((p[0]===q[0]&&q[0]===r[0])||(p[1]===q[1]&&q[1]===r[1]))out.splice(i,1);}
@@ -585,7 +593,9 @@ function route(c){const a=LY[c.a],b=LY[c.b];if(!a||!b)return null;const others=O
 function rpath(pts,r){let d='M'+R1(pts[0][0])+' '+R1(pts[0][1]);for(let i=1;i<pts.length-1;i++){const p=pts[i-1],q=pts[i],n=pts[i+1],a=Math.min(r,Math.hypot(q[0]-p[0],q[1]-p[1])/2),b=Math.min(r,Math.hypot(n[0]-q[0],n[1]-q[1])/2),ua=[(p[0]-q[0])/Math.hypot(q[0]-p[0],q[1]-p[1]),(p[1]-q[1])/Math.hypot(q[0]-p[0],q[1]-p[1])],ub=[(n[0]-q[0])/Math.hypot(n[0]-q[0],n[1]-q[1]),(n[1]-q[1])/Math.hypot(n[0]-q[0],n[1]-q[1])];
   d+='L'+R1(q[0]+ua[0]*a)+' '+R1(q[1]+ua[1]*a)+'Q'+R1(q[0])+' '+R1(q[1])+' '+R1(q[0]+ub[0]*b)+' '+R1(q[1]+ub[1]*b);}
  const l=pts[pts.length-1];return d+'L'+R1(l[0])+' '+R1(l[1]);}
-function connLabelPos(pts){const s=pts[0],e=pts[1],len=Math.hypot(e[0]-s[0],e[1]-s[1]);if(len>=46){const k=24/len;return[s[0]+(e[0]-s[0])*k,s[1]+(e[1]-s[1])*k];}
+/* Where the words of a connector go: on its first run, as connLabelPos says. When an earlier connector out of the same shape already has its words there (the Yes and the No of a decision leaving one point), these go near the far end of this one instead. */
+function connLabelAt(c,pts,memo){let lp=connLabelPos(pts,c.t);for(const o of M.conns){if(o===c)break;if(!o.t||o.a!==c.a)continue;let q=memo&&memo.get(o);if(!q){const op=route(o);if(!op||op.length<2)continue;q=connLabelPos(op,o.t);if(memo)memo.set(o,q);}if(Math.abs(q[0]-lp[0])<44&&Math.abs(q[1]-lp[1])<18){const e=pts[pts.length-1],b=pts[pts.length-2],len=Math.hypot(e[0]-b[0],e[1]-b[1])||1,k=Math.min(.5,40/len);lp=[e[0]+(b[0]-e[0])*k,e[1]+(b[1]-e[1])*k];break;}}return lp;}
+function connLabelPos(pts,t){const s=pts[0],e=pts[1],len=Math.hypot(e[0]-s[0],e[1]-s[1]);if(len>=46){/* 24 along the first run. Along a level run, words wider than that stand clear of the shape they leave, and never past the middle of the run */const k=Math.min(Math.max(24,len/2),Math.max(24,t&&Math.abs(e[0]-s[0])>Math.abs(e[1]-s[1])?(tw(t,11.5,600)+12)/2+6:24))/len;return[s[0]+(e[0]-s[0])*k,s[1]+(e[1]-s[1])*k];}
  let bi=0,bl=0;for(let i=0;i<pts.length-1;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(l>bl){bl=l;bi=i;}}return[(pts[bi][0]+pts[bi+1][0])/2,(pts[bi][1]+pts[bi+1][1])/2];}
 const labelSvg=(x,y,t,P,col,attr)=>{const w=tw(t,11.5,600)+12;return E('g',attr||{},E('rect',{x:R1(x-w/2),y:R1(y-9),width:R1(w),height:18,rx:6,fill:P.paper,stroke:col,'stroke-width':1})+E('text',{x:R1(x),y:R1(y),'text-anchor':'middle','dominant-baseline':'central','font-size':11.5,'font-weight':600,fill:P.ink},esc(t)));};
 function badgeSvg(n,q,P,txt,bx,by,fill){let s='';
@@ -627,9 +637,10 @@ function mapInner(P,o){const bd=[],ln=[],cn=[],rl=[],tp=[],mk=[],lb=[],ov=[];
   const bg={x:R1(r.x0),y:R1(r.y0),width:R1(r.x1-r.x0),height:R1(r.y1-r.y0),rx:18};bd.push(E('g',{'data-bnd':b.id},E('rect',Object.assign({fill:br,'fill-opacity':.08,stroke:on?P.a2:br,'stroke-width':on?3:2,'stroke-dasharray':'6 4','pointer-events':'none'},bg))+E('rect',Object.assign({fill:'none',stroke:'transparent','stroke-width':14,'pointer-events':'stroke'},bg))));}
  for(const id of ORD){const n=T(id);if(!n||!n.parent||isCall(n))continue;const p=T(n.parent);if(!LY[p.id])continue;const d=depthOf(n);
   ln.push(E('path',{d:bpath(p,n),fill:'none',stroke:P.brStroke(bci(n)),'stroke-width':d<=1?2.2:d===2?1.7:1.4,'stroke-linecap':'round',opacity:(!o.exp&&(wt||focus))?.35:null}));}
- for(const c of M.conns){const pts=route(c);if(!pts||pts.length<2)continue;const on=!o.exp&&selX&&selX.k==='conn'&&selX.id===c.id,col=on?P.a2:P.mut,e=pts[pts.length-1],q=pts[pts.length-2],ang=Math.atan2(e[1]-q[1],e[0]-q[0]);
+ const clm=new Map();/* where each connector's words would sit, kept for this one drawing so no connector is routed twice */
+ for(const c of M.conns){const pts=route(c);if(!pts||pts.length<2)continue;if(c.t)clm.set(c,connLabelPos(pts,c.t));const on=!o.exp&&selX&&selX.k==='conn'&&selX.id===c.id,col=on?P.a2:P.mut,e=pts[pts.length-1],q=pts[pts.length-2],ang=Math.atan2(e[1]-q[1],e[0]-q[0]);
   let g=E('path',{d:rpath(pts,9),fill:'none',stroke:col,'stroke-width':on?2.8:2,'stroke-linejoin':'round'})+head(e[0],e[1],ang,col)+E('path',{d:rpath(pts,9),fill:'none',stroke:'transparent','stroke-width':14});
-  if(c.t){const lp=connLabelPos(pts);if(!(ed&&ed.k==='conn'&&ed.id===c.id))g+=labelSvg(lp[0],lp[1],c.t,P,col);}
+  if(c.t){const lp=connLabelAt(c,pts,clm);if(!(ed&&ed.k==='conn'&&ed.id===c.id))g+=labelSvg(lp[0],lp[1],c.t,P,col);}
   cn.push(E('g',{'data-conn':c.id,opacity:(!o.exp&&wt)?.25:null},g));}
  for(const r of M.rels){const g=relGeom(r);if(!g)continue;const on=!o.exp&&selX&&selX.k==='rel'&&selX.id===r.id,col=P.a2;
   const pd=k=>{const x=k*Math.cos(g.ang),y=k*Math.sin(g.ang);return 'M'+R1(g.p0[0])+' '+R1(g.p0[1])+'C'+R1(g.c1[0])+' '+R1(g.c1[1])+' '+R1(g.c2[0]-x)+' '+R1(g.c2[1]-y)+' '+R1(g.p1[0]-x)+' '+R1(g.p1[1]-y);},d=pd(0),db=on?pd(14):d;   // the curve, ending k short of the tip
@@ -652,7 +663,7 @@ function mapInner(P,o){const bd=[],ln=[],cn=[],rl=[],tp=[],mk=[],lb=[],ov=[];
 function mapSvg(P){doLayout();const b=bounds(),m=24;let x0=b.x0,y0=b.y0,x1=b.x1,y1=b.y1;for(const bd of M.bounds)if(LY[bd.t]){const r=subBox(bd.t);x0=Math.min(x0,r.x0);y0=Math.min(y0,r.y0);x1=Math.max(x1,r.x1);y1=Math.max(y1,r.y1);}
  for(const c of M.conns){const p=route(c);if(p)for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}}
  const w=Math.ceil(x1-x0+2*m),h=Math.ceil(y1-y0+2*m);
- return {w,h,svg:'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" font-family="system-ui,sans-serif"><rect width="'+w+'" height="'+h+'" fill="'+P.paper+'"/><g transform="translate('+R1(m-x0)+' '+R1(m-y0)+')">'+mapInner(P,{exp:true})+'</g></svg>'};}
+ return {w,h,svg:('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" font-family="system-ui,sans-serif"><rect width="'+w+'" height="'+h+'" fill="'+P.paper+'"/><g transform="translate('+R1(m-x0)+' '+R1(m-y0)+')">'+mapInner(P,{exp:true})+'</g></svg>').replace(XBAD,'')};}   // a character XML does not allow would make the whole picture unreadable: it is left out of the drawing
 /* ---- the view: pan, zoom, fit ---- */
 const stg=()=>$('#stage');
 function applyView(anim){const w=$('#world'),s=stg();w.classList.toggle('an',!!anim);w.style.transform='translate('+R1(view.x)+'px,'+R1(view.y)+'px) scale('+view.z+')';
@@ -677,7 +688,7 @@ function render(){doLayout();paint();syncUI();placeEd();}
 const txtColor=(n,P)=>{const r=roleOf(n);return r==='root'?P.rootFg:r==='main'?P.brFg(bci(n)):(r==='call'||r==='dec')?P.callFg:(n.kind==='end'?onC(P.acc):P.ink);};
 function placeEd(){if(!ed)return;const t=$('#ed'),P=pal(),z=view.z;let l,tp,w,fs,wt,lh,col,n,q,lines;
  if(ed.k==='t'){n=T(ed.id);q=LY[ed.id];if(!n||!q){t.hidden=true;return;}const cw=q.role==='dec'?q.w*.5:q.w-2*q.pad-q.lb-q.rb;l=view.x+(q.role==='dec'?q.px+q.w/4+(q.lb-q.rb)/2:q.px+q.pad+q.lb)*z;w=cw*z;lines=q.lines.length;fs=q.fs;wt=q.wt;lh=q.lh;col=txtColor(n,P);tp=view.y+(q.py+(q.h-(q.lines.length*q.lh+q.tgh))/2)*z;}
- else{const r=(ed.k==='rel'?M.rels:M.conns).find(x=>x.id===ed.id);if(!r){t.hidden=true;return;}let p;if(ed.k==='rel'){const g=relGeom(r);p=g&&g.mid;}else{const pts=route(r);p=pts&&connLabelPos(pts);}if(!p){t.hidden=true;return;}
+ else{const r=(ed.k==='rel'?M.rels:M.conns).find(x=>x.id===ed.id);if(!r){t.hidden=true;return;}let p;if(ed.k==='rel'){const g=relGeom(r);p=g&&g.mid;}else{const pts=route(r);p=pts&&connLabelAt(r,pts);}if(!p){t.hidden=true;return;}
   w=130*z;l=view.x+p[0]*z-w/2;fs=12;wt=600;lh=15;lines=Math.max(1,t.value.split('\n').length);col=P.ink;tp=view.y+(p[1]-lh*lines/2)*z;t.style.background=P.paper;}
  Object.assign(t.style,{left:R1(l)+'px',top:R1(tp)+'px',width:R1(w)+'px',height:R1(lines*lh*z)+'px',fontSize:R1(fs*z)+'px',fontWeight:wt,lineHeight:R1(lh*z)+'px',color:col});if(ed.k==='t')t.style.background='transparent';}
 function edit(id,pos,fresh,pre,kind){endEdit(true);const t=$('#ed');
@@ -785,13 +796,17 @@ function histGo(d){let i=shi+d;while(i>=0&&i<shist.length&&!T(shist[i]))i+=d;if(
 /* ---- clipboard: a branch copies as an indented outline, and an outline pastes as a branch ---- */
 const KEEP=['notes','tags','pri','prog','icons','collapsed','layout'];
 function exportBranch(id){const n=T(id),o={text:n.text};for(const k of KEEP)if(n[k]!=null)o[k]=Array.isArray(n[k])?[...n[k]]:n[k];if(n.ch.length)o.ch=n.ch.map(exportBranch);if(n.co&&n.co.length)o.co=n.co.map(c=>T(c).text);return o;}
-const outlineOf=(o,d)=>'\t'.repeat(d||0)+(o.text||'').replace(/\n/g,' ')+'\n'+(o.ch||[]).map(c=>outlineOf(c,(d||0)+1)).join('');
+/* A topic whose own text starts like a list mark, a heading or (in Markdown) a quoted line is written with a backslash in front of that mark, and the reader takes the backslash off, so the text comes back as it was. */
+const mark1=(s,q)=>{s=String(s);if(/^\\/.test(s)||/^#/.test(s)||(q&&/^>/.test(s))||/^[-*+•◦▪]\s/.test(s))return '\\'+s;return s.replace(/^(\d+)(\\*[.)]\s)/,'$1\\$2');};
+const unmark1=s=>/^\\[\\>#\-*+•◦▪]/.test(s)?s.slice(1):s.replace(/^(\d+)\\(\\*[.)]\s)/,'$1$2');
+const outlineOf=(o,d)=>'\t'.repeat(d||0)+mark1((o.text||'').replace(/\n/g,' '))+'\n'+(o.ch||[]).map(c=>outlineOf(c,(d||0)+1)).join('');
 function build(o,pid){const p=T(pid),t=mk({parent:pid,text:String(o.text||'')});for(const k of KEEP)if(o[k]!=null)t[k]=Array.isArray(o[k])?[...o[k]]:o[k];p.ch.push(t.id);if(isTreeRoot(p))t.ci=nextCi({ch:p.ch.filter(c=>c!==t.id)});
  for(const c of o.ch||[])build(c,t.id);for(const c of o.co||[]){const k=mk({parent:t.id,kind:'call',text:String(c)});t.co.push(k.id);}return t;}
-function parseOutline(txt){const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()),root={ch:[]},st=[{ind:-1,n:root}];
- for(const raw of lines){const m=raw.match(/^(\s*)(.*)$/);let ind=0;for(const c of m[1])ind+=c==='\t'?4:1;let s=m[2];const h=s.match(/^(#{1,6})\s+(.*)/);if(h){ind=(h[1].length-1)*2;s=h[2];}
-  s=s.replace(/^([-*+•◦▪]|\d+[.)])\s+/,'');const node={text:s.trim(),ch:[]};while(st.length>1&&st[st.length-1].ind>=ind)st.pop();st[st.length-1].n.ch.push(node);st.push({ind,n:node});}
- const clean=n=>{const o={text:n.text};if(n.ch.length)o.ch=n.ch.map(clean);return o;};return root.ch.map(clean);}
+function parseOutline(txt,md){const lines=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()),root={ch:[]},st=[{ind:-1,n:root}];let base=0,last=null;   // base: lines under a Markdown heading hang from it. md: the text is a Markdown file, where a line that starts with > is a note on the line above; in pasted text and plain outlines such a line is a topic like any other
+ for(const raw of lines){const m=raw.match(/^(\s*)(.*)$/);let ind=0;for(const c of m[1])ind+=c==='\t'?4:1;let s=m[2];const qn=md&&last?s.match(/^>\s?(.*)$/):null;if(qn){last.nt.push(qn[1]);continue;}
+  const h=s.match(/^(#{1,6})\s+(.*)/);if(h){ind=(h[1].length-1)*2;s=h[2];base=ind+2;}else ind+=base;
+  s=unmark1(s.replace(/^([-*+•◦▪]|\d+[.)])\s+/,''));const node={text:s.trim(),ch:[],nt:[]};if(md&&h&&h[1].length===1)node.h1=1;while(st.length>1&&st[st.length-1].ind>=ind)st.pop();st[st.length-1].n.ch.push(node);st.push({ind,n:node});last=node;}
+ const clean=n=>{const o={text:n.text};if(n.nt.length)o.notes=n.nt.join('\n').slice(0,20000);if(n.h1)o.h1=1;if(n.ch.length)o.ch=n.ch.map(clean);return o;};return root.ch.map(clean);}
 function doCopy(e,cut){const ts=topTargets().length?topTargets():sel.filter(i=>T(i));if(!ts.length)return;const nodes=ts.map(exportBranch),text=nodes.map(o=>outlineOf(o)).join('');
  CLIP={nodes,text};if(e&&e.clipboardData){e.clipboardData.setData('text/plain',text);e.preventDefault();}else if(navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{});
  setMsg((cut?'Cut ':'Copied ')+ts.length+(ts.length>1?' branches':' branch'));if(cut&&topTargets().length)del();}
@@ -914,8 +929,12 @@ def('walk','Walkthrough','play',['F8','Alt+W'],'F8','Alt+W','View','Zooms topic 
 def('walkfrom','Walkthrough from the selected topic','play',['Shift+F8','Alt+Shift+W'],'Shift+F8','Alt+Shift+W','View','',()=>wtStart(true));
 def('save','Save to library','save',['Mod+S'],'Mod+S','','File','Keeps this map by name in this browser. A name the library already holds is replaced.',()=>libSave(),{any:1});
 def('savefile','Save as file','down',['Mod+Shift+S'],'Mod+Shift+S','','File','Writes this map to a file on this machine. Open a file reads it back, here or in another browser.',()=>saveFile(),{any:1});
-def('open','Open a file','open',['Mod+O'],'Mod+O','','File','Reads a map saved with Save as file.',()=>$('#fileIn').click(),{any:1});
-def('png','Save as PNG','shot',[],'','','File','Saves the whole map as a PNG picture, cut to the map with an even margin.',()=>savePng());
+def('open','Open a file','open',['Mod+O'],'Mod+O','','File','Reads a map from a file on this machine: one saved with Save as file, a PNG or SVG picture saved here, an OPML or Markdown outline, or a saved library. A file dropped on the page opens the same way.',()=>$('#fileIn').click(),{any:1});
+def('png','Save as PNG','shot',[],'','','File','Saves the whole map as a PNG picture, cut to the map with an even margin. The picture holds the map itself, so Open a file reads it back.',()=>savePng());
+def('savesvg','Save as SVG','shot',[],'','','File','Saves the whole map as an SVG picture that stays sharp at any size. The picture holds the map itself, so Open a file reads it back.',()=>saveSvg());
+def('opml','Save as OPML','all',[],'','','File','Writes the topics as an OPML outline, the file other mind map and outline tools read, with their notes, priorities, progress, tags, callouts and free topics. Marks, collapsed branches, lines, boundaries, places and colors are not in it.',()=>saveOpml());
+def('md','Save as Markdown','all',[],'','','File','Writes the topics as a Markdown outline: a heading for the central topic and a nested list under it, notes as quoted lines.',()=>saveMd());
+def('savelib','Save the whole library as a file','down',[],'','','File','Writes every map in the library to one file. Opening that file adds them to the library of another browser.',()=>saveLib());
 def('link','Share link','link',[],'','','File','Copies a link that holds the whole map in its address. Whoever opens it sees the map; nothing is sent anywhere.',()=>shareLink(true));
 def('outline','Copy as outline','all',[],'','','File','Copies the map as an indented text outline.',()=>{const t=outlineText();if(navigator.clipboard)navigator.clipboard.writeText(t).catch(()=>{});toast('Outline copied');});
 def('newmap','New mind map','brand',[],'','','File','Starts an empty mind map. The current one stays in this browser until the next change; Undo brings it back.',()=>newMap(false));
@@ -1052,7 +1071,7 @@ document.addEventListener('paste',e=>{if($('#brandm')||(e.target.closest&&e.targ
 const ib=(a,c)=>'<button data-act="'+a+'" class="ib'+(c?' '+c:'')+'" data-tip="'+a+'"'+'>'+ico(AX[a].ic)+'<span class="sr">'+esc(AX[a].l)+'</span></button>';
 const tbq=(a,l,c)=>'<button data-act="'+a+'" class="tb '+(c||'q')+'" data-tip="'+a+'">'+ico(AX[a].ic)+'<span class="lbl">'+l+'</span></button>';
 function buildUI(){
- $('#head').innerHTML='<b class="brand">'+ico('brand')+'<b>Mindmap</b></b><input id="mname" placeholder="Untitled map" aria-label="Map name" maxlength="60" spellcheck="false"><span class="sp"></span>'+ib('undo')+ib('redo')+'<span class="bsep"></span>'+tbq('link','Share link')+tbq('png','PNG')+'<span class="bsep"></span><button data-act="walk" class="tb bplay" data-tip="walk">'+ico('play')+'<span class="lbl">Present</span></button><button data-act="cmd" class="tb" data-tip="cmd">'+ico('find')+'<span class="lbl">Commands</span><kbd>'+kfmt('Mod+K')+'</kbd></button>'+ib('scheme')+ib('keys')+ib('side');
+ $('#head').innerHTML='<b class="brand">'+ico('brand')+'<b>Mindmap</b></b><input id="mname" placeholder="Untitled map" aria-label="Map name" maxlength="60" spellcheck="false"><span class="sp"></span>'+ib('undo')+ib('redo')+'<span class="bsep"></span>'+tbq('open','Open')+tbq('savefile','Save as file')+tbq('link','Share link')+tbq('png','PNG')+'<span class="bsep"></span><button data-act="walk" class="tb bplay" data-tip="walk">'+ico('play')+'<span class="lbl">Present</span></button><button data-act="cmd" class="tb" data-tip="cmd">'+ico('find')+'<span class="lbl">Commands</span><kbd>'+kfmt('Mod+K')+'</kbd></button>'+ib('scheme')+ib('keys')+ib('side');
  const g=a=>a.map(x=>x==='|'?'<span class="sep"></span>':ib(x)).join('');
  $('#rail').innerHTML=g(['sib','child','parent','call','float','|','bound','rel','|','fstep','fdec','fend','|','note','tag','|','del']);
  $('#vslot').innerHTML=ib('zout')+'<button id="zk" data-act="z100" class="tb q" data-tip="z100">100%</button>'+ib('zin')+ib('fit')+'<span class="sep"></span>'+ib('focus')+ib('solo');
@@ -1069,15 +1088,15 @@ function buildUI(){
  $('#lib').innerHTML='<div class="tabs" role="tablist"><button data-tab="notes" role="tab">Notes</button><button data-tab="ix" role="tab">Index</button><button data-tab="maps" role="tab">Maps</button></div>'
   +'<div id="t-notes"><textarea id="pn" placeholder="Notes for the selected topic. A topic with notes carries a page mark." aria-label="Notes"></textarea></div>'
   +'<div id="t-ix" class="ix"><div class="ln" style="display:flex;gap:6px"><input id="fq" placeholder="Filter by text" aria-label="Filter by text" autocomplete="off"></div><div id="ixl"></div></div>'
-  +'<div id="t-maps"><div style="display:flex;gap:6px"><input id="lname" placeholder="Name this map" maxlength="60" aria-label="Name for the library"><button data-act="save" class="tb pri" data-tip="save">Save</button></div><div id="llist"></div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px"><button data-act="newmap" class="tb">New map</button><button data-act="newflow" class="tb">New flowchart</button><button data-act="example" class="tb">Example</button><button data-act="savefile" class="tb">Save as file</button><button data-act="open" class="tb">Open a file</button></div><p class="mut small" style="margin:10px 0 0">Maps are kept in this browser only.</p></div>'
-  +'<input type="file" id="fileIn" accept=".json,.txt,.md,application/json,text/plain" hidden>';
+  +'<div id="t-maps"><div style="display:flex;gap:6px"><input id="lname" placeholder="Name this map" maxlength="60" aria-label="Name for the library"><button data-act="save" class="tb pri" data-tip="save">Save</button></div><div id="llist"></div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px"><button data-act="newmap" class="tb">New map</button><button data-act="newflow" class="tb">New flowchart</button><button data-act="example" class="tb">Example</button></div><div id="fbtn" role="group" aria-label="Files" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px"><button data-act="savefile" class="tb" data-tip="savefile">Save as file</button><button data-act="open" class="tb" data-tip="open">Open a file</button><button data-act="png" class="tb" data-tip="png">PNG</button><button data-act="savesvg" class="tb" data-tip="savesvg">SVG</button><button data-act="opml" class="tb" data-tip="opml">OPML</button><button data-act="md" class="tb" data-tip="md">Markdown</button><button data-act="savelib" class="tb" data-tip="savelib">Library file</button></div><p class="mut small" id="fnote" style="margin:10px 0 0"></p></div>'
+  +'<input type="file" id="fileIn" accept=".json,.mindmap.json,.opml,.xml,.md,.markdown,.txt,.mmd,.mermaid,.png,.svg,application/json,text/plain,text/markdown,image/png,image/svg+xml" hidden>';
 }
 let tab='notes',lastIx='',lastCh='';
 function openSide(){const a=$('#app');if(a.classList.contains('noside'))bside();}
 function openTab(t,focusIt){openSide();tab=t;syncUI();if(!focusIt)return;const el=t==='notes'?$('#pn'):t==='ix'?$('#fq'):null;if(el)el.focus();}
 function bside(){const a=$('#app'),on=a.classList.contains('noside');a.classList.toggle('noside',!on);try{localStorage.mmside=on?'1':'0';}catch(e){}requestAnimationFrame(()=>{applyView(false);placeEd();});}
 function setMsg(t,ms,key){msgTxt=t;msgKey=key||'';clearTimeout(msgT);msgT=setTimeout(()=>{msgTxt='';msgKey='';syncHint();},ms||5000);syncHint();}
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true;},2400);}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true;},t.length>44?4200:2400);return t;}
 let msgKey='',hintWas='';
 function syncHint(){const el=$('#hint');if(!el)return;const h=here(),modal=h.k==='edit'||h.k==='walk'||h.k==='pick';
  let t='<button class="hc" data-act="keys" data-tip="keys" aria-label="'+esc(h.l)+' is selected. Keyboard shortcuts">'+esc(h.l)+'</button>';
@@ -1114,7 +1133,8 @@ function syncUI(){
  const tags=c?(c.tags||[]):[];const ck=JSON.stringify([tags,sel.length]);if(ck!==lastCh){lastCh=ck;$('#chips').innerHTML=tags.map(t=>'<span class="chip">#'+esc(t)+'<button data-rmtag="'+esc(t)+'" aria-label="Remove tag '+esc(t)+'">'+ico('x').replace('class="ic"','class="ic" style="width:12px;height:12px"')+'</button></span>').join('');}
  if(tab==='ix')ixDraw();if(tab==='maps')mapsDraw();
  syncHint();
- const sv=$('#saved');if(sv&&saveBad){sv.textContent='Not saved: this browser blocks storage.';sv.style.color='var(--bad)';}
+ const sv=$('#saved'),fn=fileNote();if(sv){const t=saveBad?'Not saved: this browser blocks storage.':fn||'Saved in this browser as it is built.';if(sv.textContent!==t)sv.textContent=t;sv.style.color=saveBad?'var(--bad)':'';}
+ const fo=$('#fnote');if(fo){const t='Maps are kept in this browser only'+(fn?'. '+fn:'; Save as file keeps a copy on this machine.');if(fo.textContent!==t)fo.textContent=t;}
 }
 function ixDraw(){const tags={},pri={},icn={},prg={};for(const n of Object.values(M.topics)){for(const t of n.tags||[])tags[t]=(tags[t]||0)+1;if(n.pri)pri[n.pri]=(pri[n.pri]||0)+1;for(const i of n.icons||[])icn[i]=(icn[i]||0)+1;if(n.prog!=null)prg[n.prog]=(prg[n.prog]||0)+1;}
  const chip=(k,v,l,cnt,on)=>'<span class="chip'+(on?' on':'')+'" data-f="'+k+':'+esc(v)+'" role="button" tabindex="0">'+l+'<b>'+cnt+'</b></span>';
@@ -1133,21 +1153,22 @@ function libSave(){const nm=($('#lname').value||M.name||'').trim();if(!nm){openT
  const L=libGet();L[nm]={saved:new Date().toISOString(),map:exportMap()};try{localStorage.mmlib=JSON.stringify(L);toast('Saved “'+nm+'” in this browser');if(!M.name){M.name=nm;save();}}catch(e){toast('This browser would not store it');}syncUI();}
 /* ---- the file, the picture and the link ---- */
 const KINDOUT={call:'callout',dec:'decision'},KINDIN={callout:'call',decision:'dec'};
-function exportMap(){const out=[],seen=new Set(),add=n=>{if(!n||seen.has(n.id))return;seen.add(n.id);const o={id:n.id,text:n.text};if(n.parent)o.parent=n.parent;if(n.kind)o.kind=KINDOUT[n.kind]||n.kind;if(n.x!=null)o.x=n.x;if(n.y!=null)o.y=n.y;if(n.notes)o.notes=n.notes;if(n.tags)o.tags=[...n.tags];if(n.pri)o.priority=n.pri;if(n.prog!=null)o.progress=n.prog;if(n.icons)o.icons=[...n.icons];if(n.collapsed)o.collapsed=true;if(n.layout)o.layout=n.layout;if(n.ci!=null)o.ci=n.ci;out.push(o);n.ch.forEach(c=>add(T(c)));(n.co||[]).forEach(c=>add(T(c)));};
- add(T(M.root));for(const n of Object.values(M.topics))if(!n.parent)add(n);for(const n of Object.values(M.topics))add(n);
- const o={v:1,name:M.name||'',layout:M.layout,theme:M.theme,topics:out};if(M.brand)o.brand=Object.assign({},M.brand,{branches:[...M.brand.branches]});if(M.rels.length)o.relations=M.rels.map(r=>({from:r.a,to:r.b,label:r.t||''}));if(M.bounds.length)o.boundaries=M.bounds.map(b=>b.t);if(M.conns.length)o.connectors=M.conns.map(r=>({from:r.a,to:r.b,label:r.t||''}));return o;}
-function importMap(o){if(typeof o==='string')o={topics:null,root:{ch:parseOutline(o)}};if(!o||typeof o!=='object')throw new Error('mindmap: not a map');
+function exportMap(X){X=X||M;const T=id=>X.topics[id],out=[],seen=new Set(),add=n=>{if(!n||seen.has(n.id))return;seen.add(n.id);const o={id:n.id,text:n.text};if(n.parent)o.parent=n.parent;if(n.kind)o.kind=KINDOUT[n.kind]||n.kind;if(n.x!=null)o.x=n.x;if(n.y!=null)o.y=n.y;if(n.notes)o.notes=n.notes;if(n.tags)o.tags=[...n.tags];if(n.pri)o.priority=n.pri;if(n.prog!=null)o.progress=n.prog;if(n.icons)o.icons=[...n.icons];if(n.collapsed)o.collapsed=true;if(n.layout)o.layout=n.layout;if(n.ci!=null)o.ci=n.ci;out.push(o);n.ch.forEach(c=>add(T(c)));(n.co||[]).forEach(c=>add(T(c)));};
+ add(T(X.root));for(const n of Object.values(X.topics))if(!n.parent)add(n);for(const n of Object.values(X.topics))add(n);
+ const o={v:1,name:X.name||'',layout:X.layout,theme:X.theme,topics:out};if(X.brand)o.brand=Object.assign({},X.brand,{branches:[...X.brand.branches]});if(X.rels.length)o.relations=X.rels.map(r=>({from:r.a,to:r.b,label:r.t||''}));if(X.bounds.length)o.boundaries=X.bounds.map(b=>b.t);if(X.conns.length)o.connectors=X.conns.map(r=>({from:r.a,to:r.b,label:r.t||''}));return o;}
+const MAPKEYS=['topics','root','children','ch','text','title'];   // an object with none of these is not a map: opening it must leave the page as it is
+function importMap(o,strict){if(typeof o==='string')o={topics:null,root:{ch:parseOutline(o)}};if(!o||typeof o!=='object'||Array.isArray(o)||!MAPKEYS.some(k=>has(o,k)))throw new Error('mindmap: not a map');
  const m=NEWMAP();m.topics={};m.root=null;m.seq=0;m.name=String(o.name||'').slice(0,60);if(o.brand){const b=sanBrand(o.brand);if(b)m.brand=b;}if(has(THEMES,o.theme)||(o.theme==='brand'&&m.brand))m.theme=o.theme;if(['radial','right','left','org','tree'].includes(o.layout))m.layout=o.layout;
  let list=Array.isArray(o.topics)?o.topics:null;
  if(!list){const r=o.root||o;list=[];const walk=(x,p)=>{const id='n'+(list.length+1);const t={id,text:x.text!=null?x.text:x.title!=null?x.title:'',parent:p};for(const k of['notes','tags','icons','collapsed','layout','priority','progress'])if(x[k]!=null)t[k]=x[k];list.push(t);for(const c of x.children||x.ch||[])walk(c,id);for(const c of x.callouts||x.co||[])list.push({id:'n'+(list.length+1),text:typeof c==='string'?c:c.text,parent:id,kind:'callout'});};
   if(r.text==null&&r.title==null&&(r.children||r.ch)){const kids=r.children||r.ch;if(kids.length===1)walk(kids[0],null);else{list.push({id:'n1',text:o.name||'Map'});for(const c of kids)walk(c,'n1');}}else walk(r,null);
   if(o.relations)o.relations=o.relations.map(x=>x);}
- const ids=new Map();list.forEach((t,i)=>{let id=t.id!=null?String(t.id):'n'+(i+1);while(m.topics[id])id+='_';ids.set(t.id,id);if(t.id==null)ids.set(i,id);
+ const ids=new Map();list.forEach((t,i)=>{let id=t.id!=null?String(t.id):'n'+(i+1);while(BADKEYS.has(id)||has(m.topics,id))id+='_';/* never a name every object already answers to */ids.set(t.id,id);if(t.id==null)ids.set(i,id);
   const n={id,text:String(t.text==null?'':t.text).slice(0,500),ch:[],co:[]};const kd=KINDIN[t.kind]||t.kind;if(['call','float','step','dec','end'].includes(kd))n.kind=kd;
   if(t.notes)n.notes=String(t.notes).slice(0,20000);if(Array.isArray(t.tags)&&t.tags.length)n.tags=t.tags.map(String);const pr=+t.priority;if(pr>=1&&pr<=9)n.pri=pr;if(t.progress!=null&&!isNaN(+t.progress))n.prog=Math.max(0,Math.min(100,+t.progress));
   if(Array.isArray(t.icons)&&t.icons.length)n.icons=t.icons.map(Number).filter(i=>i>=1&&i<=9);if(t.collapsed)n.collapsed=true;if(['right','left','org','tree'].includes(t.layout))n.layout=t.layout;if(t.ci!=null)n.ci=+t.ci;
   if(t.x!=null)n.x=+t.x;if(t.y!=null)n.y=+t.y;n._p=t.parent;m.topics[id]=n;});
- let fi=0;for(const n of Object.values(m.topics)){const pid=n._p;delete n._p;const p=pid!=null&&m.topics[ids.get(pid)!=null?ids.get(pid):pid];
+ let fi=0;for(const n of Object.values(m.topics)){const pid=n._p;delete n._p;const pk=ids.get(pid)!=null?ids.get(pid):pid,p=pid!=null&&has(m.topics,pk)&&m.topics[pk];
   if(p&&p.id!==n.id&&!(p.kind==='call')){n.parent=p.id;if(n.kind==='call')p.co.push(n.id);else{delete n.kind;p.ch.push(n.id);}}
   else if(!n.kind&&m.root==null&&!Object.values(m.topics).some(q=>q.kind==='float'&&false)){m.root=n.id;}
   else if(!n.kind||n.kind==='call'){n.kind='float';}
@@ -1156,13 +1177,13 @@ function importMap(o){if(typeof o==='string')o={topics:null,root:{ch:parseOutlin
  const rootN=m.root&&m.topics[m.root];if(rootN)rootN.ci=undefined,delete rootN.ci;
  for(const n of Object.values(m.topics))if(n.ch.length&&(n.id===m.root||n.kind==='float')){let i=0;for(const c of n.ch){const k=m.topics[c];if(k.ci==null)k.ci=i;i=Math.max(i,k.ci)+1;}}
  m.seq=Math.max(0,...Object.keys(m.topics).map(k=>+(String(k).match(/(\d+)$/)||[0,0])[1]));
- const rid=x=>{if(m.topics[x])return x;if(ids.has(x))return ids.get(x);return null;},sid=()=>'r'+(++m.seq);
+ const rid=x=>{if(x!=null&&has(m.topics,x))return String(x);if(ids.has(x))return ids.get(x);return null;},sid=()=>'r'+(++m.seq);
  m.rels=(o.relations||o.rels||[]).map(r=>({id:sid(),a:rid(r.from!=null?r.from:r.a),b:rid(r.to!=null?r.to:r.b),t:String(r.label||r.t||'')})).filter(r=>r.a&&r.b&&r.a!==r.b);
  m.conns=(o.connectors||o.conns||[]).map(r=>({id:sid(),a:rid(r.from!=null?r.from:r.a),b:rid(r.to!=null?r.to:r.b),t:String(r.label||r.t||'')})).filter(r=>r.a&&r.b&&r.a!==r.b);
  m.bounds=(o.boundaries||o.bounds||[]).map(b=>({id:sid(),t:rid(typeof b==='object'?(b.topic||b.t):b)})).filter(b=>b.t&&!['call','step','dec','end'].includes(m.topics[b.t].kind));
- if(!Object.keys(m.topics).length){const f=NEWMAP();return f;}
+ if(!Object.keys(m.topics).length){if(strict)throw new Error('mindmap: no topics');/* a file is refused; a script that loads nothing gets a fresh map, as before */const f=NEWMAP();return f;}
  return m;}
-function loadMap(o,keepHist){const pre=snap(),m=importMap(o);M=m;alone=null;focus=null;wt=null;flt={tags:[],pri:[],icon:[],prog:[],text:''};selX=null;$('#wbar').hidden=true;if(!keepHist){hist.push({m:pre,cur,sel:[...sel]});fut.length=0;}
+function loadMap(o,keepHist,strict){const pre=snap(),m=importMap(o,strict);M=m;alone=null;focus=null;wt=null;flt={tags:[],pri:[],icon:[],prog:[],text:''};selX=null;$('#wbar').hidden=true;if(!keepHist){hist.push({m:pre,cur,sel:[...sel]});fut.length=0;}
  cur=M.root&&T(M.root)?M.root:Object.keys(M.topics)[0];sel=[cur];shist=[cur];shi=0;render();fit(false);save();}
 function clearMap(ask){if(ed||wt)return;const flow=!M.root,fresh=flow?{t1:{id:'t1',text:'Start',kind:'end',x:0,y:0,ch:[],co:[]}}:NEWMAP().topics;
  if(JSON.stringify(M.topics)===JSON.stringify(fresh)&&!(M.rels||[]).length&&!(M.bounds||[]).length&&!(M.conns||[]).length)return setMsg('Nothing to clear: the map is only its central topic.');
@@ -1175,10 +1196,182 @@ const b64e=t=>{let s='';for(const c of new TextEncoder().encode(t))s+=String.fro
 const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 function shareLink(copy){const u=location.origin+location.pathname+'#d='+b64e(JSON.stringify(exportMap()));if(copy){const ok=()=>toast('Link copied ('+u.length+' characters)');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,()=>{history.replaceState(null,'','#d='+u.split('#d=')[1]);toast('The link is now in the address bar; copy it from there');});else{history.replaceState(null,'','#d='+u.split('#d=')[1]);toast('The link is now in the address bar; copy it from there');}}return u;}
 function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
-const fname=()=>((M.name||'mindmap').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'mindmap');
-function saveFile(){download(fname()+'.mindmap.json',new Blob([JSON.stringify(exportMap(),null,1)],{type:'application/json'}));toast('Saved as a file');}
-function savePng(){const r=mapSvg(pal()),img=new Image(),sc=Math.min(3,Math.max(1,3000/Math.max(r.w,r.h)));
- img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(r.w*sc);c.height=Math.round(r.h*sc);const g=c.getContext('2d');g.scale(sc,sc);g.drawImage(img,0,0,r.w,r.h);c.toBlob(b=>{if(!b)return toast('The picture could not be made');download(fname()+'.png',b);try{if(navigator.clipboard&&window.ClipboardItem)navigator.clipboard.write([new ClipboardItem({'image/png':b})]).catch(()=>{});}catch(e){}toast('Saved as a PNG');},'image/png');};
+const fname=()=>{const r=M.root&&T(M.root),t=r&&r.text!=='Central topic'?r.text:'';/* a map with no name is filed under its central topic */const s=[...(M.name||t||'mindmap').replace(/[^\p{L}\p{N}\p{M}_\-\s]+/gu,'').trim().replace(/\s+/g,'-')].slice(0,60).join('');return /[\p{L}\p{N}]/u.test(s)?s:'mindmap';};   // letters, their marks and digits of any script stay, cut to 60 characters; "mindmap" only when no letter or digit is left
+/* The file. Save as file writes what export() gives, marked with the app it belongs to and the time: {app:'mindmap', v, name, saved, layout, theme, topics, ...}. A file from before the mark opens the same. */
+let fileNm='',fileSnap=null,fileFid=null;   // the last file written from or opened into a map, that map as it was then, and which map it was
+function fileBody(){const m=exportMap();return Object.assign({app:'mindmap',v:m.v,name:m.name,saved:new Date().toISOString()},m);}
+function fileMark(nm,at,fid){if(typeof M.fid!=='string')M.fid=newFid();if(fid&&fid!==M.fid)return;/* the map changed hands while the picture was being made */fileNm=String(nm);fileFid=M.fid;fileSnap=at||snap();syncUI();}
+function fileNote(){if(!fileNm||M.fid!==fileFid)return '';/* after Undo, Redo, a new map or another map opened, this may be a map that file never held */const n=fileNm.length>34?fileNm.slice(0,32)+'…':fileNm;return snap()===fileSnap?'Also in the file '+n+'.':'Changed since '+n+' was saved.';}
+function saveFile(){const nm=fname()+'.mindmap.json';download(nm,new Blob([JSON.stringify(fileBody(),null,1)],{type:'application/json'}));fileMark(nm);toast('Saved as '+nm);}
+/* The whole library as one file: {app:'mindmap', v, saved, library:{name:{saved,map}}}. Opening it adds its maps to the library of that browser and leaves the map on the page alone. A name the library already holds is never written over: the same map is not added twice, and a different map is kept beside it as "name (2)". */
+function libBody(){const L=libGet(),out={};for(const k of Object.keys(L))if(!BADKEYS.has(k)&&L[k]&&L[k].map&&typeof L[k].map==='object')out[k]={saved:String(L[k].saved||''),map:L[k].map};return {app:'mindmap',v:1,saved:new Date().toISOString(),library:out};}
+function saveLib(){const b=libBody(),n=Object.keys(b.library).length;if(!n){openTab('maps',false);return toast('The library is empty: Save keeps this map in it');}
+ const nm='mindmap-library-'+b.saved.slice(0,10)+'.json';download(nm,new Blob([JSON.stringify(b,null,1)],{type:'application/json'}));toast('Saved the library ('+n+(n===1?' map':' maps')+') as '+nm);}
+function libAdd(lib,nm){const L=libGet(),norm=x=>{try{return JSON.stringify(exportMap(importMap(x,true)));}catch(e){return null;}},s1=n=>n+(n===1?' map':' maps');let n=0,skip=0,beside=0,same=0;
+ for(const k of Object.keys(lib).slice(0,500)){const e=lib[k],name=String(k).replace(/\s+/g,' ').trim().slice(0,60);let js=null;
+  if(name&&!BADKEYS.has(name)&&e&&typeof e==='object'&&e.map&&typeof e.map==='object')js=norm(e.map);   // through the same door as any map: what is kept is what this page would write
+  if(!js){skip++;continue;}let to=name,dup=false;
+  for(let i=2;has(L,to);i++){if(L[to]&&norm(L[to].map)===js){dup=true;break;}const tail=' ('+i+')';to=name.slice(0,60-tail.length).trim()+tail;}   // a name already held: the same map is left alone, a different one goes beside it
+  if(dup){same++;continue;}if(to!==name)beside++;L[to]={saved:typeof e.saved==='string'&&/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(e.saved)?e.saved:new Date().toISOString(),map:JSON.parse(js)};n++;}
+ if(!n&&!same)return toast(nm+' holds no map this page can read');
+ const more=[beside?beside+' kept beside a map of the same name':'',same&&n?same+' already there':'',skip?skip+' left out':''].filter(Boolean).join(', ');
+ if(!n){openTab('maps',false);return toast('Nothing new in '+nm+': '+(same===1?'its map is':'its '+same+' maps are')+' already in the library'+(skip?' ('+skip+' left out)':''));}
+ try{localStorage.mmlib=JSON.stringify(L);}catch(x){return toast('This browser would not store them');}
+ openTab('maps',false);return toast(s1(n)+' from '+nm+' added to the library'+(more?' ('+more+')':''));}
+/* A picture that holds its map. The body Save as file writes rides inside the PNG as an iTXt chunk named mindmap, put in front of IEND with its CRC-32, and inside the SVG as a metadata element. Any viewer shows the picture; Open a file here gives the map back. */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=(u,a,z)=>{let c=0xFFFFFFFF;for(let i=a;i<z;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+const u32=(u,p)=>((u[p]<<24)|(u[p+1]<<16)|(u[p+2]<<8)|u[p+3])>>>0;
+function pngChunks(u){if(u.length<20||[137,80,78,71,13,10,26,10].some((b,i)=>u[i]!==b))return null;const out=[];let p=8;
+ while(p+12<=u.length){const n=u32(u,p),ty=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);if(p+12+n>u.length)return null;out.push({ty,at:p,a:p+8,z:p+8+n});p+=12+n;if(ty==='IEND')break;}return out;}
+function pngPut(u,json){const ch=pngChunks(u),end=ch&&ch.find(c=>c.ty==='IEND');if(!end)return null;
+ const key=[109,105,110,100,109,97,112],txt=new TextEncoder().encode(json),n=key.length+5+txt.length,c=new Uint8Array(12+n),dv=new DataView(c.buffer);
+ dv.setUint32(0,n);c.set([105,84,88,116],4);c.set(key,8);/* five zero bytes follow the name: its end, not compressed (two bytes), no language, no translated name */c.set(txt,13+key.length);dv.setUint32(8+n,crc32(c,4,8+n));
+ const out=new Uint8Array(u.length+c.length);out.set(u.subarray(0,end.at));out.set(c,end.at);out.set(u.subarray(end.at),end.at+c.length);return out;}
+function pngRead(u){const ch=pngChunks(u);if(!ch)return {bad:1};let bad=false;   // gives {json}, {bad} for a picture that is cut short or whose map chunk is damaged, or null for a whole picture with no map
+ for(const c of ch){if(c.ty!=='iTXt')continue;let i=c.a;while(i<c.z&&u[i])i++;if(i-c.a!==7||String.fromCharCode(...u.subarray(c.a,i))!=='mindmap')continue;
+  if(u[i+1]!==0||u32(u,c.z)!==crc32(u,c.at+4,c.z)){bad=true;continue;}/* packed, which this page never writes, or a sum that is wrong: the chunk was cut or changed on the way */
+  let j=i+3;while(j<c.z&&u[j])j++;j++;while(j<c.z&&u[j])j++;j++;if(j>c.z){bad=true;continue;}return {json:new TextDecoder().decode(u.subarray(j,c.z))};}
+ return bad||!ch.some(c=>c.ty==='IEND')?{bad:1}:null;}   // no closing chunk: the file was cut before its end
+function svgFile(){const r=mapSvg(pal()),j=JSON.stringify(fileBody()).replace(XBAD,c=>'\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4));/* the map keeps every character: one XML does not allow is written as a JSON escape */return r.svg.replace(/^<svg[^>]*>/,m=>m+'<metadata id="mindmap-data">'+esc(j)+'</metadata>');}
+function svgRead(t){const d=new DOMParser().parseFromString(t,'image/svg+xml');/* read as a document that is never put on the page: nothing in it runs */if(d.getElementsByTagName('parsererror').length)throw new Error('mindmap: not an SVG');
+ const m=[...d.getElementsByTagName('metadata')].find(e=>e.getAttribute('id')==='mindmap-data');return m?m.textContent:null;}
+function saveSvg(){const nm=fname()+'.svg';download(nm,new Blob([svgFile()],{type:'image/svg+xml'}));fileMark(nm);toast('Saved as '+nm);}
+/* OPML and Markdown: the topics as an outline other tools read. OPML carries text, notes (_note), priority, progress, tags, callouts and free topics; Markdown carries text, notes and which topics stand free. Neither carries marks, collapsed branches, relations, boundaries, connectors, places, layout or colors, and a flowchart shape comes out as a plain line. */
+const XBAD=/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;   // what XML 1.0 does not allow: control characters, U+FFFE, U+FFFF, half of a surrogate pair
+const xesc=s=>String(s).replace(XBAD,'').replace(/[&<>"\n\r\t]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\n':'&#10;','\r':'&#13;','\t':'&#9;'}[c]));
+const tops=()=>{const r=M.root&&T(M.root);return [r,...Object.values(M.topics).filter(n=>!n.parent&&n!==r)].filter(Boolean);};   // the central topic, then every topic that stands free
+function opmlText(){const line=(n,d,k)=>{let a=' text="'+xesc(n.text)+'"';if(n.notes)a+=' _note="'+xesc(n.notes)+'"';if(n.pri)a+=' _priority="'+(+n.pri)+'"';if(n.prog!=null)a+=' _progress="'+(+n.prog)+'"';if(n.tags&&n.tags.length)a+=' _tags="'+xesc(n.tags.join(','))+'"';if(k)a+=' _kind="'+k+'"';
+  const kids=[...n.ch.map(c=>[T(c),'']),...(n.co||[]).map(c=>[T(c),'callout'])].filter(x=>x[0]),pad='\t'.repeat(d);return pad+'<outline'+a+(kids.length?'>\n'+kids.map(x=>line(x[0],d+1,x[1])).join('')+pad+'</outline>\n':'/>\n');};
+ const t=tops();return '<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n<head>\n\t<title>'+xesc(M.name||(t[0]?t[0].text:'')||'Map')+'</title>\n\t<dateCreated>'+new Date().toUTCString()+'</dateCreated>\n</head>\n<body>\n'+t.map((n,i)=>line(n,1,i||!M.root?'float':'')).join('')+'</body>\n</opml>\n';}
+function opmlRead(txt){const d=new DOMParser().parseFromString(String(txt).replace(/^[\uFEFF\s]+/,''),'text/xml'),top=d.documentElement,nn=e=>String(e.nodeName).toLowerCase(),at=(e,k)=>{const v=e.getAttribute(k);if(v!=null)return v;for(const x of e.attributes)if(x.name.toLowerCase()===k)return x.value;return null;};let cut=false;/* a mark or blank lines in front of the first tag are let pass; TEXT, Text and _NOTE read like text and _note *//* read as a document that is never put on the page */
+ if(d.getElementsByTagName('parsererror').length||!top||nn(top)!=='opml')throw new Error('mindmap: not OPML');
+ const kids=e=>[...e.children].filter(c=>nn(c)==='outline'),body=[...top.children].find(c=>nn(c)==='body'),head=[...top.children].find(c=>nn(c)==='head'),ti=head&&[...head.children].find(c=>nn(c)==='title'),name=String(ti?ti.textContent:'').trim().slice(0,60),list=[];
+ if(!body)throw new Error('mindmap: OPML with no body');
+ const walk=(e,p,d)=>{if(list.length>=5000||d>80){cut=true;return null;}/* more than a map can show: the rest is left out, and the line that opens the file says so */const a=k=>at(e,k),t={id:'n'+(list.length+1),text:a('text')!=null?a('text'):(a('title')||'')};if(p)t.parent=p;
+  if(a('_note'))t.notes=a('_note');const pr=+a('_priority');if(pr>=1&&pr<=9)t.priority=Math.round(pr);if(a('_progress')!=null&&a('_progress')!==''&&!isNaN(+a('_progress')))t.progress=+a('_progress');
+  if(a('_tags'))t.tags=a('_tags').split(',').map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,20);if(p&&a('_kind')==='callout')t.kind='callout';
+  list.push(t);for(const c of kids(e))walk(c,t.id,d+1);return t;};
+ const all=kids(body),main=all.filter(e=>at(e,'_kind')!=='float'),free=all.filter(e=>at(e,'_kind')==='float');
+ if(main.length===1)walk(main[0],null,0);else if(main.length>1){list.push({id:'n1',text:name||'Map'});for(const e of main)walk(e,'n1',1);}   // several top lines hang from one central topic named by the file's title
+ for(const e of free){const t=walk(e,null,0);if(t)t.kind='float';}
+ if(!list.length)throw new Error('mindmap: OPML with no outline');return {name,topics:list,cut};}
+function mdText(){const one=s=>String(s||'').replace(/\s*\n\s*/g,' '),quote=(s,pad)=>String(s).split('\n').map(l=>pad+'> '+l).join('\n')+'\n',kids=n=>[...n.ch,...(n.co||[])].map(T).filter(Boolean);
+ const li=(n,d)=>{const pad='  '.repeat(d);let t=pad+'- '+mark1(one(n.text),true)+'\n';if(n.notes)t+=quote(n.notes,pad+'  ');for(const k of kids(n))t+=li(k,d+1);return t;};
+ return tops().map(n=>{let t='# '+mark1(one(n.text),true)+'\n\n';if(n.notes)t+=quote(n.notes,'')+'\n';for(const k of kids(n))t+=li(k,0);return t;}).join('\n');}
+/* A Markdown file read back. The writer above gives the central topic and every free topic a first-level heading of its own, so a file whose top lines are all such headings opens as that shape: the first is the central topic, each later one stands free. Any other Markdown outline opens as a pasted one would, with > lines as notes. */
+function mdRead(txt){const nodes=parseOutline(txt,true);if(nodes.length<2||!nodes.every(n=>n.h1))return {topics:null,root:{ch:nodes}};
+ const list=[],walk=(x,p)=>{const t={id:'n'+(list.length+1),text:x.text};if(p)t.parent=p;if(x.notes)t.notes=x.notes;list.push(t);for(const c of x.ch||[])walk(c,t.id);return t;};
+ nodes.forEach((n,i)=>{const t=walk(n,null);if(i)t.kind='float';});return {topics:list};}
+function saveOpml(){const nm=fname()+'.opml';download(nm,new Blob([opmlText()],{type:'text/x-opml'}));toast('Saved as '+nm+': an outline of the topics and notes');}
+function saveMd(){const nm=fname()+'.md';download(nm,new Blob([mdText()],{type:'text/markdown'}));toast('Saved as '+nm+': an outline of the topics and notes');}
+/* One way in for a file, picked or dropped. What it holds decides: a map (this page's file with or without the app mark, a PNG or SVG saved here, an OPML, Markdown or plain outline) replaces the map on the page as one Undo step; a saved library is added to the library; anything else is named in a line and the map is left as it was. */
+/* Mermaid text, read on this page and nowhere else. mmdRead gives {kind:'flow',dir,nodes,edges,notes,missed,loops,cut,trim} for a flowchart, {kind:'mind',outline,cut} for a Mermaid mindmap, {kind:'other',name} for any other Mermaid diagram, and null for text that is not Mermaid. Words are kept as words: nothing in the file is run or put on the page as markup. */
+const MMDK=/^(sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|journey|gitGraph|timeline|quadrantChart|requirementDiagram|C4[A-Za-z]+|sankey|xychart|block|architecture|kanban|packet|zenuml|radar|treemap)(?:-v2|-beta)?(?![\w-])/;
+const MMDH=/^(flowchart|graph)(?:-elk)?(?:[ \t]+(TB|TD|BT|RL|LR))?[ \t]*(?:;|$)/;
+/* the first lines of a file that is a Mermaid flowchart whatever it is called: the fence a chat answer wraps it in, comments, then "flowchart LR" or "graph TD" with its direction */
+const MMDSNIFF=/^\uFEFF?(?:[ \t]*(?:```|~~~)[^\n]*\r?\n)?(?:[ \t]*(?:%%[^\n]*)?\r?\n)*[ \t]*(?:flowchart|graph)[ \t]+(?:TB|TD|BT|RL|LR)[ \t]*(?:;|\r?\n|$)/;
+/* the same test for text that may leave the direction out: a first line of "flowchart" or "graph" alone counts when an arrow follows it */
+const mmdLooks=t=>MMDSNIFF.test(t)||(/^\uFEFF?\s*(?:flowchart|graph)(?:-elk)?[ \t]*\r?\n/.test(t)&&/-->|==>|-\.->/.test(t));
+let MMDC=false;/* set when words in the file were longer than is kept here and were shortened, so the page can say so */
+const MMDS=[['(((',[')))'],'end'],['((',['))'],'end'],['([',['])'],'end'],['[[',[']]'],'step'],['[(',[')]'],'step'],['[/',['/]','\\]'],'step'],['[\\',['\\]','/]'],'step'],['{{',['}}'],'step'],['[',[']'],'step'],['(',[')'],'step'],['{',['}'],'decision'],['>',[']'],'step']];
+/* the words of a node or a label: quotes and Markdown ticks off, <br/> as a line break, #34; and &quot; as their characters (one pass, so a written "#35;34;" stays "#34;") */
+function mmdT(s){s=String(s).trim();for(const q of '"`')if(s.length>1&&s[0]===q&&s[s.length-1]===q)s=s.slice(1,-1);
+ s=s.replace(/<br\s*\/?>|#(\d{1,7});|[&#](quot|amp|lt|gt|nbsp|apos);/gi,(m,n,w)=>{if(n){try{return String.fromCodePoint(+n);}catch(e){return m;}}return w?{quot:'"',amp:'&',lt:'<',gt:'>',nbsp:' ',apos:"'"}[w.toLowerCase()]:'\n';}).replace(/[\x00-\x09\x0b-\x1f\x7f]/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').trim();if(s.length>400)MMDC=true;return s.slice(0,400);}
+/* one line into its statements: a ";" ends one unless it stands inside quotes, brackets or the |words| of an arrow, and a "%%" outside those starts a comment that runs to the end of the line */
+function mmdSplit(line){const out=[];let q=false,p=false,d=0,a=0,i=0;for(;i<line.length;i++){const c=line[i];if(c==='"')q=!q;else if(!q){if(c==='['||c==='('||c==='{')d++;else if(c===']'||c===')'||c==='}')d=Math.max(0,d-1);else if(!d){if(c==='|')p=!p;else if(!p){if(c===';'){out.push(line.slice(a,i));a=i+1;}else if(c==='%'&&line[i+1]==='%')break;}}}}out.push(line.slice(a,i));return out;}
+/* a node at i: its id and, when one follows, its shape and words */
+function mmdNode(s,i){const m=/^[\p{L}\p{N}_](?:[\p{L}\p{N}_.]|-(?=[\p{L}\p{N}_]))*/u.exec(s.slice(i));if(!m)return null;let j=i+m[0].length,text=null,kind='step';
+ if(s.startsWith('@{',j)){const zz=s.slice(j,j+2048).indexOf('}'),z=j+zz;if(zz<0)return null;const b=s.slice(j+2,z),l=/label:\s*("[^"]*"|[^,]+)/.exec(b),sh=/shape:\s*([\w-]+)/.exec(b);if(l)text=mmdT(l[1]);if(sh)kind=/^(diam|diamond|decision|question)$/.test(sh[1])?'decision':/^(stadium|pill|terminal|circle|circ|sm-circ|small-circle|start|stop|dbl-circ|double-circle|fr-circ|framed-circle)$/.test(sh[1])?'end':'step';j=z+1;}
+ else for(const [op,cls,k] of MMDS){if(!s.startsWith(op,j))continue;const a=j+op.length;let p=a,z=-1,cl='';while(s[p]===' ')p++;
+  if(s[p]==='"'){const q=s.slice(p+1,p+2049).indexOf('"');if(q<0)continue;let r=p+q+2;while(s[r]===' ')r++;cl=cls.find(c=>s.startsWith(c,r));if(!cl)continue;text=mmdT(s.slice(p,p+q+2));j=r+cl.length;}
+  else{const win=s.slice(a,a+2048);/* the closer is looked for in the next 2,048 characters only: one that never comes must not cost a walk to the end of the line for every node */for(const c of cls){const x=win.indexOf(c);if(x>=0&&(z<0||x<z)){z=x;cl=c;}}if(z<0)continue;text=mmdT(win.slice(0,z));j=a+z+cl.length;}
+  kind=k;break;}
+ let star=false;const c=/^:::(\w+(?:-\w+)*)/.exec(s.slice(j,j+80));if(c){star=c[1]==='star';j+=c[0].length;}
+ return {id:m[0],text,kind,star,i:j};}
+/* a link at i: -->, ---, ==>, -.->, <-->, with its words as |words| after it or as "-- words -->" inside it (with or without the spaces; "--o " and "--x " are arrow heads, not words) */
+function mmdLink(s,i){const A=/(<|[ox](?=--|==|-\.))?(?:--|==|-\.)(?![ox](?:[ \t]|$))[ \t]*([^-=.|\s>][^|]*?)[ \t]*(?:-{2,}|={2,}|\.-+)(>|[ox](?=\s|$))?/y,B=/(<|[ox](?=--|==|-\.))?(?:-{2,}|={2,}|-\.+-|~{3,})(>|[ox](?=\s|$))?/y,L=/[ \t]*\|((?:"[^"]*"|[^|"])*)\|/y;
+ let m,label='',head;A.lastIndex=i;m=A.exec(s);if(m){label=mmdT(m[2]);head=m[3];}else{B.lastIndex=i;m=B.exec(s);if(!m)return null;head=m[2];}
+ let j=i+m[0].length;if(!label){L.lastIndex=j;const l=L.exec(s);if(l){label=mmdT(l[1]);j+=l[0].length;}}
+ label=label.replace(/\n/g,' ');if(label.length>120)MMDC=true;return {label:label.slice(0,120),both:m[1]==='<'&&head==='>',i:j};}
+/* one statement: nodes joined by links, "a & b" standing for several. It counts only when every character of it was understood. A group takes its first 40 names and a statement at most `room` arrows, counted as they are made: "a & b & ... --> c & d & ..." stands for every pair, and a file must not be able to ask for a hundred million of them */
+function mmdStmt(s,room){const nodes=[],edges=[],W=/[ \t]*/y;let i=0,prev=null,link=null,cut=false;const sk=j=>{W.lastIndex=j;W.exec(s);return W.lastIndex;};/* the place is handed in and handed back, not shared with the loop: a loop that runs long is rebuilt by the engine part way through */
+ for(;;){const grp=[];for(;;){i=sk(i);const n=mmdNode(s,i);if(!n)return null;i=sk(n.i);if(grp.length<40){nodes.push(n);grp.push(n.id);}else cut=true;if(s[i]==='&'){i++;continue;}break;}
+  if(prev)for(const a of prev){if(cut&&edges.length>=room)break;for(const b of grp){if(edges.length>=room){cut=true;break;}edges.push({from:a,to:b,label:link.label,both:link.both});}}
+  const l=mmdLink(s,i);if(!l)break;i=l.i;prev=grp;link=l;}
+ return sk(i)>=s.length?{nodes,edges,cut}:null;}
+/* a Mermaid mindmap as the tab outline this page reads: a deeper indent is a child */
+function mmdMind(lines){const out=[],st=[];let cut=false;for(const raw of lines){if(!raw.trim()||/^\s*(%%|::icon|:::)/.test(raw))continue;const ind=raw.match(/^[ \t]*/)[0].replace(/\t/g,'    ').length;let t=raw.trim();const m=/^[\p{L}\p{N}_-]*(\(\(|\)\)|\{\{|\(|\[|\))([\s\S]*?)(\)\)|\(\(|\}\}|\)|\]|\()$/u.exec(t);if(m)t=m[2];t=mmdT(t).replace(/\n/g,' ');if(!t)continue;while(st.length&&st[st.length-1]>=ind)st.pop();if(out.length<5000)out.push('\t'.repeat(Math.min(st.length,80))+t);else cut=true;st.push(ind);}return {outline:out.join('\n'),cut};}
+function mmdRead(text){let lines=String(text).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n'),k=0;while(k<lines.length&&!lines[k].trim())k++;
+ if(lines[k]&&/^\s*(```|~~~)/.test(lines[k])){k++;const z=lines.findIndex((l,i)=>i>=k&&/^\s*(```|~~~)\s*$/.test(l));if(z>=0)lines.length=z;while(k<lines.length&&!lines[k].trim())k++;}/* the fence a chat answer wraps a diagram in */
+ if(lines[k]&&lines[k].trim()==='---'){let e=k+1;while(e<lines.length&&lines[e].trim()!=='---')e++;if(e<lines.length)k=e+1;}/* the settings block some files open with */
+ while(k<lines.length&&(!lines[k].trim()||/^\s*%%/.test(lines[k])))k++;if(k>=lines.length)return null;
+ const head=lines[k].trim(),h=MMDH.exec(head);
+ if(!h){if(/^mindmap\s*$/.test(head)){return Object.assign({kind:'mind'},mmdMind(lines.slice(k+1)));}const o=MMDK.exec(head);return o?{kind:'other',name:o[1]}:null;}
+ const by=new Map(),edges=[],seen=new Map(),notes=[],stars=new Set(),groups=new Map();let missed=0,loops=0,cut=false;MMDC=false;
+ const take=st=>{if(st.cut)cut=true;for(const n of st.nodes){let o=by.get(n.id);if(!o){if(by.size>=400){cut=true;continue;}o={id:n.id,text:'',kind:'step',star:false,said:false};by.set(n.id,o);}if(n.text!=null){o.text=n.text;o.kind=n.kind;o.said=true;}if(n.star)o.star=true;}
+  for(const e of st.edges){if(!by.has(e.from)||!by.has(e.to))continue;if(e.from===e.to){loops++;continue;}const key=e.from+'\n'+e.to,o=seen.get(key);
+   if(o){/* a second arrow between the same two, the same way: one arrow, carrying the words of both */if(e.label&&!o.said.has(e.label)){o.said.add(e.label);const t=o.e.label?o.e.label+' / '+e.label:e.label;if(t.length>120)MMDC=true;o.e.label=t.slice(0,120);}if(e.both)o.e.both=true;continue;}
+   if(edges.length>=1200){cut=true;continue;}seen.set(key,{e,said:new Set(e.label?[e.label]:[])});edges.push(e);}};
+ const rest=[head.slice(h[0].length),...lines.slice(k+1)];
+ for(const raw of rest){const line=raw.trim();if(!line)continue;if(/^%%/.test(line)){if(!/^%%\s*\{/.test(line)){const t=mmdT(line.replace(/^%%+/,'')).replace(/\n/g,' ').slice(0,120);if(t&&notes.length<8)notes.push(t);}continue;}
+  for(let st of mmdSplit(line)){st=st.trim();if(!st)continue;
+   const c=/^class\s+(\S+)\s+([\w-]+)$/.exec(st);if(c){if(c[2]==='star')c[1].split(',').forEach(x=>stars.add(x.trim()));continue;}
+   const sg=/^subgraph\s+([^\s\[]+)\s*\[(.*)\]$/.exec(st);if(sg&&groups.size<400)groups.set(sg[1],mmdT(sg[2]));
+   /* looks and groups are not carried; the nodes inside a group are. A line that joins nodes with an arrow is read as one even when its first word is one of these */
+   const kw=/^(classDef|style|linkStyle|click|direction|accTitle|accDescr|subgraph)(?![\w-])/.test(st)||st==='end',r=mmdStmt(st,1200);
+   if(r&&(r.edges.length||!kw))take(r);else if(!kw)missed++;}}
+ for(const id of stars){const o=by.get(id);if(o)o.star=true;}
+ /* a node never given words shows its id (or the title of the group, for an arrow that points at a group); one written with empty words stays empty */
+ const nodes=[...by.values()];for(const n of nodes)if(!n.said)n.text=groups.get(n.id)||mmdT(n.id);
+ return {kind:'flow',dir:h[2]||'TD',nodes,edges,notes,missed,loops,cut,trim:MMDC};}
+/* where each node stands: a rank along the flow (the longest way to it from a start; an arrow that leads back to a node still open is a loop and takes no part) and a lane across it, in the order written */
+function mmdRanks(g){const out=new Map(g.nodes.map(n=>[n.id,[]]));for(const e of g.edges)out.get(e.from).push(e.to);
+ const col=new Map(),fw=new Map(g.nodes.map(n=>[n.id,[]])),post=[];
+ for(const n of g.nodes){if(col.has(n.id))continue;const stack=[[n.id,0]];col.set(n.id,1);/* by hand, not by recursion: a long chain must not run the page out of stack */
+  while(stack.length){const top=stack[stack.length-1],u=top[0],vs=out.get(u);if(top[1]<vs.length){const v=vs[top[1]++];if(col.get(v)===1)continue;fw.get(u).push(v);if(!col.has(v)){col.set(v,1);stack.push([v,0]);}}else{col.set(u,2);post.push(u);stack.pop();}}}
+ const rank=new Map(g.nodes.map(n=>[n.id,0]));for(let i=post.length-1;i>=0;i--){const u=post[i];for(const v of fw.get(u))if(rank.get(v)<rank.get(u)+1)rank.set(v,rank.get(u)+1);}
+ const max=Math.max(0,...rank.values()),rev=g.dir==='RL'||g.dir==='BT',lanes=new Map(),pos=new Map();
+ for(const n of g.nodes){const r=rev?max-rank.get(n.id):rank.get(n.id),l=lanes.get(r)||0;lanes.set(r,l+1);pos.set(n.id,{r,l});}
+ return pos;}
+/* A Mermaid flowchart as flowchart shapes on this page. The file carries no places, so they are set here: a column for each step along the flow (a row, for a chart that runs down), every shape measured as it will be drawn, with room between columns for the words on a connector. */
+function mmdMap(g,name){const pos=mmdRanks(g),down=/^(TB|TD|BT)$/.test(g.dir),K={step:'step',decision:'dec',end:'end'},sz=new Map(),ra=[],la=[],gap=[],id=new Map(g.nodes.map((n,i)=>[n.id,'f'+(i+1)]));
+ for(const n of g.nodes){const s=sizeOf({id:'\n',text:n.text.replace(/\n/g,' '),kind:K[n.kind],ch:[],co:[]}),q=pos.get(n.id);sz.set(n.id,s);ra[q.r]=Math.max(ra[q.r]||0,down?s.h:s.w);la[q.l]=Math.max(la[q.l]||0,down?s.w:s.h);}
+ for(const e of g.edges){if(!e.label)continue;const a=pos.get(e.from).r,b=pos.get(e.to).r;if(Math.abs(a-b)===1){const r=Math.min(a,b);gap[r]=Math.max(gap[r]||0,down?70:Math.min(800,Math.ceil(tw(e.label,12,500))+44));}}
+ const run=(s,f)=>{const o=[];let v=0;for(let i=0;i<s.length;i++){o[i]=v+(s[i]||0)/2;v+=(s[i]||0)+f(i);}return o;},along=run(ra,i=>Math.max(64,gap[i]||0)),across=run(la,()=>44);
+ return {name,topics:g.nodes.map(n=>{const q=pos.get(n.id);return {id:id.get(n.id),text:n.text.replace(/\n/g,' '),kind:n.kind,x:Math.round(down?across[q.l]:along[q.r]),y:Math.round(down?along[q.r]:across[q.l])};}),connectors:g.edges.map(e=>Object.assign({from:id.get(e.from),to:id.get(e.to)},e.label?{label:e.label}:{}))};}
+/* Mermaid text opened as a file or handed to load(): a flowchart becomes flowchart shapes, a Mermaid mindmap becomes a mind map, and any other Mermaid diagram is refused by its name. Gives the line to show, or null when the text is not Mermaid. */
+function openMermaid(t,nm,sure){if(!sure&&!mmdLooks(t)){/* a text file that is plainly another Mermaid diagram is refused by its name, not read as an outline */const o=/^\uFEFF?\s*(sequenceDiagram|classDiagram|stateDiagram|erDiagram|gitGraph|quadrantChart|requirementDiagram|C4[A-Z][A-Za-z]+)(?:-v2)?[ \t]*(?:\r?\n|$)/.exec(t);return o?nm+' is a Mermaid '+o[1]+': this page opens Mermaid flowcharts and mindmaps':null;}const g=mmdRead(t),base=nm.replace(/\.[a-z0-9]+$/i,'').slice(0,60);
+ if(!g)return nm+' holds no Mermaid diagram that could be read';
+ if(g.kind==='other')return nm+' is a Mermaid '+g.name+': this page opens Mermaid flowcharts and mindmaps';
+ if(g.kind==='mind'){if(!g.outline.trim())return nm+' is a Mermaid mindmap with no topics in it';loadMap(g.outline,false,true);return 'Opened '+nm+' as a mind map'+(g.cut?'; the file holds more than a map here can, and the first 5000 topics were kept':'');}
+ if(!g.nodes.length)return nm+' is a Mermaid flowchart with no shapes in it';
+ loadMap(mmdMap(g,base),false,true);return 'Opened '+nm+' as a flowchart, laid out afresh'+(g.missed?'; '+g.missed+(g.missed===1?' line was':' lines were')+' not understood and left out':'')+(g.loops?'; '+g.loops+(g.loops===1?' arrow from a shape to itself was':' arrows from a shape to itself were')+' left out':'')+(g.cut?'; the file holds more than a map here can, and it was cut to at most 400 shapes and 1,200 connectors':'')+(g.trim?'; some long text was shortened':'');}
+function openData(o,nm){if(!o||typeof o!=='object'||Array.isArray(o))return toast(nm+' is not a map');
+ if(typeof o.app==='string'&&o.app!=='mindmap')return toast(nm+' is from another app (“'+o.app.slice(0,24)+'”), not a mind map');
+ if(has(o,'library')){if(!o.library||typeof o.library!=='object'||Array.isArray(o.library))return toast(nm+' is not a map');return libAdd(o.library,nm);}
+ if(!MAPKEYS.some(k=>has(o,k)))return toast(nm+' is not a map');
+ try{loadMap(o,false,true);}catch(e){if(/no topics/.test(e.message))return toast(nm+' holds no topics, so it was not opened');throw e;}
+ fileMark(nm);return toast('Opened '+nm);}
+async function openFile(f){const nm=String(f.name||'The file').slice(0,80),ext=(nm.match(/\.([a-z0-9]+)$/i)||['',''])[1].toLowerCase(),ty=String(f.type||''),nomap=()=>toast(nm+' is a picture with no map in it');
+ try{if(f.size>30e6)return toast(nm+' is too large to open here');
+  if(ext==='png'||ty==='image/png'){const r=pngRead(new Uint8Array(await f.arrayBuffer()));if(r&&r.bad)return toast(nm+' could not be read: the picture is damaged or cut short');return r?openData(JSON.parse(r.json),nm):nomap();}
+  if(/^image\//.test(ty)&&ty!=='image/svg+xml'&&ext!=='svg')return nomap();
+  const t=await f.text();
+  if(ext==='svg'||ty==='image/svg+xml'){const j=svgRead(t);return j==null?nomap():openData(JSON.parse(j),nm);}
+  if(ext==='opml'||((ext==='xml'||/xml/.test(ty))&&/<opml[\s>]/i.test(t.slice(0,2000)))){const o=opmlRead(t);loadMap(o,false,true);const n=Object.keys(M.topics).length;return toast('Opened '+nm+' as an outline'+(o.cut?', but the file was cut: it holds more than a map here can, and the first '+n+' topics were kept':''));}
+  if(ext!=='json'&&ext!=='html'&&ext!=='htm'){const said=openMermaid(t,nm,ext==='mmd'||ext==='mermaid');if(said!=null)return toast(said);}
+  if(ext==='html'||ext==='htm'||/html/.test(ty)||/^\s*<(!doctype\s+html|html[\s>])/i.test(t.slice(0,400)))return toast(nm+' is a web page, not a map');
+  if(ext==='xml'||/xml/.test(ty)||/^\s*<\?xml/i.test(t.slice(0,400)))return toast(nm+' is XML, but not an OPML outline');
+  const js=ext==='json'||ty==='application/json';
+  if(js||/^\s*\{/.test(t)){let o,ok=true;try{o=JSON.parse(t);}catch(x){ok=false;}if(ok)return openData(o,nm);if(js)return toast(nm+' is not a map (it is not JSON)');}
+  if(!t.trim())return toast(nm+' is empty');
+  if(t.length>2e6||/[\x00-\x08]/.test(t.slice(0,4000)))return toast(nm+' is not a map');
+  loadMap(ext==='md'||ext==='markdown'||ty==='text/markdown'?mdRead(t):t,false,true);return toast('Opened '+nm+' as an outline');
+ }catch(e){return toast(nm+' could not be read as a map');}}
+function savePng(){const r=mapSvg(pal()),img=new Image(),sc=Math.min(3,Math.max(1,3000/Math.max(r.w,r.h))),body=JSON.stringify(fileBody()),at=snap(),fid=M.fid,nm=fname()+'.png';
+ img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(r.w*sc);c.height=Math.round(r.h*sc);const g=c.getContext('2d');g.scale(sc,sc);g.drawImage(img,0,0,r.w,r.h);c.toBlob(async b=>{if(!b)return toast('The picture could not be made');let held=null;try{const u=pngPut(new Uint8Array(await b.arrayBuffer()),body);if(u)held=new Blob([u],{type:'image/png'});}catch(e){}/* the picture is saved even where the map could not be put in it */
+  download(nm,held||b);try{if(navigator.clipboard&&window.ClipboardItem)navigator.clipboard.write([new ClipboardItem({'image/png':b})]).catch(()=>{});}catch(e){}if(held)fileMark(nm,at,fid);toast(held?'Saved as a PNG that holds the map':'Saved as a PNG');},'image/png');};
  img.onerror=()=>toast('The picture could not be made');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(r.svg);}
 function outlineText(){const r=M.root&&T(M.root);let t='';if(r)t+=outlineOf(exportBranch(r.id));for(const n of Object.values(M.topics))if(n.kind==='float')t+=outlineOf(exportBranch(n.id));return t;}
 let saveBad=false;
@@ -1455,7 +1648,13 @@ function wire(){const s=stg();s.addEventListener('pointerdown',onDown);s.addEven
  pn.addEventListener('blur',()=>{if(npre!=null&&snap()!==npre){pushH(npre);syncUI();}npre=null;});
  $('#fq').addEventListener('input',e=>{flt.text=e.target.value.trim();render();});
  $('#lname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();libSave();}});
- $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const t=await f.text();let o;try{o=JSON.parse(t);}catch(x){o=t;}loadMap(o);toast('Opened '+f.name);}catch(x){toast('That file is not a map');}};
+ $('#fileIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f);};
+ /* A file dropped anywhere on the page opens like a picked one. Only a drag that carries files is taken: text dragged within the page is left alone. With the brand colors panel open the file goes to it instead, as its own upload button would send it. */
+ let dragN=0;const filesIn=e=>!!e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'),cue=on=>{const d=$('#drop');d.textContent=$('#brandm')?'Drop the file to read its colors':'Drop the file to open it';d.hidden=!on;};
+ document.addEventListener('dragenter',e=>{if(!filesIn(e))return;e.preventDefault();dragN++;cue(true);});
+ document.addEventListener('dragover',e=>{if(!filesIn(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';});
+ document.addEventListener('dragleave',e=>{if(!filesIn(e))return;if(--dragN<=0){dragN=0;cue(false);}});
+ document.addEventListener('drop',e=>{dragN=0;cue(false);if(!filesIn(e))return;e.preventDefault();const f=e.dataTransfer.files[0];if(!f)return;if($('#brandm')&&$('#bfile'))return $('#bfile').onchange({target:{files:[f],value:''}});endEdit(true);openFile(f);});
  new ResizeObserver(()=>applyView(false)).observe(s);window.addEventListener('resize',()=>applyView(false));
  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{render();if($('#brandm'))brandSyncModal();});
  window.addEventListener('hashchange',fromHash);}
@@ -1471,8 +1670,9 @@ function fromHash(){const h=location.hash;
  loadMap(o);history.replaceState(null,'',location.pathname+location.search);return true;}
 window.mindmap={version:1,docs:new URL('llms.txt',location.href).href,   // beside the page on the public site; the page itself names no address
  keys(){const h=here();return{context:h.k,label:h.l,actions:ACT.filter(a=>a.run&&a.keys.length&&can(a)).map(a=>({id:a.id,label:a.l,keys:a.keys.map(k=>kfmt(k))}))};},
- load(o){loadMap(typeof o==='string'&&/^\s*[\{\[]/.test(o)?JSON.parse(o):o);return exportMap();},
- export(){return exportMap();},link(){return shareLink(false);},svg(){return mapSvg(pal()).svg;},outline(){return outlineText();},
+ load(o){if(typeof o==='string'&&mmdLooks(o)){const g=mmdRead(o);if(g&&g.kind==='flow'&&g.nodes.length){loadMap(mmdMap(g,''));return exportMap();}}loadMap(typeof o==='string'&&/^\s*[\{\[]/.test(o)?JSON.parse(o):o);return exportMap();},
+ export(){return exportMap();},link(){return shareLink(false);},svg(data){return data?svgFile():mapSvg(pal()).svg;},outline(){return outlineText();},
+ file(){return fileBody();},opml(){return opmlText();},markdown(){return mdText();},library(){return libBody();},openFile(name,data,type){return openFile(new File([data],String(name),{type:type||''}));},
  add(parent,text,o){let id=null;act(()=>{const p=parent==null?T(M.root):T(parent);if(!p)throw new Error('mindmap: no topic '+parent);const t=mk(Object.assign({parent:p.id,text:String(text||'')},o&&o.kind?{kind:o.kind}:{}));if(t.kind==='call')p.co.push(t.id);else{if(isTreeRoot(p))t.ci=nextCi(p);delete p.collapsed;p.ch.push(t.id);}id=t.id;});return id;},
  select(id){setSel([id]);},selected(){return [...sel];},fit(){fit(false);},layout(l){setLayout(l);},theme(t){setTheme(t);},scheme(v){if(arguments.length)setScheme(v);return schemePref||'auto';},
  themes(){const ps=brandStore();return [...Object.keys(THEMES).map(k=>({id:k,name:THEMES[k][0],group:THEMES[k][2]?(THEMES[k][2].g||'dyt'):'classic'})),...(M.brand?[{id:'brand',name:'Brand: '+M.brand.name,group:'brand'}]:[]),...Object.keys(ps).sort((a,b)=>a.localeCompare(b)).map(k=>({id:'brand:'+k,name:'Brand: '+k,group:'brand'}))];},
@@ -1481,7 +1681,7 @@ window.mindmap={version:1,docs:new URL('llms.txt',location.href).href,   // besi
  clear(){clearMap(false);},undo(){undo();},redo(){redo();},
  topics(){doLayout();return Object.keys(LY).map(id=>({id,text:T(id).text,x:Math.round(LY[id].px),y:Math.round(LY[id].py),w:Math.round(LY[id].w),h:Math.round(LY[id].h)}));},view(){return Object.assign({},view);}};
 function boot(){buildUI();wire();let sd;try{sd=localStorage.mmside;}catch(e){}$('#app').classList.toggle('noside',sd?sd!=='1':innerWidth<600);
- try{const s=localStorage.mmcur;if(s){const m=JSON.parse(s);if(m&&m.v===1&&m.topics){M=m;if(M.root&&!M.topics[M.root])M.root=null;if(M.theme&&!has(THEMES,M.theme)&&!(M.theme==='brand'&&sanBrand(M.brand)))M.theme='classic';}}else M.layout=layPref();}catch(e){}
+ try{const s=localStorage.mmcur;if(s){const m=JSON.parse(s);if(m&&m.v===1&&m.topics){M=m;if(typeof M.fid!=='string')M.fid=newFid();if(M.root&&!M.topics[M.root])M.root=null;if(M.theme&&!has(THEMES,M.theme)&&!(M.theme==='brand'&&sanBrand(M.brand)))M.theme='classic';}}else M.layout=layPref();}catch(e){}
  cur=M.root&&T(M.root)?M.root:Object.keys(M.topics)[0];sel=[cur];shist=[cur];shi=0;
  if(!fromHash()){render();fit(false);$('#stage').focus({preventScroll:true});}}
 

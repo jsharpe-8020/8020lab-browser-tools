@@ -1,7 +1,8 @@
 # Mindmap
 
 A keyboard-driven mind map and flowchart page. It runs entirely in the browser. Nothing is sent to a server, there is no
-sign-in, and a map is saved in the visitor's own browser.
+sign-in, and a map is saved in the visitor's own browser. The person can also keep a map as a file on their own machine and
+open it again later, in any browser (see "Files").
 
 An AI tool can use it in two ways.
 
@@ -33,8 +34,18 @@ Other calls:
 
 - `mindmap.export()`: the map in the format below.
 - `mindmap.link()`: a share link holding the whole map (see 2).
-- `mindmap.svg()`: the map as a standalone SVG string.
-- `mindmap.outline()`: the map as an indented text outline.
+- `mindmap.svg()`: the map as a standalone SVG string. `mindmap.svg(true)`: the same picture with the map held inside it
+  (see "Files").
+- `mindmap.outline()`: the map as an indented text outline, one topic per line. `mindmap.load(text)` reads it back as the
+  same topics: a topic whose own text starts with `#`, a list mark (`- `, `1. `) or a backslash is written with a backslash
+  in front, which the reader takes off again. Notes and callouts are not in it, and a topic with no text has no line
+  (its subtopics come back one level up).
+- `mindmap.file()`: what "Save as file" writes, as an object: the map with `app`, `v`, `name` and `saved`.
+- `mindmap.opml()`, `mindmap.markdown()`: the map as OPML 2.0 text and as a Markdown outline (see "Files" for what they leave out).
+- `mindmap.library()`: what "Library file" writes: every map saved by name in this browser.
+- `mindmap.openFile(name, content, type)`: opens file content as if the person had picked that file. `content` is a string,
+  an ArrayBuffer or a Blob; the name's ending decides how it is read. Returns a promise of the line the page shows, such as
+  `Opened plan.opml as an outline` or `notes.json is not a map`.
 - `mindmap.add(parentId, text)`: adds a subtopic (the central topic when parentId is null) and returns its id.
 - `mindmap.select(id)`, `mindmap.selected()`, `mindmap.layout(name)`, `mindmap.theme(name)`, `mindmap.themes()`, `mindmap.scheme("light" | "dark" | "auto")`, `mindmap.fit()`.
 - `mindmap.brand(paletteOrCss)`: builds and applies a contrast-safe custom brand color template from a palette object `{ name, mode, style, paper, card, ink, root, a2, branches }` or pasted CSS/HTML/SVG/Tailwind `oklch()`/`rgb()`/`hsl()`/`hwb()`/hex/named-color string (one Undo step).
@@ -79,6 +90,80 @@ Opening the link puts the map on their page. If their page already holds a map w
   strings (`branches` is 1 to 8 colors). Omitting `brand` when `theme: "brand"` falls back to `"classic"`. You can also
   pre-fill Brand Colors Setup via `#brand=<base64url JSON>`.
 - Mind map topics and flowchart shapes can share one map.
+
+## Files
+
+The Maps tab of the side panel and the command list (Ctrl+K) hold every file action. A file dropped anywhere on the page
+opens the same way as one picked with "Open a file" (Ctrl+O). Nothing is uploaded: a file is read and written by the browser.
+
+- **Save as file** (Ctrl+Shift+S) writes `<name>.mindmap.json`: the format above with three more keys at the top,
+  `"app": "mindmap"`, `"v": 1` and `"saved"` (the time, ISO 8601). This is the complete map; it opens again exactly as it
+  was. A file without `app` opens too, so `JSON.stringify(mindmap.export())` saved by a script is a valid file.
+- **PNG** and **SVG** save a picture that also holds the map: the same JSON rides in the PNG as an `iTXt` chunk named
+  `mindmap` and in the SVG as `<metadata id="mindmap-data">`. Any viewer shows the picture; "Open a file" gives the map
+  back. A picture that was re-saved or resized by another program usually loses the map and opens as "a picture with no
+  map in it"; a PNG that was cut short or damaged on the way is refused with "could not be read: the picture is damaged
+  or cut short". A character XML does not allow (a control character, U+FFFE, U+FFFF) is left out of the drawing and kept
+  in the map inside the picture.
+- **OPML** writes an OPML 2.0 outline for other mind map and outline tools. It carries, and this page reads back: `text`,
+  notes as `_note`, `_priority`, `_progress`, `_tags`, and `_kind` (`callout` or `float`). It does not carry `icons`
+  (marks), `collapsed`, a branch's own `layout`, relations, boundaries, connectors, places, the map layout, themes or
+  colors; a flowchart shape comes out as a free topic, and a character XML does not allow is left out. Reading takes
+  attribute names in any case (`TEXT`, `_NOTE`), `title` where there is no `text`, and an `.xml` file whose first tag is
+  `<opml>`. Several top-level outlines hang from one central topic named by the file's title. From an OPML file a map
+  takes at most 5000 topics, nested at most 80 deep under a top-level outline: a larger file opens cut, and the line
+  says so and how many topics were kept.
+- **Markdown** writes `# central topic` and a nested `- ` list, with notes as `> ` lines under their topic; each free
+  topic follows as a `# ` heading of its own with its list. A topic whose own text starts with `#`, `>`, a list mark or
+  a backslash is written with a backslash in front (`- \# not a heading`, `- 1\. not a number`), and the reader takes it
+  off. A `.md` file whose top lines are all `# ` headings opens as the same shape: the first is the central topic, each
+  later one stands free. Markdown does not carry: priorities, progress, tags, `icons`, `collapsed`, relations,
+  boundaries, connectors, places, layouts, themes or colors; a callout comes back as a plain subtopic and a flowchart
+  shape as a free topic; a line break inside a topic's text becomes a space; the map's name is not in the file; and a
+  map with no central topic comes back with its first top-level topic as the centre. Use "Save as file" to keep all of
+  those.
+- **Library file** writes every map saved by name in the browser to one file:
+  `{ "app": "mindmap", "v": 1, "saved": "...", "library": { "<name>": { "saved": "...", "map": { ... } } } }`. Opening it adds
+  those maps to the library and leaves the map on the page alone. A name the library already holds is never written
+  over: the same map is not added twice, and a different map is kept beside it as `<name> (2)`, `<name> (3)`. The line
+  on the page counts each: for example "3 maps from lib.json added to the library (1 kept beside a map of the same
+  name, 2 already there, 1 left out)". An entry with no topics or no readable map is left out.
+- **Open a file** reads all of the above, a Mermaid file (below), and a `.txt` or `.md` outline: one topic per line, indented by tabs or spaces,
+  and lines under a Markdown heading hang from it. In a `.md` file a `> ` line is the note of the line above; in a `.txt`
+  file, in pasted text and in `mindmap.load(text)` it is a topic like any other. An opened map replaces the map on the
+  page as one Undo step. Refused with a line that says why, the map left as it was: a JSON file whose `app` names
+  another program; a file that holds no topics (`{"topics":[]}`); a web page (`.html`); XML that is not OPML; a file
+  over 30 MB. `mindmap.load({ topics: [] })` from a script still gives a fresh map.
+- **A Mermaid file opens too**: a `.mmd` or `.mermaid` file, or any text file whose first line is `flowchart` or
+  `graph` with a direction (`graph TD`), with or without the code fence a chat answer wraps it in. A first line of
+  `flowchart` or `graph` alone also counts when an arrow follows it. `mindmap.load("flowchart LR\n A --> B")` takes
+  the same text. A flowchart becomes flowchart shapes and connectors: `{words}` is a decision, `([words])` and
+  `((words))` are a start or end, every other shape is a step. The file carries no places, so the page lays the
+  shapes out: a column for each step along the flow (a row for `TD`, `TB` and `BT`; `RL` and `BT` run the other
+  way). Read: quoted or bare words, `-->`, `---`, `-.->`, `==>`, `<-->`, `o--o`, the words of an arrow as `-->|words|` or
+  `-- words -->` (with or without the spaces), `a --> b --> c`, `a & b --> c`, and a `%%` comment on its own line
+  or at the end of one (dropped). Not carried: `subgraph` frames (the shapes inside are kept, and an arrow that
+  points at a group lands on a shape with the group's title), `style`, `classDef`, `class`, `click` and `linkStyle`
+  lines, the second arrowhead of `<-->`, and the difference between line kinds. Limits, each one said in the line
+  on the page when it is met: a line that is not understood is left out and counted; an arrow from a shape to itself
+  is left out and counted; a chart of more than 400 shapes or 1,200 arrows opens cut; in
+  `a & b & ... --> c & d & ...` a group keeps its first 40 names; words longer than 400 letters (120 on an arrow) are
+  shortened. Two arrows the same way between the same two shapes become one connector carrying both sets of words
+  (`Yes / No`). A shape written with empty words opens empty. A Mermaid `mindmap` diagram (in a `.mmd` or
+  `.mermaid` file) opens as a mind map, a deeper indent being a subtopic (the first 5,000 topics). Any other Mermaid
+  diagram (`sequenceDiagram`, `gantt` and so on) is refused by name and the map is left as it was, also when it
+  comes in a `.txt` file under one of the names no outline starts with (`sequenceDiagram`, `classDiagram`,
+  `stateDiagram`, `erDiagram`, `gitGraph`). This page does not write Mermaid.
+- **Connectors**: the words of a connector sit near where it leaves its shape; when two connectors leave one shape at
+  the same point (the Yes and the No of a decision), the second one's words sit near its far end. Wide words on a
+  level connector stand clear of the shape they leave. A connector whose straight ways would all cross another shape
+  goes round: over the top or under the bottom of a row, round the left or the right of a column. The way back takes
+  the top or the left and the way on takes the bottom or the right.
+
+The foot of the page says whether the map is also in a file and whether it changed since that file was saved. It names a
+file only on the map that file holds: after Undo to another map, a new map, an example or a map from the library it
+says nothing, and it names the file again when Undo comes back to that map. A file is named after the map (or its
+central topic) with the letters and digits of any script, up to 60 characters; `mindmap` when no letter or digit is left.
 
 ## A flowchart
 
