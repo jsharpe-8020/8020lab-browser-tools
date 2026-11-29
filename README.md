@@ -95,8 +95,9 @@ Every tool serves a plain-text specification at `/llms.txt`:
 
 ---
 
-## Attribution & Done-For-You Setup
+## Attribution, Support & Done-For-You Setup
 
-Licensed under **MIT** — free to self-host, customize, and deploy commercially. If you keep the quiet *"Built by [80/20 Lab](https://8020lab.com/)"* credit, it helps support future open tools.
+Licensed under **MIT** — free to self-host, customize, and deploy commercially. Optional Cloudflare Pages config templates live under `wrangler/` (kept outside the published static folders so `wrangler.toml` is never uploaded to public URLs).
 
-Want a custom-branded suite deployed on your domain (custom presets, logo, brand palette, or internal MCP companion)? Write to **hello@8020lab.com** or visit **[8020lab.com](https://8020lab.com/)**.
+- **Support boundary:** Provided as-is under MIT with no SLA. Focused bug reports with a minimal repro and small pull requests are welcome; feature requests are triaged as time permits.
+- **Done-for-you setup:** Want a custom-branded suite deployed on your domain (custom presets, logo, brand palette, or internal MCP companion)? Write to **hello@8020lab.com** or visit **[8020lab.com](https://8020lab.com/)**.

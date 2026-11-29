@@ -39,7 +39,7 @@ Other calls:
 - `sketch.flip(id)`: sends the flow down the next arrow of a gate (id is the box's flow number); returns the new path.
 - `sketch.play()`, `sketch.stop()`: animate the path on the board.
 - `sketch.clear()`: empties the board.
-- `sketch.scheme()`: "light" or "dark", whichever is showing. `sketch.scheme("light")` or `sketch.scheme("dark")` picks one and keeps it in this browser; `sketch.scheme("auto")` follows the system again. `sketch.svg()` and Screenshot are drawn in the colors showing; Print is always on light paper.
+- `sketch.scheme()`: "light" or "dark", whichever is showing. `sketch.scheme("light")` or `sketch.scheme("dark")` picks one and keeps it in this browser; `sketch.scheme("auto")` follows the system again; any other word is an error. `sketch.svg()` and Screenshot are drawn in the colors showing; Print is always on light paper.
 - `sketch.keys()`: `{ context, label, strip, all }`. `strip` is what the foot of the board shows now, the few keys that matter most for what is selected, each `{ key, does }`; `all` is every key the board answers to, each `{ id, does, keys, group }`. Keys are written as on a PC: "Mod" is Ctrl there and Cmd on a Mac.
 
 Every change is one Undo step for the person at the board.

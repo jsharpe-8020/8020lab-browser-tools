@@ -1167,8 +1167,8 @@ function loadMap(o,keepHist){const pre=snap(),m=importMap(o);M=m;alone=null;focu
 function clearMap(ask){if(ed||wt)return;const flow=!M.root,fresh=flow?{t1:{id:'t1',text:'Start',kind:'end',x:0,y:0,ch:[],co:[]}}:NEWMAP().topics;
  if(JSON.stringify(M.topics)===JSON.stringify(fresh)&&!(M.rels||[]).length&&!(M.bounds||[]).length&&!(M.conns||[]).length)return setMsg('Nothing to clear: the map is only its central topic.');
  if(ask&&!confirm('Clear the map? (Undo brings it back.)'))return;
- act(()=>{M.topics=fresh;M.root=flow?null:'t1';M.seq=1;M.rels=[];M.bounds=[];M.conns=[];cur='t1';sel=['t1'];selX=null;alone=focus=null;flt={tags:[],pri:[],icon:[],prog:[],text:''};});
- fit(false);setMsg('Map cleared. Undo brings it back.');}
+ act(()=>{M.topics=fresh;M.root=flow?null:'t1';M.seq=1;M.rels=[];M.bounds=[];M.conns=[];cur='t1';sel=['t1'];selX=null;alone=focus=null;});
+ clearFilter();fit(false);setMsg('Map cleared. Undo brings it back.');}
 function newMap(flow){const pre=snap();if(flow){M=NEWMAP();M.root=null;M.topics={t1:{id:'t1',text:'Start',kind:'end',x:0,y:0,ch:[],co:[]}};cur='t1';}else{M=NEWMAP();M.layout=layPref();cur='t1';}
  hist.push({m:pre,cur,sel:[...sel]});fut.length=0;sel=[cur];alone=focus=null;selX=null;render();fit(false);save();setMsg(flow?'A flowchart. Enter adds the next step to the right, already connected.':'An empty map. Enter adds the first main topic.');}
 const b64e=t=>{let s='';for(const c of new TextEncoder().encode(t))s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};

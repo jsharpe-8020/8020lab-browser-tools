@@ -43,7 +43,7 @@ Other calls:
 - `mindmap.harmonyColors(baseColorOrHue, harmony, opts)`: returns the generated color wheel palette object without changing the map (same `opts` as `mindmap.wheel`).
 - `mindmap.topics()`: every visible topic with its place and size on the canvas: `{ id, text, x, y, w, h }`.
 - `mindmap.undo()`, `mindmap.redo()`.
-- `mindmap.clear()`: replaces every topic, line and boundary with one fresh central topic, keeping the layout, theme and title (one Undo step; no confirmation is asked). Does nothing on a map that is only its central topic.
+- `mindmap.clear()`: replaces every topic, line and boundary with one fresh central topic, keeping the layout, theme and title (one Undo step; no confirmation is asked). Does nothing on a map that is only its central topic, or while a topic is being edited or a walkthrough is running.
 - `mindmap.keys()`: what the keyboard can do with the current selection: `{ context, label, actions: [ { id, label, keys } ] }`.
   Use it to tell the person which key does what they asked for; build the map itself with `mindmap.load`.
 - `mindmap.docs`: the address of this file.
