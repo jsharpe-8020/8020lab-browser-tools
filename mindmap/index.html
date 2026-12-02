@@ -2,10 +2,10 @@
 <!-- AI tools: /llms.txt describes window.mindmap (load a whole map in one call) and the #d= share link. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mindmap</title>
 <style>
-:root{--bg:#f6f5f1;--fg:#1d1d1b;--mut:#5e5d58;--card:#fff;--line:#dedbd2;--acc:#1f5f4a;--a2:#1f3fae;--bad:#a3331f;--good:#1f6f3a;--warn:#fff4c2}
+:root{--bg:#f5f4f0;--fg:#141413;--mut:#57564f;--card:#fff;--line:#d6d4cc;--acc:#1f5f4a;--a2:#1f5f4a;--bad:#a3331f;--good:#1f6f3a;--warn:#fff4c2}
 :root[data-scheme=light]{color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-scheme=light]){color-scheme:dark;--bg:#151513;--fg:#ecebe6;--mut:#a9a79f;--card:#1f1f1c;--line:#34332e;--acc:#6fc3a3;--a2:#8fa7ff;--bad:#f08a75;--good:#7fd69a;--warn:#3a3418}}
-:root[data-scheme=dark]{color-scheme:dark;--bg:#151513;--fg:#ecebe6;--mut:#a9a79f;--card:#1f1f1c;--line:#34332e;--acc:#6fc3a3;--a2:#8fa7ff;--bad:#f08a75;--good:#7fd69a;--warn:#3a3418}
+@media(prefers-color-scheme:dark){:root:not([data-scheme=light]){color-scheme:dark;--bg:#0e0e0d;--fg:#edece7;--mut:#a8a69e;--card:#191917;--line:#2c2b28;--acc:#6fc3a3;--a2:#6fc3a3;--bad:#f08a75;--good:#7fd69a;--warn:#3a3418}}
+:root[data-scheme=dark]{color-scheme:dark;--bg:#0e0e0d;--fg:#edece7;--mut:#a8a69e;--card:#191917;--line:#2c2b28;--acc:#6fc3a3;--a2:#6fc3a3;--bad:#f08a75;--good:#7fd69a;--warn:#3a3418}
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;overflow-x:hidden}
 a{color:var(--a2)}.mut{color:var(--mut)}
 button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;transition:background .12s,border-color .12s}button:hover{border-color:var(--a2)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--a2);outline-offset:2px}button:disabled{opacity:.4;cursor:default}button:disabled:hover{border-color:var(--line)}
@@ -22,7 +22,7 @@ button.pri{background:var(--acc);color:var(--card);border-color:var(--acc)}
 .tb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;white-space:nowrap;font-weight:500;flex:none}.tb.q{border-color:transparent;background:none}.tb.q:hover{background:var(--hov);border-color:transparent}
 kbd{font:500 11px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--mut);white-space:nowrap}
 #head{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:44px;padding:6px 12px;border-bottom:1px solid var(--line)}#head .sp{flex:1}
-.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.01em;margin-right:6px}.brand .ic{width:20px;height:20px;color:var(--a2)}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.01em;margin-right:6px}.brand .ic{width:20px;height:20px;color:var(--a2)}.m80{display:inline-flex;align-items:center;gap:1.5px;width:20px;height:20px;padding:0 3px;border-radius:5px;background:var(--fg);flex:none}.m80 i{display:block;flex:4;height:2.5px;border-radius:2px;background:var(--bg)}.m80 b{display:block;width:2.5px;height:2.5px;border-radius:2px;background:var(--bg)}
 #mname{width:min(220px,40vw);height:32px;font:inherit;font-weight:600;padding:0 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--fg)}#mname:hover{border-color:var(--line)}#mname:focus{border-color:var(--a2);background:var(--bg)}
 button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-weight:600;padding:0 14px 0 10px}button.bplay:hover{filter:brightness(1.12);border-color:var(--a2)}
 .bsep,.tg .sep{flex:none;background:var(--line)}.bsep{width:1px;height:20px;margin:0 6px}
@@ -1071,7 +1071,7 @@ document.addEventListener('paste',e=>{if($('#brandm')||(e.target.closest&&e.targ
 const ib=(a,c)=>'<button data-act="'+a+'" class="ib'+(c?' '+c:'')+'" data-tip="'+a+'"'+'>'+ico(AX[a].ic)+'<span class="sr">'+esc(AX[a].l)+'</span></button>';
 const tbq=(a,l,c)=>'<button data-act="'+a+'" class="tb '+(c||'q')+'" data-tip="'+a+'">'+ico(AX[a].ic)+'<span class="lbl">'+l+'</span></button>';
 function buildUI(){
- $('#head').innerHTML='<b class="brand">'+ico('brand')+'<b>Mindmap</b></b><input id="mname" placeholder="Untitled map" aria-label="Map name" maxlength="60" spellcheck="false"><span class="sp"></span>'+ib('undo')+ib('redo')+'<span class="bsep"></span>'+tbq('open','Open')+tbq('savefile','Save as file')+tbq('link','Share link')+tbq('png','PNG')+'<span class="bsep"></span><button data-act="walk" class="tb bplay" data-tip="walk">'+ico('play')+'<span class="lbl">Present</span></button><button data-act="cmd" class="tb" data-tip="cmd">'+ico('find')+'<span class="lbl">Commands</span><kbd>'+kfmt('Mod+K')+'</kbd></button>'+ib('scheme')+ib('keys')+ib('side');
+ $('#head').innerHTML='<b class="brand"><span class="m80" aria-hidden="true"><i></i><b></b></span>'+ico('brand')+'<b>Mindmap</b></b><input id="mname" placeholder="Untitled map" aria-label="Map name" maxlength="60" spellcheck="false"><span class="sp"></span>'+ib('undo')+ib('redo')+'<span class="bsep"></span>'+tbq('open','Open')+tbq('savefile','Save as file')+tbq('link','Share link')+tbq('png','PNG')+'<span class="bsep"></span><button data-act="walk" class="tb bplay" data-tip="walk">'+ico('play')+'<span class="lbl">Present</span></button><button data-act="cmd" class="tb" data-tip="cmd">'+ico('find')+'<span class="lbl">Commands</span><kbd>'+kfmt('Mod+K')+'</kbd></button>'+ib('scheme')+ib('keys')+ib('side');
  const g=a=>a.map(x=>x==='|'?'<span class="sep"></span>':ib(x)).join('');
  $('#rail').innerHTML=g(['sib','child','parent','call','float','|','bound','rel','|','fstep','fdec','fend','|','note','tag','|','del']);
  $('#vslot').innerHTML=ib('zout')+'<button id="zk" data-act="z100" class="tb q" data-tip="z100">100%</button>'+ib('zin')+ib('fit')+'<span class="sep"></span>'+ib('focus')+ib('solo');

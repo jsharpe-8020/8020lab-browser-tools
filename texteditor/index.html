@@ -7,29 +7,29 @@
 <title>TextEditor — EmEditor-Grade Large-File, CSV &amp; Regex Web Editor</title>
 <style>
 :root {
-  --bg: #f6f5f1;
-  --fg: #1d1d1b;
-  --mut: #5e5d58;
+  --bg: #f5f4f0;
+  --fg: #141413;
+  --mut: #57564f;
   --card: #ffffff;
   --paper: #ffffff;
-  --line: #dedbd2;
-  --acc: #1f5f4a;
-  --a2: #1f3fae;
+  --line: #d6d4cc;
+  --acc: #0f5f6e;
+  --a2: #0f5f6e;
   --bad: #a3331f;
   --good: #1f6f3a;
   --warn: #fff4c2;
   --warn-fg: #7a5200;
   --hov: rgba(30, 30, 25, 0.07);
-  --sel: rgba(31, 63, 174, 0.10);
-  --acc-bg: rgba(31, 95, 74, 0.10);
-  --a2-bg: rgba(31, 63, 174, 0.10);
+  --sel: rgba(15, 95, 110, 0.11);
+  --acc-bg: rgba(15, 95, 110, 0.10);
+  --a2-bg: rgba(15, 95, 110, 0.11);
   --bad-bg: rgba(163, 51, 31, 0.10);
   --good-bg: rgba(31, 111, 58, 0.10);
   --bm-bg: rgba(217, 155, 20, 0.12);
   --bm-tick: #c48400;
   --match-bg: rgba(235, 185, 35, 0.40);
-  --match-fg: #1d1d1b;
-  --num-bar: rgba(31, 63, 174, 0.08);
+  --match-fg: #141413;
+  --num-bar: rgba(15, 95, 110, 0.09);
   --sh1: 0 1px 2px rgba(0, 0, 0, 0.05);
   --sh2: 0 10px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
   --syn-key: #1f3fae;
@@ -47,29 +47,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #151513;
-    --fg: #ecebe6;
-    --mut: #a9a79f;
-    --card: #1f1f1c;
+    --bg: #0e0e0d;
+    --fg: #edece7;
+    --mut: #a8a69e;
+    --card: #191917;
     --paper: #1c1c19;
-    --line: #34332e;
-    --acc: #6fc3a3;
-    --a2: #8fa7ff;
+    --line: #2c2b28;
+    --acc: #5cc6d8;
+    --a2: #5cc6d8;
     --bad: #f08a75;
     --good: #7fd69a;
     --warn: #3a3418;
     --warn-fg: #f0cf65;
     --hov: rgba(255, 255, 255, 0.09);
-    --sel: rgba(143, 167, 255, 0.15);
-    --acc-bg: rgba(111, 195, 163, 0.15);
-    --a2-bg: rgba(143, 167, 255, 0.16);
+    --sel: rgba(92, 198, 216, 0.16);
+    --acc-bg: rgba(92, 198, 216, 0.15);
+    --a2-bg: rgba(92, 198, 216, 0.16);
     --bad-bg: rgba(240, 138, 117, 0.16);
     --good-bg: rgba(127, 214, 154, 0.15);
     --bm-bg: rgba(240, 207, 101, 0.12);
     --bm-tick: #e5b840;
     --match-bg: rgba(240, 207, 101, 0.34);
     --match-fg: #fffbe6;
-    --num-bar: rgba(143, 167, 255, 0.13);
+    --num-bar: rgba(92, 198, 216, 0.14);
     --sh1: 0 1px 2px rgba(0, 0, 0, 0.4);
     --sh2: 0 10px 32px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
     --syn-key: #8fa7ff;
@@ -84,29 +84,29 @@
 }
 
 [data-theme="dark"] {
-  --bg: #151513;
-  --fg: #ecebe6;
-  --mut: #a9a79f;
-  --card: #1f1f1c;
+  --bg: #0e0e0d;
+  --fg: #edece7;
+  --mut: #a8a69e;
+  --card: #191917;
   --paper: #1c1c19;
-  --line: #34332e;
-  --acc: #6fc3a3;
-  --a2: #8fa7ff;
+  --line: #2c2b28;
+  --acc: #5cc6d8;
+  --a2: #5cc6d8;
   --bad: #f08a75;
   --good: #7fd69a;
   --warn: #3a3418;
   --warn-fg: #f0cf65;
   --hov: rgba(255, 255, 255, 0.09);
-  --sel: rgba(143, 167, 255, 0.15);
-  --acc-bg: rgba(111, 195, 163, 0.15);
-  --a2-bg: rgba(143, 167, 255, 0.16);
+  --sel: rgba(92, 198, 216, 0.16);
+  --acc-bg: rgba(92, 198, 216, 0.15);
+  --a2-bg: rgba(92, 198, 216, 0.16);
   --bad-bg: rgba(240, 138, 117, 0.16);
   --good-bg: rgba(127, 214, 154, 0.15);
   --bm-bg: rgba(240, 207, 101, 0.12);
   --bm-tick: #e5b840;
   --match-bg: rgba(240, 207, 101, 0.34);
   --match-fg: #fffbe6;
-  --num-bar: rgba(143, 167, 255, 0.13);
+  --num-bar: rgba(92, 198, 216, 0.14);
   --sh1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --sh2: 0 10px 32px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
   --syn-key: #8fa7ff;
@@ -162,6 +162,9 @@ a:hover { text-decoration: underline; }
   pointer-events: none;
 }
 .ic .f { fill: currentColor; stroke: none; }
+.m80 { display: inline-flex; align-items: center; gap: 1.5px; width: 20px; height: 20px; padding: 0 3px; border-radius: 5px; background: var(--fg); flex: none; }
+.m80 i { display: block; flex: 4; height: 2.5px; border-radius: 2px; background: var(--bg); }
+.m80 b { display: block; width: 2.5px; height: 2.5px; border-radius: 2px; background: var(--bg); }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button {
@@ -1476,6 +1479,9 @@ textarea { font-family: var(--mono); resize: vertical; }
 @media (max-width: 720px), (min-width: 920px) and (max-width: 959px) {
   #btn-save-ws { display: none; }
 }
+@media (max-width: 1099px) {
+  #head .m80 { display: none; }
+}
 @media (max-width: 560px) {
   #head { padding: 4px 8px; gap: 2px; }
   #head .brand b, #doc-name, #btn-keys, #btn-share, #btn-open-file, #btn-download { display: none; }
@@ -1497,6 +1503,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   <!-- Zone 1: Crisp Single-Row Header -->
   <header id="head" role="banner">
     <b class="brand">
+      <span class="m80" aria-hidden="true"><i></i><b></b></span>
       <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="M6.5 7h7M6.5 10.5h7M6.5 14h4"/></svg>
       <b>TextEditor</b>
     </b>
@@ -1688,6 +1695,7 @@ textarea { font-family: var(--mono); resize: vertical; }
         <span id="inline-edit-label" class="pill accent">Line 1</span>
         <input id="inline-edit-input" type="text" aria-label="Edit selected line text">
         <button id="btn-inline-apply" type="button" class="sm primary">Apply</button>
+        <button id="btn-inline-newline" type="button" class="sm" title="Apply and insert a new line below (Shift+Enter)">+ New Line</button>
         <button id="btn-inline-cancel" type="button" class="sm">Esc</button>
       </div>
       <div class="text-viewport-wrap" id="text-viewport-wrap">
@@ -1699,7 +1707,7 @@ textarea { font-family: var(--mono); resize: vertical; }
         <div id="overview-rail" role="slider" aria-label="Document overview gutter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1" title="Overview gutter: amber = bookmarks, blue = matches. Click to jump."></div>
       </div>
       <div id="direct-editor-wrap">
-        <textarea id="direct-editor" spellcheck="false" aria-label="Direct multi-line document editor"></textarea>
+        <textarea id="direct-editor" spellcheck="false" placeholder="Start typing or paste text here…" aria-label="Direct multi-line document editor"></textarea>
       </div>
     </section>
 
@@ -2476,7 +2484,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   const OVERSCAN = 10;
 
   let tabCounter = 1;
-  function makeTab({ id, name, text, mode = 'text', syntax = 'auto', delimiter = 'auto', eol = 'LF', bookmarks = [] }) {
+  function makeTab({ id, name, text, mode = 'text', syntax = 'auto', delimiter = 'auto', eol = 'LF', bookmarks = [], directEdit = false }) {
     const cleanText = String(text == null ? '' : text).replace(/\r\n/g, '\n');
     const lines = cleanText.length === 0 ? [''] : cleanText.split('\n');
     // An id restored from this browser's store moves the counter past it, so the next new tab cannot be given the same one.
@@ -2507,7 +2515,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       filteredIndices: null,
       filterError: '',
       filterHeld: '',   // 'file' or 'link': a regex filter that came in with one and waits for Enter or Apply
-      directEdit: false,
+      directEdit: Boolean(directEdit),
       undoStack: [],
       redoStack: []
     };
@@ -2867,19 +2875,63 @@ textarea { font-family: var(--mono); resize: vertical; }
     inp.focus();
   }
 
-  function applyInlineLineEdit() {
+  function applyInlineLineEdit(addBelow = false) {
     const tab = getActiveTab();
     if (!tab) return;
-    const val = document.getElementById('inline-edit-input').value.replace(/\r?\n/g, ' ');
-    if (tab.lines[tab.activeLine] !== val) {
+    const raw = document.getElementById('inline-edit-input').value;
+    const parts = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    const changed = parts.length > 1 || tab.lines[tab.activeLine] !== parts[0] || addBelow;
+    if (changed) {
       pushUndo(tab);
-      tab.lines[tab.activeLine] = val;
+      tab.lines.splice(tab.activeLine, 1, ...parts);
+      tab.activeLine = tab.activeLine + parts.length - 1;
+      if (addBelow) {
+        tab.lines.splice(tab.activeLine + 1, 0, '');
+        tab.activeLine += 1;
+      }
       recomputeFilter(tab);
       saveLocalStorage();
     }
+    if (addBelow) {
+      syncAll();
+      openInlineLineEditor(tab, tab.activeLine);
+      showToast('Inserted line ' + (tab.activeLine + 1));
+      return;
+    }
     document.getElementById('inline-edit-bar').classList.remove('open');
     syncAll();
-    showToast('Updated line ' + (tab.activeLine + 1));
+    showToast(parts.length > 1 ? ('Updated with ' + parts.length + ' lines') : ('Updated line ' + (tab.activeLine + 1)));
+  }
+
+  function insertNewLineAfter(tab, lineIdx) {
+    if (!tab) return;
+    const idx = Math.max(0, Math.min(tab.lines.length - 1, safeInt(lineIdx, tab.activeLine)));
+    pushUndo(tab);
+    tab.lines.splice(idx + 1, 0, '');
+    tab.activeLine = idx + 1;
+    recomputeFilter(tab);
+    saveLocalStorage();
+    syncAll();
+    openInlineLineEditor(tab, tab.activeLine);
+    showToast('Inserted line ' + (tab.activeLine + 1));
+  }
+
+  function pasteLinesIntoVirtualTab(tab, text) {
+    if (!tab || !text) return;
+    const pasted = String(text).replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    pushUndo(tab);
+    if (tab.lines.length === 1 && tab.lines[0] === '') {
+      tab.lines = pasted;
+      tab.activeLine = pasted.length - 1;
+    } else {
+      const idx = Math.max(0, Math.min(tab.lines.length - 1, tab.activeLine));
+      tab.lines.splice(idx + 1, 0, ...pasted);
+      tab.activeLine = idx + pasted.length;
+    }
+    recomputeFilter(tab);
+    saveLocalStorage();
+    syncAll();
+    showToast('Pasted ' + pasted.length + ' line' + (pasted.length === 1 ? '' : 's'));
   }
 
   function jumpToLine(lineNumber1Based) {
@@ -4101,15 +4153,19 @@ textarea { font-family: var(--mono); resize: vertical; }
   }
 
   function closeTab(tabId) {
+    flushDirectEditor();
     if (state.tabs.length <= 1) {
       const t = state.tabs[0];
       pushUndo(t);
       t.lines = [''];
       t.name = 'untitled.txt';
+      t.mode = 'text';
+      t.directEdit = true;
       t.bookmarks.clear();
       recomputeFilter(t);
       syncAll();
       saveLocalStorage();
+      focusDirectEditorAtLine(t);
       return;
     }
     const idx = state.tabs.findIndex(t => t.id === tabId);
@@ -4121,6 +4177,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   }
 
   function setMode(mode) {
+    flushDirectEditor();
     const tab = getActiveTab();
     if (!tab || !['text', 'csv', 'diff'].includes(mode)) return;
     tab.mode = mode;
@@ -4248,12 +4305,18 @@ textarea { font-family: var(--mono); resize: vertical; }
       } else {
         badge = 'Text';
       }
-      items = [
-        ['F2', 'Edit line', 'inlineEdit'],
+      items = tab.directEdit ? [
+        ['E', 'Virtual View', 'directEdit'],
         ['B', 'Bookmark', 'bookmark'],
         ['/', 'Filter', 'filter'],
         [MOD + '+K', 'Commands', 'cmd'],
         ['?', 'Keys', 'keys']
+      ] : [
+        ['E', 'Direct Edit', 'directEdit'],
+        ['Enter', 'New line', 'newLine'],
+        ['F2', 'Edit line', 'inlineEdit'],
+        ['B', 'Bookmark', 'bookmark'],
+        [MOD + '+K', 'Commands', 'cmd']
       ];
     }
 
@@ -4750,6 +4813,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   }
 
   function saveWorkspaceFile() {
+    flushDirectEditor();
     const body = buildWorkspace();
     const fileName = workspaceFileName(body.name);
     triggerDownload(fileName, JSON.stringify(body, null, 1), 'application/json');
@@ -5046,8 +5110,11 @@ textarea { font-family: var(--mono); resize: vertical; }
     {
       title: 'Transforms & Editing',
       rows: [
-        ['Edit active line inline', 'F2', ['text']],
         ['Toggle direct multi-line editor', 'E', ['text']],
+        ['Insert new line below', 'Enter', ['text']],
+        ['Paste lines at active line', MOD + '+V', ['text']],
+        ['Edit active line inline', 'F2', ['text']],
+        ['Apply and add line in line editor', 'Shift+Enter', ['text']],
         ['Open Transforms panel', 'T', ['text', 'csv', 'diff']],
         ['Undo', MOD + '+Z', ['text', 'csv', 'diff']],
         ['Redo', MOD + '+Y', ['text', 'csv', 'diff']]
@@ -5267,6 +5334,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   document.addEventListener('focusin', e => { if (wsAsk && !document.getElementById('ws-modal').contains(e.target)) document.getElementById('btn-ws-cancel').focus(); });
 
   document.getElementById('btn-download').addEventListener('click', () => {
+    flushDirectEditor();
     const tab = getActiveTab();
     if (!tab) return;
     const sep = tab.eol === 'CRLF' ? '\r\n' : '\n';
@@ -5373,6 +5441,8 @@ textarea { font-family: var(--mono); resize: vertical; }
     else if (act === 'cmd') openCmdModal();
     else if (act === 'filter') document.getElementById('filter-input').focus();
     else if (act === 'bookmark' && tab) toggleBookmark(tab, tab.activeLine);
+    else if (act === 'directEdit' && tab) document.getElementById('btn-edit-mode').click();
+    else if (act === 'newLine' && tab) insertNewLineAfter(tab, tab.activeLine);
     else if (act === 'inlineEdit' && tab) openInlineLineEditor(tab, tab.activeLine);
     else if (act === 'csvEdit') { const inp = document.getElementById('csv-cell-input'); inp.focus(); inp.select(); }
     else if (act === 'csvSortAsc') sortCsvByActiveCol('asc');
@@ -5388,13 +5458,19 @@ textarea { font-family: var(--mono); resize: vertical; }
     if (closeBtn) { closeTab(closeBtn.getAttribute('data-close-tab')); return; }
     const tabEl = e.target.closest('.doc-tab[data-tab-id]');
     if (!tabEl) return;
+    flushDirectEditor();
     state.activeTabId = tabEl.getAttribute('data-tab-id');
     recomputeFindMatches();
     syncAll();
     saveLocalStorage(true);
   });
-  document.getElementById('btn-new-tab').addEventListener('click', () => addNewTab('untitled-' + tabCounter + '.txt', '', 'text'));
+  document.getElementById('btn-new-tab').addEventListener('click', () => {
+    flushDirectEditor();
+    const tab = addNewTab('untitled-' + tabCounter + '.txt', '', 'text', { directEdit: true });
+    focusDirectEditorAtLine(tab);
+  });
   document.getElementById('btn-dup-tab').addEventListener('click', () => {
+    flushDirectEditor();
     const tab = getActiveTab();
     if (!tab) return;
     addNewTab('copy-' + tab.name, tab.lines.join('\n'), tab.mode, { syntax: tab.syntax, delimiter: tab.delimiter, eol: tab.eol });
@@ -5441,26 +5517,87 @@ textarea { font-family: var(--mono); resize: vertical; }
   });
 
   // Inline line edit & Direct full textarea mode
-  document.getElementById('btn-inline-apply').addEventListener('click', applyInlineLineEdit);
+  document.getElementById('btn-inline-apply').addEventListener('click', () => applyInlineLineEdit(false));
+  document.getElementById('btn-inline-newline').addEventListener('click', () => applyInlineLineEdit(true));
   document.getElementById('btn-inline-cancel').addEventListener('click', () => document.getElementById('inline-edit-bar').classList.remove('open'));
   document.getElementById('inline-edit-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') applyInlineLineEdit();
+    if (e.key === 'Enter') { e.preventDefault(); applyInlineLineEdit(e.shiftKey); }
     if (e.key === 'Escape') document.getElementById('inline-edit-bar').classList.remove('open');
   });
+  document.getElementById('inline-edit-input').addEventListener('paste', e => {
+    const text = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (!text || !/[\r\n]/.test(text)) return;
+    const tab = getActiveTab();
+    if (!tab) return;
+    e.preventDefault();
+    const inp = e.target;
+    const start = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
+    const end = inp.selectionEnd == null ? inp.value.length : inp.selectionEnd;
+    const before = inp.value.slice(0, start);
+    const after = inp.value.slice(end);
+    const pasted = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    pasted[0] = before + pasted[0];
+    pasted[pasted.length - 1] = pasted[pasted.length - 1] + after;
+    pushUndo(tab);
+    tab.lines.splice(tab.activeLine, 1, ...pasted);
+    tab.activeLine += pasted.length - 1;
+    recomputeFilter(tab);
+    saveLocalStorage();
+    syncAll();
+    openInlineLineEditor(tab, tab.activeLine);
+    showToast('Pasted ' + pasted.length + ' lines');
+  });
+
+  function focusDirectEditorAtLine(tab) {
+    if (!tab || !tab.directEdit || tab.mode !== 'text') return;
+    const ta = document.getElementById('direct-editor');
+    if (!ta) return;
+    let offset = 0;
+    const targetLine = Math.max(0, Math.min(tab.lines.length - 1, tab.activeLine || 0));
+    for (let i = 0; i < targetLine; i++) offset += (tab.lines[i] || '').length + 1;
+    ta.focus();
+    try { ta.setSelectionRange(offset, offset); } catch {}
+  }
+
+  let directTimer = null;
+  function flushDirectEditor() {
+    if (directTimer) { clearTimeout(directTimer); directTimer = null; }
+    const tab = getActiveTab();
+    if (!tab || !tab.directEdit) return;
+    const ta = document.getElementById('direct-editor');
+    if (!ta) return;
+    const nextLines = ta.value.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+    if (nextLines.length !== tab.lines.length || nextLines.some((l, i) => l !== tab.lines[i])) {
+      pushUndo(tab);
+      tab.lines = nextLines;
+      tab.activeLine = Math.max(0, Math.min(tab.lines.length - 1, tab.activeLine));
+      recomputeFilter(tab);
+      updateStatusBar();
+      renderDocTabs();
+      saveLocalStorage();
+    }
+  }
 
   document.getElementById('btn-edit-mode').addEventListener('click', () => {
     const tab = getActiveTab();
     if (!tab) return;
-    if (!tab.directEdit && tab.lines.length > 25000) {
-      showToast('Large file (>25k lines): double-click any line or press F2 to edit inline');
+    if (tab.directEdit) {
+      flushDirectEditor();
+      tab.directEdit = false;
+      syncAll();
+      return;
+    }
+    if (tab.lines.length > 25000) {
+      showToast('Large file (>25k lines): double-click any line, press Enter for a new line, or F2 to edit');
       openInlineLineEditor(tab, tab.activeLine);
       return;
     }
-    tab.directEdit = !tab.directEdit;
+    if (tab.mode !== 'text') tab.mode = 'text';
+    tab.directEdit = true;
     syncAll();
+    focusDirectEditorAtLine(tab);
   });
 
-  let directTimer = null;
   document.getElementById('direct-editor').addEventListener('input', e => {
     const tab = getActiveTab();
     if (!tab || !tab.directEdit) return;
@@ -5468,15 +5605,29 @@ textarea { font-family: var(--mono); resize: vertical; }
     const val = e.target.value;
     clearTimeout(directTimer);
     directTimer = setTimeout(() => {
+      directTimer = null;
       const cur = getActiveTab();
       if (!cur || cur.id !== targetId || !cur.directEdit) return;
       pushUndo(cur);
-      cur.lines = val.replace(/\r\n/g, '\n').split('\n');
+      cur.lines = val.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      cur.activeLine = Math.max(0, Math.min(cur.lines.length - 1, cur.activeLine));
       recomputeFilter(cur);
       updateStatusBar();
       renderDocTabs();
       saveLocalStorage();
     }, 180);
+  });
+  document.getElementById('direct-editor').addEventListener('blur', flushDirectEditor);
+
+  document.addEventListener('paste', e => {
+    if (wsAsk || document.querySelector('#cmd-modal.open, #keys.open, #goto-modal.open, #inline-edit-bar.open')) return;
+    if (isTextInputEl(e.target)) return;
+    const tab = getActiveTab();
+    if (!tab || tab.mode !== 'text' || tab.directEdit) return;
+    const text = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (!text) return;
+    e.preventDefault();
+    pasteLinesIntoVirtualTab(tab, text);
   });
 
   // CSV Toolbar events
@@ -5715,6 +5866,16 @@ textarea { font-family: var(--mono); resize: vertical; }
       if (tab.mode === 'csv') { const inp = document.getElementById('csv-cell-input'); inp.focus(); inp.select(); }
       else if (e.shiftKey) jumpBookmark(-1);
       else openInlineLineEditor(tab, tab.activeLine);
+    }
+    else if (e.key === 'Enter' && tab && tab.mode === 'text' && !tab.directEdit && (e.target === textScroll || e.target === stageEl || e.target === document.body || textScroll.contains(e.target))) {
+      e.preventDefault();
+      insertNewLineAfter(tab, tab.activeLine);
+    }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && tab && tab.mode === 'text' && !tab.directEdit && (e.target === textScroll || e.target === stageEl || textScroll.contains(e.target))) {
+      e.preventDefault();
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      tab.activeLine = Math.max(0, Math.min(tab.lines.length - 1, tab.activeLine + delta));
+      jumpToLine(tab.activeLine + 1);
     }
   });
 
