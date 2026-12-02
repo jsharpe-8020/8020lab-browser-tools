@@ -2883,10 +2883,10 @@ textarea { font-family: var(--mono); resize: vertical; }
     const changed = parts.length > 1 || tab.lines[tab.activeLine] !== parts[0] || addBelow;
     if (changed) {
       pushUndo(tab);
-      tab.lines.splice(tab.activeLine, 1, ...parts);
+      tab.lines = tab.lines.slice(0, tab.activeLine).concat(parts, tab.lines.slice(tab.activeLine + 1));
       tab.activeLine = tab.activeLine + parts.length - 1;
       if (addBelow) {
-        tab.lines.splice(tab.activeLine + 1, 0, '');
+        tab.lines = tab.lines.slice(0, tab.activeLine + 1).concat([''], tab.lines.slice(tab.activeLine + 1));
         tab.activeLine += 1;
       }
       recomputeFilter(tab);
@@ -2907,7 +2907,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     if (!tab) return;
     const idx = Math.max(0, Math.min(tab.lines.length - 1, safeInt(lineIdx, tab.activeLine)));
     pushUndo(tab);
-    tab.lines.splice(idx + 1, 0, '');
+    tab.lines = tab.lines.slice(0, idx + 1).concat([''], tab.lines.slice(idx + 1));
     tab.activeLine = idx + 1;
     recomputeFilter(tab);
     saveLocalStorage();
@@ -2925,7 +2925,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       tab.activeLine = pasted.length - 1;
     } else {
       const idx = Math.max(0, Math.min(tab.lines.length - 1, tab.activeLine));
-      tab.lines.splice(idx + 1, 0, ...pasted);
+      tab.lines = tab.lines.slice(0, idx + 1).concat(pasted, tab.lines.slice(idx + 1));
       tab.activeLine = idx + pasted.length;
     }
     recomputeFilter(tab);
@@ -4161,6 +4161,16 @@ textarea { font-family: var(--mono); resize: vertical; }
       t.name = 'untitled.txt';
       t.mode = 'text';
       t.directEdit = true;
+      t.activeLine = 0;
+      t.activeCol = 0;
+      t.filterQuery = '';
+      t.filterCase = false;
+      t.filterRegex = false;
+      t.filterInvert = false;
+      t.filterRules = [];
+      t.filteredIndices = null;
+      t.filterError = '';
+      t.filterHeld = '';
       t.bookmarks.clear();
       recomputeFilter(t);
       syncAll();
@@ -5539,7 +5549,7 @@ textarea { font-family: var(--mono); resize: vertical; }
     pasted[0] = before + pasted[0];
     pasted[pasted.length - 1] = pasted[pasted.length - 1] + after;
     pushUndo(tab);
-    tab.lines.splice(tab.activeLine, 1, ...pasted);
+    tab.lines = tab.lines.slice(0, tab.activeLine).concat(pasted, tab.lines.slice(tab.activeLine + 1));
     tab.activeLine += pasted.length - 1;
     recomputeFilter(tab);
     saveLocalStorage();
@@ -5585,6 +5595,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       flushDirectEditor();
       tab.directEdit = false;
       syncAll();
+      textScroll.focus({ preventScroll: true });
       return;
     }
     if (tab.lines.length > 25000) {
@@ -5618,6 +5629,8 @@ textarea { font-family: var(--mono); resize: vertical; }
     }, 180);
   });
   document.getElementById('direct-editor').addEventListener('blur', flushDirectEditor);
+  window.addEventListener('pagehide', flushDirectEditor);
+  window.addEventListener('beforeunload', flushDirectEditor);
 
   document.addEventListener('paste', e => {
     if (wsAsk || document.querySelector('#cmd-modal.open, #keys.open, #goto-modal.open, #inline-edit-bar.open')) return;
@@ -5874,7 +5887,21 @@ textarea { font-family: var(--mono); resize: vertical; }
     else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && tab && tab.mode === 'text' && !tab.directEdit && (e.target === textScroll || e.target === stageEl || textScroll.contains(e.target))) {
       e.preventDefault();
       const delta = e.key === 'ArrowDown' ? 1 : -1;
-      tab.activeLine = Math.max(0, Math.min(tab.lines.length - 1, tab.activeLine + delta));
+      if (tab.filteredIndices !== null) {
+        const list = tab.filteredIndices;
+        if (!list.length) return;
+        let vi = list.indexOf(tab.activeLine);
+        if (vi < 0) {
+          vi = delta > 0 ? list.findIndex(idx => idx > tab.activeLine) : -1;
+          if (vi < 0 && delta < 0) { for (let k = list.length - 1; k >= 0; k--) { if (list[k] < tab.activeLine) { vi = k; break; } } }
+          if (vi < 0) vi = delta > 0 ? 0 : list.length - 1;
+        } else {
+          vi = Math.max(0, Math.min(list.length - 1, vi + delta));
+        }
+        tab.activeLine = list[vi];
+      } else {
+        tab.activeLine = Math.max(0, Math.min(tab.lines.length - 1, tab.activeLine + delta));
+      }
       jumpToLine(tab.activeLine + 1);
     }
   });
@@ -5883,6 +5910,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   window.textEditor = {
     docs: '/llms.txt',
     load(text, opts = {}) {
+      flushDirectEditor();
       const o = opts || {};
       if (o.newTab) {
         const tab = addNewTab(o.name || 'document.txt', String(text == null ? '' : text), o.mode || 'text', o);
@@ -5905,6 +5933,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       return { tabId: tab.id, lines: tab.lines.length, mode: tab.mode };
     },
     export() {
+      flushDirectEditor();
       const tab = getActiveTab();
       return {
         activeTabId: state.activeTabId,
@@ -5930,9 +5959,10 @@ textarea { font-family: var(--mono); resize: vertical; }
         tabs: state.tabs.map(t => ({ id: t.id, name: t.name, lines: t.lines.length, mode: t.mode }))
       };
     },
-    link() { return buildShareLink(); },
-    exportWorkspace() { return buildWorkspace(); },
+    link() { flushDirectEditor(); return buildShareLink(); },
+    exportWorkspace() { flushDirectEditor(); return buildWorkspace(); },
     loadWorkspace(obj, opts = {}) {
+      flushDirectEditor();
       let raw = obj;
       if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { return { ok: false, error: 'it is not JSON' }; } }
       const res = parseWorkspace(raw);
@@ -5943,29 +5973,31 @@ textarea { font-family: var(--mono); resize: vertical; }
     },
     saveWorkspace() { return saveWorkspaceFile(); },
     getLines(opts = {}) {
+      flushDirectEditor();
       const tab = getActiveTab();
       if (!tab) return [];
       if (opts && opts.filtered && tab.filteredIndices !== null) return tab.filteredIndices.map(i => tab.lines[i]);
       return tab.lines.slice();
     },
     setMode(mode) { setMode(mode); return getActiveTab().mode; },
-    setFilter(query, opts = {}) { return applyFilterApi(query, opts); },
-    applyHeldFilter() { return applyHeldFilter(); },
-    replaceAll(find, rep, opts = {}) { return replaceAllInTab(find, rep, opts); },
-    batchReplace(rules) { return runBatchReplace(rules); },
-    sort(kind) { sortLinesInTab(kind); return getActiveTab().lines.length; },
-    dedupe(opts = {}) { return dedupeInTab(opts); },
+    setFilter(query, opts = {}) { flushDirectEditor(); return applyFilterApi(query, opts); },
+    applyHeldFilter() { flushDirectEditor(); return applyHeldFilter(); },
+    replaceAll(find, rep, opts = {}) { flushDirectEditor(); return replaceAllInTab(find, rep, opts); },
+    batchReplace(rules) { flushDirectEditor(); return runBatchReplace(rules); },
+    sort(kind) { flushDirectEditor(); sortLinesInTab(kind); return getActiveTab().lines.length; },
+    dedupe(opts = {}) { flushDirectEditor(); return dedupeInTab(opts); },
     csvStats(colIdx) {
+      flushDirectEditor();
       const tab = getActiveTab();
       if (!tab) return null;
       const idx = colIdx === undefined ? tab.csvActiveCol : safeInt(colIdx, 0);
       return computeCsvColumnStats(tab, idx);
     },
-    compareTabs(idA, idB) { setMode('diff'); return runDiffCompare(idA, idB); },
-    generateStressFile(n = 100000) { return generateStressFile(n); },
-    runMacro(steps) { return runMacroSteps(steps); },
-    undo() { return undoTab(); },
-    redo() { return redoTab(); },
+    compareTabs(idA, idB) { flushDirectEditor(); setMode('diff'); return runDiffCompare(idA, idB); },
+    generateStressFile(n = 100000) { flushDirectEditor(); return generateStressFile(n); },
+    runMacro(steps) { flushDirectEditor(); return runMacroSteps(steps); },
+    undo() { flushDirectEditor(); return undoTab(); },
+    redo() { flushDirectEditor(); return redoTab(); },
     setTheme(mode) { setTheme(mode); return state.theme; },
     getMcpSource() { return getMcpSource(); }
   };
