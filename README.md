@@ -4,6 +4,7 @@
 
 UiPath gave the web `bpmn.uipath.com`. Every SaaS, data, fintech, or engineering company can ship:
 
+- **`bpmn.<yourdomain>.com`**: BPMN 2.0 & agentic process modeler with live token simulation, OMG `.bpmn` XML round-trip, and a built-in formal deadlock & soundness prover
 - **`texteditor.<yourdomain>.com`**: Large-file, CSV, regex, diff, and column-edit workbench
 - **`sketch.<yourdomain>.com`**: Keyboard-driven flow diagram board
 - **`mindmap.<yourdomain>.com`**: Mind map & flowchart studio with custom brand-color theming
@@ -19,6 +20,7 @@ Each tool is **one static HTML file** with **zero backend**, **zero sign-in**, *
 
 | Tool | Live Demo | What It Does | AI Interface |
 |---|---|---|---|
+| **BPMN** | [bpmn.8020lab.com](https://bpmn.8020lab.com/) | BPMN 2.0 & agentic process canvas (AI Agent, RPA Bot, User, Service, Sub-Process, Pools & Swimlanes, XOR/AND/OR/Event gateways), real OMG `.bpmn` XML export & import, live token simulator, formal Petri-net soundness prover (deadlock & lack-of-sync counterexamples), reopenable PNG & SVG exports, Mermaid import | [`/llms.txt`](https://bpmn.8020lab.com/llms.txt) · `window.bpmn` · `#d=` |
 | **TextEditor** | [texteditor.8020lab.com](https://texteditor.8020lab.com/) | Virtualized 100k+ line editor, RFC-4180 CSV cell mode, regex/batch replace, box/column edit, side-by-side diff, JSON macro recorder, a workspace file that saves every tab and reopens it later | [`/llms.txt`](https://texteditor.8020lab.com/llms.txt) · `window.textEditor` · `#d=` |
 | **Sketch** | [sketch.8020lab.com](https://sketch.8020lab.com/) | Flowcharts, decision diamonds, right-angle auto-routing, animated path playback, Save as file and Open a file, PNG and SVG exports that reopen as the drawing, Mermaid flowcharts out and in | [`/llms.txt`](https://sketch.8020lab.com/llms.txt) · `window.sketch` · `#d=` |
 | **Mindmap** | [mindmap.8020lab.com](https://mindmap.8020lab.com/) | Radial, tree, org, and flowchart layouts, outline paste, `#brand=` palette extraction, Save as file and Open a file, OPML and Markdown out and in, Mermaid flowcharts in, PNG and SVG exports that reopen as the map | [`/llms.txt`](https://mindmap.8020lab.com/llms.txt) · `window.mindmap` · `#d=` |
@@ -35,7 +37,8 @@ No database, no build step, no API keys, and **$0/month** on Cloudflare Pages' f
 # 1. Authenticate once with Cloudflare
 npx wrangler login
 
-# 2. Deploy any (or all) of the three folders
+# 2. Deploy any (or all) of the four folders
+npx wrangler pages deploy ./bpmn       --project-name my-bpmn
 npx wrangler pages deploy ./texteditor --project-name my-texteditor
 npx wrangler pages deploy ./sketch     --project-name my-sketch
 npx wrangler pages deploy ./mindmap    --project-name my-mindmap
@@ -44,8 +47,9 @@ npx wrangler pages deploy ./mindmap    --project-name my-mindmap
 ### Option B: Cloudflare Dashboard (Drag & Drop)
 
 1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Direct Upload**.
-2. Upload the `texteditor/`, `sketch/`, or `mindmap/` folder directly (each folder already includes `index.html`, `llms.txt`, `_headers`, and `404.html`).
+2. Upload the `bpmn/`, `texteditor/`, `sketch/`, or `mindmap/` folder directly (each folder already includes `index.html`, `llms.txt`, `_headers`, and `404.html`).
 3. Open **Custom domains → Set up a custom domain** and add:
+   - `bpmn.yourdomain.com`
    - `texteditor.yourdomain.com`
    - `sketch.yourdomain.com`
    - `mindmap.yourdomain.com`
@@ -90,9 +94,9 @@ Having **no login and no server database** makes cross-user privacy strictly str
 ## AI Tool Usage (`/llms.txt`)
 
 Every tool serves a plain-text specification at `/llms.txt`:
-- **With browser automation:** call `window.sketch.load(...)`, `window.mindmap.load(...)`, or `window.textEditor` to render a full diagram/map/document in one call.
+- **With browser automation:** call `window.bpmn.load(...)`, `window.sketch.load(...)`, `window.mindmap.load(...)`, or `window.textEditor` to render a full process/diagram/map/document in one call.
 - **Without a browser:** encode the JSON payload as UTF-8 base64url and hand the user `https://<subdomain>/#d=<payload>`.
-- **As files:** each tool saves and reopens its own JSON file (`.sketch.json`, `.mindmap.json`, `.texteditor.json`); Sketch and Mindmap also open a Mermaid flowchart (`.mmd`). The formats are in each `/llms.txt`.
+- **As files:** each tool saves and reopens its own JSON file (`.bpmn.json`, `.sketch.json`, `.mindmap.json`, `.texteditor.json`); BPMN also exports and imports OMG BPMN 2.0 XML (`.bpmn`); BPMN, Sketch, and Mindmap also open a Mermaid flowchart (`.mmd`). The formats are in each `/llms.txt`.
 
 ---
 

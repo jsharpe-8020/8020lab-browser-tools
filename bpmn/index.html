@@ -1,0 +1,2609 @@
+<!doctype html>
+<!-- AI tools: /llms.txt describes window.bpmn (load a BPMN process, verify soundness, or export OMG BPMN 2.0 XML) and the #d= share link. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BPMN</title>
+<script>(function(){try{var s=localStorage.getItem('bpmn8020.scheme');if(s==='light'||s==='dark')document.documentElement.setAttribute('data-scheme',s);}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#f5f4f0;--fg:#141413;--mut:#57564f;--card:#fff;--paper:#fff;--line:#d6d4cc;--dot:#d9d6cc;
+  --acc:#6b2fa0;--a2:#6b2fa0;--acc-bg:rgba(107,47,160,.10);
+  --ev-start:#1b6e3f;--ev-end:#a3331f;--ev-mid:#965400;--gw:#8a5600;
+  --t-user:#1f3fae;--t-bot:#0f5f6e;--t-agent:#6b2fa0;
+  --bad:#a3331f;--bad-bg:rgba(163,51,31,.11);--good:#1b6e3f;--good-bg:rgba(27,110,63,.11);--warn:#965400;--warn-bg:rgba(150,84,0,.11);
+  --hov:rgba(30,30,25,.07);--sh1:0 1px 2px rgba(0,0,0,.05);--sh2:0 10px 32px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.08);
+  --pool-bg:#faf9f5;--pool-hd:#efede6;--lane-hd:#f6f5f0;
+  --sans:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+:root[data-scheme=light]{color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-scheme=light]){
+  color-scheme:dark;--bg:#0e0e0d;--fg:#edece7;--mut:#a8a69e;--card:#191917;--paper:#1c1c19;--line:#2c2b28;--dot:#2e2d29;
+  --acc:#c595f5;--a2:#c595f5;--acc-bg:rgba(197,149,245,.14);
+  --ev-start:#6cd69a;--ev-end:#f08a75;--ev-mid:#f4b15e;--gw:#e8b85a;
+  --t-user:#8fa7ff;--t-bot:#5cc6d8;--t-agent:#c595f5;
+  --bad:#f08a75;--bad-bg:rgba(240,138,117,.14);--good:#6cd69a;--good-bg:rgba(108,214,154,.14);--warn:#f4b15e;--warn-bg:rgba(244,177,94,.14);
+  --hov:rgba(255,255,255,.09);--sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 10px 32px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4);
+  --pool-bg:#161614;--pool-hd:#22221e;--lane-hd:#1b1b18;
+}}
+:root[data-scheme=dark]{
+  color-scheme:dark;--bg:#0e0e0d;--fg:#edece7;--mut:#a8a69e;--card:#191917;--paper:#1c1c19;--line:#2c2b28;--dot:#2e2d29;
+  --acc:#c595f5;--a2:#c595f5;--acc-bg:rgba(197,149,245,.14);
+  --ev-start:#6cd69a;--ev-end:#f08a75;--ev-mid:#f4b15e;--gw:#e8b85a;
+  --t-user:#8fa7ff;--t-bot:#5cc6d8;--t-agent:#c595f5;
+  --bad:#f08a75;--bad-bg:rgba(240,138,117,.14);--good:#6cd69a;--good-bg:rgba(108,214,154,.14);--warn:#f4b15e;--warn-bg:rgba(244,177,94,.14);
+  --hov:rgba(255,255,255,.09);--sh1:0 1px 2px rgba(0,0,0,.4);--sh2:0 10px 32px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.4);
+  --pool-bg:#161614;--pool-hd:#22221e;--lane-hd:#1b1b18;
+}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);overflow-x:hidden}
+a{color:var(--a2)}.mut{color:var(--mut)}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer;text-align:left;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .12s ease}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--acc);color:var(--card);border-color:var(--acc);font-weight:600}
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.ic .f{fill:currentColor;stroke:none}
+#app{display:flex;flex-direction:column;font-size:13px;min-height:100dvh;background:var(--card)}
+#app button,#app select,#app input,#app textarea{font-size:13px}
+.ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-color:transparent;background:none;border-radius:8px;flex:none}
+.ib:active,.tb:active{transform:scale(.96)}
+.tb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;white-space:nowrap;font-weight:500;flex:none}
+.tb.q{border-color:transparent;background:none}
+@media(hover:hover) and (pointer:fine){
+  button:not(:disabled):hover{border-color:var(--a2)}
+  .ib:not(:disabled):hover,.tb.q:not(:disabled):hover{background:var(--hov);border-color:transparent}
+  button.bplay:hover{filter:brightness(1.08);border-color:var(--a2)}
+  #app #hint button.hk:hover{background:var(--hov);color:var(--fg)}
+  .li .nm:hover,.ci:hover,.tpl:hover{background:var(--hov)}
+  #cpad button:hover{background:var(--hov);color:var(--a2)}
+}
+kbd{font:500 11px var(--mono);padding:1px 5px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--mut);white-space:nowrap}
+#head{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;min-height:44px;height:48px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--card);overflow:hidden}
+#head .sp{flex:1;min-width:4px}
+.brand{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700;letter-spacing:-.015em;margin-right:4px;flex:none}
+.brand .ic{width:19px;height:19px;color:var(--a2)}
+.m80{display:inline-flex;align-items:center;gap:1.5px;width:20px;height:20px;padding:0 3px;border-radius:5px;background:var(--fg);flex:none}
+.m80 i{display:block;flex:4;height:2.5px;border-radius:2px;background:var(--bg)}
+.m80 b{display:block;width:2.5px;height:2.5px;border-radius:2px;background:var(--bg)}
+#pname{flex:0 1 210px;min-width:72px;width:180px;height:32px;font:inherit;font-weight:600;padding:0 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--fg);text-overflow:ellipsis}
+#pname:focus{border-color:var(--a2);background:var(--bg)}
+button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-weight:600;padding:0 12px 0 9px}
+button.bplay.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.vpill{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;flex:none;font-variant-numeric:tabular-nums}
+.vpill.ok{background:var(--good-bg);color:var(--good);border-color:transparent}
+.vpill.err{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.vpill.wrn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.vdot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.bsep,.tg .sep{flex:none;background:var(--line)}
+.bsep{width:1px;height:20px;margin:0 4px}
+.tg{display:flex;flex-wrap:wrap;align-items:center;gap:2px}.tg .sep{width:1px;height:20px;margin:0 4px}
+#rail{padding:6px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+#rail .ib[data-k]::after{content:attr(data-k);position:absolute;right:2.5px;bottom:1.5px;font-size:8.5px;font-weight:600;line-height:1;color:var(--mut)}
+#rail .ib.on{background:var(--a2);color:var(--card)}#rail .ib.on::after{color:var(--card);opacity:.85}
+#stage{position:relative;overflow:hidden;background-color:var(--paper);background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.4px);background-size:20px 20px;min-width:0;flex:1 1 auto;min-height:360px;touch-action:none;cursor:default;outline:0}
+#stage.pan{cursor:grabbing}#stage.hand{cursor:grab}#stage.conn{cursor:crosshair}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#world{transform-origin:0 0}
+#world.an{transition:transform .24s cubic-bezier(.22,1,.36,1)}
+.nd,.fl,.pl-hd,.ln-hd{cursor:pointer}.nd text,.fl text,.pl-hd text,.ln-hd text{pointer-events:none}
+#ed{position:absolute;z-index:8;margin:0;padding:4px 6px;border:1.5px solid var(--a2);border-radius:6px;resize:none;overflow:hidden;background:var(--card);color:var(--fg);font:500 12.5px/1.3 var(--sans);outline:0;text-align:center;box-shadow:var(--sh2)}#ed[hidden]{display:none}
+#cpad{position:absolute;z-index:7;display:flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);transition:opacity .12s ease,transform .12s ease}
+#cpad[hidden]{display:none}
+#cpad button{width:28px;height:28px;padding:0;border:0;background:none;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
+#cpad .csep{width:1px;height:18px;background:var(--line);margin:0 2px}
+#sbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);max-width:calc(100% - 24px);font-size:12.5px}
+#sbar[hidden]{display:none}
+#sbar .sm{color:var(--mut);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+#foot{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 10px;min-width:0;padding:5px 12px;border-top:1px solid var(--line);background:var(--card)}
+#vslot{display:flex;align-items:center;gap:2px;flex:none}#vslot .sep{width:1px;height:18px;margin:0 4px;background:var(--line)}
+#zk{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;font-size:12.5px}
+#hint{flex:1 1 160px;min-width:0;height:26px;margin:0;display:flex;align-items:center;gap:2px;font-size:12.5px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+#hint::-webkit-scrollbar{display:none}
+#app #hint .hc,#app #hint .hk{display:inline-flex;align-items:center;gap:5px;flex:none;height:24px;border:0;border-radius:6px;font-size:12.5px;line-height:1;white-space:nowrap}
+#app #hint .hc{padding:0 8px;margin-right:4px;background:var(--hov);color:var(--fg);font-weight:600}
+#app #hint .hk{padding:0 7px 0 3px;background:none;color:var(--mut)}
+#saved{font-size:12px;white-space:nowrap;flex:none}
+#peek{position:absolute;left:12px;bottom:12px;z-index:9;width:min(640px,calc(100% - 24px));padding:10px 14px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);font-size:12.5px;line-height:1.35;pointer-events:none}#peek[hidden]{display:none}
+#peek h4{margin:0 0 6px;font-size:12.5px;font-weight:600}#peek h4 span{font-weight:400;color:var(--mut);margin-left:6px}
+.pk{columns:3 170px;column-gap:18px}.pr{display:flex;align-items:baseline;gap:8px;padding:2px 0;break-inside:avoid}.pr kbd{flex:none;min-width:24px;text-align:center}
+#side{min-width:0;border-top:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}.noside #side{display:none}
+.stabs{display:flex;gap:2px;padding:6px 10px 0;border-bottom:1px solid var(--line);flex:none}
+.stabs button{height:30px;padding:0 9px;border:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;background:none;color:var(--mut);font-weight:500;font-size:12.5px}
+.stabs button.on{color:var(--fg);border-bottom-color:var(--a2);font-weight:600}
+#spanel{flex:1;overflow-y:auto;padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fsec{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line);min-width:0}.fsec:last-child{border-bottom:0;padding-bottom:0}
+.fsec h3{margin:0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.frow{display:flex;align-items:center;gap:6px;min-width:0}.frow label{width:64px;flex:none;font-size:12px;color:var(--mut)}
+.frow input[type=text],.frow select,.fsec textarea{flex:1;min-width:0;width:100%;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.fsec textarea{height:auto;min-height:66px;padding:6px 8px;resize:vertical;line-height:1.4}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vcard{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:5px}
+.vcard.err{border-color:var(--bad);background:var(--bad-bg)}
+.vcard.wrn{border-color:var(--warn);background:var(--warn-bg)}
+.vcard.ok{border-color:var(--good);background:var(--good-bg)}
+.vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;font-size:12.5px}
+.vcard .vc{font:600 10.5px var(--mono);opacity:.85}
+.vcard p{margin:0;font-size:12px;line-height:1.4;color:var(--fg)}
+.vcard .vact{display:flex;gap:6px;margin-top:2px}
+.vcard .vact button{height:26px;padding:0 8px;font-size:11.5px}
+.tpl{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;width:100%}
+.tpl b{font-size:13px}.tpl span{font-size:11.5px;color:var(--mut);line-height:1.35}
+.li{display:flex;align-items:center;gap:4px;padding:2px 0}.li .nm{flex:1;min-width:0;height:30px;padding:0 8px;border-color:transparent;background:none;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbtns{display:flex;flex-wrap:wrap;gap:6px}.fbtns button{height:30px;padding:0 10px;font-size:12px}
+#agents{margin:0;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:12px;flex:none}
+#tip{position:fixed;z-index:60;max-width:280px;padding:6px 9px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.35;box-shadow:var(--sh2);pointer-events:none}#tip b{font-weight:600}#tip kbd{margin-left:7px;background:none;border-color:rgba(127,127,127,.55);color:inherit}#tip span{display:block;opacity:.8;margin-top:2px}
+#cmdk,#keys{position:fixed;inset:0;z-index:70;display:flex;justify-content:center;align-items:flex-start;padding:11vh 16px 16px;background:rgba(0,0,0,.32)}
+#cmdk[hidden],#keys[hidden]{display:none}
+.pop{width:min(560px,100%);max-height:74vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh2);overflow:hidden;font-size:14px}
+#cmdq{border:0;border-bottom:1px solid var(--line);padding:13px 16px;font:inherit;font-size:15px;background:none;color:var(--fg);outline:none}#cmdl{overflow:auto;padding:6px}
+.ci{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer}.ci.on{background:var(--hov)}.ci .g{color:var(--mut);font-size:12px}.ci .sp{flex:1}.cn{padding:16px;color:var(--mut)}
+.cf{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+#keys .pop{width:min(800px,100%);padding:18px 22px;overflow:auto}#keys h2{font-size:16px;margin:0 0 2px}#keys p{margin:0 0 6px;font-size:12px;color:var(--mut)}#keys h3{font-size:11.5px;font-weight:600;color:var(--mut);margin:12px 0 4px}.kc{columns:2 320px;column-gap:28px}.kg{break-inside:avoid}.kr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:13px}
+#toast{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:80;padding:8px 14px;border-radius:10px;background:var(--fg);color:var(--bg);font-size:13px;box-shadow:var(--sh2);pointer-events:none}#toast[hidden]{display:none}
+#drop{position:fixed;inset:8px;z-index:90;display:flex;align-items:center;justify-content:center;border:2px dashed var(--acc);border-radius:14px;background:var(--bg);opacity:.93;font-size:15px;font-weight:600;color:var(--fg);pointer-events:none}#drop[hidden]{display:none}
+#app:not(.noside) [data-act=side]{background:var(--hov)}
+.meta-bar{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:var(--hov);color:var(--fg);font-size:11px;font-weight:600}
+@media(min-width:920px){
+  #app{display:grid;height:100dvh;min-height:0;grid-template-columns:49px minmax(0,1fr) 288px;grid-template-rows:48px minmax(0,1fr) auto;grid-template-areas:"head head head" "rail stage side" "rail foot side"}
+  #app.noside{grid-template-columns:49px minmax(0,1fr) 0}
+  #head{grid-area:head}
+  #rail{grid-area:rail;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;gap:3px;padding:8px 8px;border-bottom:0;border-right:1px solid var(--line);overflow-y:auto}#rail .sep{width:22px;height:1px;margin:4px 0}
+  #stage{grid-area:stage;min-height:0}#foot{grid-area:foot}
+  #side{grid-area:side;border-top:0;border-left:1px solid var(--line);overflow:hidden}
+}
+@media(max-width:1399px){#head .lbl{display:none}#head .tb kbd{display:none}#head .tb{padding:0 8px}#head button.bplay{padding:0 10px}}
+@media(min-width:960px){#head button.bplay .lbl{display:inline}#head button.bplay{padding:0 12px 0 9px}}
+@media(max-width:760px){#head [data-act=open],#head [data-act=saveXml],#head [data-act=layout]{display:none}}
+@media(max-width:560px){#head [data-act=keys],#head [data-act=share],#head .bsep,#saved,#head .brand b,.vpill .vlbl{display:none}#pname{width:96px;flex:1 1 80px;min-width:56px}#head{padding:0 8px;gap:2px}}
+@media(pointer:coarse){.ib{width:38px;height:38px}.tb{height:38px}#hint{height:32px}#hint .hk kbd{display:none}}
+@media(prefers-reduced-motion:reduce){button,#world.an,#cpad{transition:none}.ib:active,.tb:active{transform:none}}
+</style></head><body>
+<div id="app">
+  <div id="head"></div>
+  <div class="tg" id="rail" role="toolbar" aria-label="BPMN palette"></div>
+  <div id="stage" tabindex="0" aria-label="BPMN canvas">
+    <svg id="cv" role="application" aria-label="BPMN 2.0 and agentic process canvas">
+      <defs id="defs"></defs>
+      <g id="world"></g>
+    </svg>
+    <textarea id="ed" hidden aria-label="Element label"></textarea>
+    <div id="cpad" hidden role="toolbar" aria-label="Quick append"></div>
+    <div id="sbar" hidden role="region" aria-label="Token simulator controls"></div>
+    <div id="peek" hidden aria-hidden="true"></div>
+  </div>
+  <div id="foot">
+    <div id="vslot"></div>
+    <div class="mut" id="hint" role="group" aria-label="Contextual shortcuts"></div>
+    <span class="mut" id="saved">Saved in this browser.</span>
+  </div>
+  <aside id="side" aria-label="Inspector and soundness panel">
+    <div class="stabs" role="tablist" aria-label="Panel tabs"></div>
+    <div id="spanel"></div>
+    <p class="mut" id="agents">AI agents: <a href="llms.txt">bpmn.8020lab.com/llms.txt</a></p>
+  </aside>
+</div>
+<div id="cmdk" hidden><div class="pop" role="dialog" aria-label="Command palette"><input id="cmdq" type="text" placeholder="Type a command, BPMN element, or template..." autocomplete="off"><div id="cmdl" role="listbox"></div><div class="cf"><span><kbd>Enter</kbd> run</span><span><kbd>Esc</kbd> close</span></div></div></div>
+<div id="keys" hidden><div class="pop" role="dialog" aria-label="Keyboard shortcuts"></div></div>
+<input id="fileIn" type="file" hidden accept=".bpmn,.xml,.json,.svg,.png,.mmd,.mermaid,.txt">
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="toast" hidden></div>
+<div id="drop" hidden>Drop .bpmn, .bpmn.json, .svg, .png, or .mmd to open</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(XBAD,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const XBAD=/[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
+const xesc=s=>String(s==null?'':s).replace(XBAD,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R1=n=>Math.round(n*10)/10,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const num=(v,d)=>Number.isFinite(+v)?+v:d;
+const MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'');
+const kfmt=k=>k.replace(/\bMod\b/g,MAC?'Cmd':'Ctrl').replace(/\bAlt\b/g,MAC?'Option':'Alt');
+const A=o=>{let s='';for(const k in o)if(o[k]!=null&&o[k]!==false)s+=' '+k+'="'+esc(o[k])+'"';return s;};
+const E=(t,o,inner)=>'<'+t+A(o||{})+(inner==null?'/>':'>'+inner+'</'+t+'>');
+const NS_BPMN='http://www.omg.org/spec/BPMN/20100524/MODEL';
+const NS_BPMNDI='http://www.omg.org/spec/BPMN/20100524/DI';
+const NS_DC='http://www.omg.org/spec/DD/20100524/DC';
+const NS_DI='http://www.omg.org/spec/DD/20100524/DI';
+const NS_XSI='http://www.w3.org/2001/XMLSchema-instance';
+const NS_SVG='http://www.w3.org/2000/svg';
+const NS_TARGET='http://8020lab.com/schema/bpmn';
+
+/* Crisp 20x20 BPMN & shell SVG icons */
+const IC={
+  brand:'<circle cx="4.5" cy="10" r="2.5"/><path d="M7 10h2.5"/><path d="M12 7l3 3-3 3-3-3z"/><path d="M15 10h2"/><circle cx="17.5" cy="10" r="1.4" stroke-width="2.2"/>',
+  sel:'<path d="M4.5 3.5l10 6.5-4.8 1.2-2.2 4.8z"/>',
+  hand:'<path d="M7 11V6.5a1 1 0 0 1 2 0V10M9 9.5V5.5a1 1 0 0 1 2 0V10M11 9.5V6.5a1 1 0 0 1 2 0V11M13 10.5V8a1 1 0 0 1 2 0v4.5a4.5 4.5 0 0 1-4.5 4.5h-1a4.5 4.5 0 0 1-4.1-2.7L4.2 11a1.1 1.1 0 0 1 1.9-1.1L7 11"/>',
+  conn:'<path d="M4 15.5h5v-11h7"/><path d="M13.5 2.5L16.5 4.5l-3 2"/>',
+  start:'<circle cx="10" cy="10" r="6.5"/>',
+  mid:'<circle cx="10" cy="10" r="6.8"/><circle cx="10" cy="10" r="4.8"/>',
+  end:'<circle cx="10" cy="10" r="6.2" stroke-width="2.6"/>',
+  task:'<rect x="3" y="5" width="14" height="10" rx="2.5"/>',
+  agent:'<rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><path d="M10 7l.9 2.1L13 10l-2.1.9L10 13l-.9-2.1L7 10l2.1-.9z"/>',
+  user:'<rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><circle cx="7.5" cy="8.2" r="1.4"/><path d="M5.2 12.6c.4-1.3 1.4-2 2.3-2s1.9.7 2.3 2"/>',
+  bot:'<rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><circle cx="8" cy="10" r="2"/><path d="M8 7v1M8 12v1M5 10h1M10 10h1"/>',
+  sub:'<rect x="2.5" y="4.5" width="15" height="11" rx="2.5"/><rect x="8.2" y="11.4" width="3.6" height="3.6" rx=".5"/><path d="M10 12.3v1.8M9.1 13.2h1.8"/>',
+  xor:'<path d="M10 2.5L17.5 10 10 17.5 2.5 10z"/><path d="M7.6 7.6l4.8 4.8M12.4 7.6l-4.8 4.8"/>',
+  and:'<path d="M10 2.5L17.5 10 10 17.5 2.5 10z"/><path d="M10 6.5v7M6.5 10h7"/>',
+  or:'<path d="M10 2.5L17.5 10 10 17.5 2.5 10z"/><circle cx="10" cy="10" r="3"/>',
+  pool:'<rect x="2.5" y="4" width="15" height="12" rx="1.5"/><path d="M6.2 4v12M6.2 10h11.3"/>',
+  data:'<path d="M5.5 3.5h6l3 3v10h-9z"/><path d="M11.5 3.5v3h3"/>',
+  note:'<path d="M14 4.5H7.5v11H14M4 10h3.5"/>',
+  undo:'<path d="M7 5L3.5 8.5 7 12M3.5 8.5H12a4 4 0 0 1 0 8H9"/>',
+  redo:'<path d="M13 5l3.5 3.5L13 12M16.5 8.5H8a4 4 0 0 0 0 8h3"/>',
+  layout:'<rect x="2.5" y="7.5" width="4" height="5" rx="1"/><path d="M6.5 10h3M9.5 5v10M9.5 5h2M9.5 15h2"/><rect x="11.5" y="3" width="6" height="4" rx="1"/><rect x="11.5" y="13" width="6" height="4" rx="1"/>',
+  play:'<path class="f" d="M6.5 4.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L7.4 3.7a.6.6 0 0 0-.9.5z"/>',
+  stop:'<rect class="f" x="5" y="5" width="10" height="10" rx="1.8"/>',
+  step:'<path class="f" d="M5 4.5v11l7.5-5.5z"/><path d="M14.5 5v10" stroke-width="2"/>',
+  flip:'<path d="M4 10h5l5-5M9 10l5 5M12 5h2v2M12 15h2v-2"/>',
+  open:'<path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M4 16h12"/>',
+  down:'<path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M4 16h12"/>',
+  link:'<path d="M8.5 11.5a3 3 0 0 0 4.2 0l3-3a3 3 0 0 0-4.2-4.2l-1 1M11.5 8.5a3 3 0 0 0-4.2 0l-3 3a3 3 0 0 0 4.2 4.2l1-1"/>',
+  keys:'<rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M5.5 8.5h.01M8.5 8.5h.01M11.5 8.5h.01M14.5 8.5h.01M6.5 11.8h7"/>',
+  side:'<rect x="3" y="4" width="14" height="12" rx="2"/><path d="M12 4v12"/>',
+  sun:'<circle cx="10" cy="10" r="3.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/>',
+  moon:'<path d="M15.8 12.2A6.2 6.2 0 0 1 7.8 4.2a6.5 6.5 0 1 0 8 8z"/>',
+  zout:'<path d="M5 10h10"/>',zin:'<path d="M5 10h10M10 5v10"/>',
+  fit:'<path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M13 3h2.5A1.5 1.5 0 0 1 17 4.5V7M17 13v2.5a1.5 1.5 0 0 1-1.5 1.5H13M7 17H4.5A1.5 1.5 0 0 1 3 15.5V13"/><rect x="7" y="7.5" width="6" height="5" rx="1"/>',
+  del:'<path d="M4 6h12M8 6V4.5h4V6M6 6l.7 9.5a1.5 1.5 0 0 0 1.5 1.5h3.6a1.5 1.5 0 0 0 1.5-1.5L14 6"/>',
+  cmd:'<circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/>',
+  check:'<path d="M4.5 10.5l3.5 3.5 7.5-8"/>'
+};
+const ico=n=>'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true">'+(IC[n]||'')+'</svg>';
+
+/* Element sizing defaults */
+const DEF_SIZE={
+  start:[36,36],intermediate:[36,36],boundary:[32,32],end:[36,36],
+  task:[136,68],subprocess:[152,76],call:[142,70],
+  gateway:[50,50],dataObject:[36,46],dataStore:[46,40],annotation:[132,48]
+};
+const FLOW_NODE_KINDS=new Set(['start','intermediate','boundary','end','task','subprocess','call','gateway']);
+const TASK_SUBS=[['task','Generic Task'],['agent','AI Agent Task'],['bot','RPA Bot Task'],['user','User Task'],['service','Service Task'],['script','Script Task'],['rule','Business Rule'],['send','Send Task'],['receive','Receive Task'],['manual','Manual Task']];
+const EV_SUBS=[['none','None'],['message','Message'],['timer','Timer'],['signal','Signal'],['error','Error'],['terminate','Terminate']];
+const GW_SUBS=[['xor','Exclusive (XOR)'],['and','Parallel (AND)'],['or','Inclusive (OR)'],['event','Event-Based']];
+
+/* Built-in templates */
+const TEMPLATES=[
+  {
+    id:'agentic-invoice',
+    title:'Agentic Invoice Approval',
+    desc:'Human + AI Agent + RPA bot swimlanes with XOR/AND gateways, parallel ERP & audit checks, and clean termination.',
+    model:{
+      name:'Agentic Invoice Approval',
+      pools:[
+        {id:'Pool_AP',name:'Accounts Payable Orchestration',x:40,y:40,w:1120,h:486,lanes:[
+          {id:'Lane_Agent',name:'AI Agent',h:150},
+          {id:'Lane_Human',name:'Finance Reviewer',h:192},
+          {id:'Lane_RPA',name:'RPA & ERP',h:144}
+        ]}
+      ],
+      nodes:[
+        {id:'Start_Inv',kind:'start',subtype:'message',name:'Invoice Received',x:135,y:102,w:36,h:36,pool:'Pool_AP',lane:'Lane_Agent'},
+        {id:'Task_Extract',kind:'task',subtype:'agent',name:'Extract & Match PO',x:220,y:86,w:136,h:68,pool:'Pool_AP',lane:'Lane_Agent',actor:'InvoiceAgent',notes:'Extracts line items, validates vendor tax ID, and scores PO match confidence.'},
+        {id:'Gw_Conf',kind:'gateway',subtype:'xor',name:'Match >= 95%?',x:410,y:95,w:50,h:50,pool:'Pool_AP',lane:'Lane_Agent'},
+        {id:'Task_Review',kind:'task',subtype:'user',name:'Approve Exception',x:495,y:206,w:136,h:68,pool:'Pool_AP',lane:'Lane_Human',actor:'AP Manager',notes:'Reviews flagged variance and approves or rejects invoice.'},
+        {id:'Gw_Approved',kind:'gateway',subtype:'xor',name:'Approved?',x:680,y:215,w:50,h:50,pool:'Pool_AP',lane:'Lane_Human'},
+        {id:'End_Reject',kind:'end',subtype:'error',name:'Notify Rejection',x:552,y:314,w:36,h:36,pool:'Pool_AP',lane:'Lane_Human'},
+        {id:'Gw_JoinOK',kind:'gateway',subtype:'xor',name:'',x:680,y:95,w:50,h:50,pool:'Pool_AP',lane:'Lane_Agent'},
+        {id:'Gw_ParSplit',kind:'gateway',subtype:'and',name:'',x:790,y:428,w:50,h:50,pool:'Pool_AP',lane:'Lane_RPA'},
+        {id:'Task_PostERP',kind:'task',subtype:'bot',name:'Post to ERP Ledger',x:880,y:394,w:136,h:54,pool:'Pool_AP',lane:'Lane_RPA',actor:'ERP Bot'},
+        {id:'Task_Audit',kind:'task',subtype:'service',name:'Write Audit Trail',x:880,y:458,w:136,h:52,pool:'Pool_AP',lane:'Lane_RPA',actor:'Ledger API'},
+        {id:'Gw_ParJoin',kind:'gateway',subtype:'and',name:'',x:1055,y:428,w:50,h:50,pool:'Pool_AP',lane:'Lane_RPA'},
+        {id:'End_Paid',kind:'end',subtype:'none',name:'Invoice Scheduled',x:1062,y:102,w:36,h:36,pool:'Pool_AP',lane:'Lane_Agent'}
+      ],
+      flows:[
+        {id:'F_1',kind:'sequence',from:'Start_Inv',to:'Task_Extract'},
+        {id:'F_2',kind:'sequence',from:'Task_Extract',to:'Gw_Conf'},
+        {id:'F_3',kind:'sequence',from:'Gw_Conf',to:'Gw_JoinOK',name:'Yes',condition:'confidence >= 0.95',isDefault:true},
+        {id:'F_4',kind:'sequence',from:'Gw_Conf',to:'Task_Review',name:'Needs review',condition:'confidence < 0.95'},
+        {id:'F_5',kind:'sequence',from:'Task_Review',to:'Gw_Approved'},
+        {id:'F_6',kind:'sequence',from:'Gw_Approved',to:'Gw_JoinOK',name:'Approved',condition:'approved == true',isDefault:true},
+        {id:'F_7',kind:'sequence',from:'Gw_Approved',to:'End_Reject',name:'Rejected',condition:'approved == false'},
+        {id:'F_8',kind:'sequence',from:'Gw_JoinOK',to:'Gw_ParSplit'},
+        {id:'F_9',kind:'sequence',from:'Gw_ParSplit',to:'Task_PostERP'},
+        {id:'F_10',kind:'sequence',from:'Gw_ParSplit',to:'Task_Audit'},
+        {id:'F_11',kind:'sequence',from:'Task_PostERP',to:'Gw_ParJoin'},
+        {id:'F_12',kind:'sequence',from:'Task_Audit',to:'Gw_ParJoin'},
+        {id:'F_13',kind:'sequence',from:'Gw_ParJoin',to:'End_Paid'}
+      ]
+    }
+  },
+  {
+    id:'incident-triage',
+    title:'Multi-Agent Incident Triage',
+    desc:'Parallel telemetry + runbook agents feed an escalation decision with SLA timer and incident closure.',
+    model:{
+      name:'Multi-Agent Incident Triage',
+      pools:[
+        {id:'Pool_SRE',name:'Incident Response',x:40,y:40,w:980,h:330,lanes:[
+          {id:'Lane_Agents',name:'AI Agents',h:180},
+          {id:'Lane_OnCall',name:'On-Call Engineer',h:150}
+        ]}
+      ],
+      nodes:[
+        {id:'S_Alert',kind:'start',subtype:'signal',name:'Pager Alert',x:135,y:112,w:36,h:36,pool:'Pool_SRE',lane:'Lane_Agents'},
+        {id:'G_FanOut',kind:'gateway',subtype:'and',name:'',x:215,y:105,w:50,h:50,pool:'Pool_SRE',lane:'Lane_Agents'},
+        {id:'T_Logs',kind:'task',subtype:'agent',name:'Query Logs Agent',x:310,y:62,w:136,h:60,pool:'Pool_SRE',lane:'Lane_Agents',actor:'LogAgent'},
+        {id:'T_Runbook',kind:'task',subtype:'agent',name:'Match Runbook',x:310,y:140,w:136,h:60,pool:'Pool_SRE',lane:'Lane_Agents',actor:'RunbookAgent'},
+        {id:'G_FanIn',kind:'gateway',subtype:'and',name:'',x:490,y:105,w:50,h:50,pool:'Pool_SRE',lane:'Lane_Agents'},
+        {id:'G_Sev',kind:'gateway',subtype:'xor',name:'Safe Auto-Fix?',x:585,y:105,w:50,h:50,pool:'Pool_SRE',lane:'Lane_Agents'},
+        {id:'T_AutoFix',kind:'task',subtype:'bot',name:'Run Remediation',x:685,y:96,w:136,h:68,pool:'Pool_SRE',lane:'Lane_Agents',actor:'Automation'},
+        {id:'T_HumanFix',kind:'task',subtype:'user',name:'Mitigate Live',x:685,y:258,w:136,h:68,pool:'Pool_SRE',lane:'Lane_OnCall',actor:'SRE'},
+        {id:'G_Merge',kind:'gateway',subtype:'xor',name:'',x:865,y:105,w:50,h:50,pool:'Pool_SRE',lane:'Lane_Agents'},
+        {id:'E_Done',kind:'end',subtype:'none',name:'Incident Resolved',x:955,y:112,w:36,h:36,pool:'Pool_SRE',lane:'Lane_Agents'}
+      ],
+      flows:[
+        {id:'IF_1',kind:'sequence',from:'S_Alert',to:'G_FanOut'},
+        {id:'IF_2',kind:'sequence',from:'G_FanOut',to:'T_Logs'},
+        {id:'IF_3',kind:'sequence',from:'G_FanOut',to:'T_Runbook'},
+        {id:'IF_4',kind:'sequence',from:'T_Logs',to:'G_FanIn'},
+        {id:'IF_5',kind:'sequence',from:'T_Runbook',to:'G_FanIn'},
+        {id:'IF_6',kind:'sequence',from:'G_FanIn',to:'G_Sev'},
+        {id:'IF_7',kind:'sequence',from:'G_Sev',to:'T_AutoFix',name:'Yes',condition:'risk == "low"',isDefault:true},
+        {id:'IF_8',kind:'sequence',from:'G_Sev',to:'T_HumanFix',name:'Escalate',condition:'risk == "high"'},
+        {id:'IF_9',kind:'sequence',from:'T_AutoFix',to:'G_Merge'},
+        {id:'IF_10',kind:'sequence',from:'T_HumanFix',to:'G_Merge'},
+        {id:'IF_11',kind:'sequence',from:'G_Merge',to:'E_Done'}
+      ]
+    }
+  },
+  {
+    id:'order-collab',
+    title:'Order-to-Cash Collaboration',
+    desc:'Two independent pools (Customer & Fulfillment) exchanging standard BPMN 2.0 Message Flows.',
+    model:{
+      name:'Order-to-Cash Collaboration',
+      pools:[
+        {id:'Pool_Cust',name:'Customer',x:40,y:40,w:760,h:150,lanes:[]},
+        {id:'Pool_Ful',name:'Fulfillment',x:40,y:230,w:760,h:160,lanes:[]}
+      ],
+      nodes:[
+        {id:'CS_1',kind:'start',subtype:'none',name:'Need Item',x:115,y:97,w:36,h:36,pool:'Pool_Cust'},
+        {id:'CT_1',kind:'task',subtype:'send',name:'Submit Order',x:200,y:81,w:136,h:68,pool:'Pool_Cust'},
+        {id:'CI_1',kind:'intermediate',subtype:'message',name:'Receipt Arrives',x:555,y:97,w:36,h:36,pool:'Pool_Cust'},
+        {id:'CE_1',kind:'end',subtype:'none',name:'Order Complete',x:690,y:97,w:36,h:36,pool:'Pool_Cust'},
+        {id:'FS_1',kind:'start',subtype:'message',name:'Order Received',x:250,y:292,w:36,h:36,pool:'Pool_Ful'},
+        {id:'FT_1',kind:'task',subtype:'service',name:'Charge & Ship',x:345,y:276,w:136,h:68,pool:'Pool_Ful'},
+        {id:'FT_2',kind:'task',subtype:'send',name:'Send Receipt',x:520,y:276,w:136,h:68,pool:'Pool_Ful'},
+        {id:'FE_1',kind:'end',subtype:'none',name:'Fulfilled',x:705,y:292,w:36,h:36,pool:'Pool_Ful'}
+      ],
+      flows:[
+        {id:'CF_1',kind:'sequence',from:'CS_1',to:'CT_1'},
+        {id:'CF_2',kind:'sequence',from:'CT_1',to:'CI_1'},
+        {id:'CF_3',kind:'sequence',from:'CI_1',to:'CE_1'},
+        {id:'FF_1',kind:'sequence',from:'FS_1',to:'FT_1'},
+        {id:'FF_2',kind:'sequence',from:'FT_1',to:'FT_2'},
+        {id:'FF_3',kind:'sequence',from:'FT_2',to:'FE_1'},
+        {id:'MF_1',kind:'message',from:'CT_1',to:'FS_1',name:'Order PO'},
+        {id:'MF_2',kind:'message',from:'FT_2',to:'CI_1',name:'Tracking + Receipt'}
+      ]
+    }
+  },
+  {
+    id:'deadlock-demo',
+    title:'Soundness Prover Demo (Deadlock)',
+    desc:'Intentionally broken XOR-split into AND-join deadlock. Open Verify and click Trace to see the formal counterexample.',
+    model:{
+      name:'Deadlock Prover Demo',
+      pools:[],
+      nodes:[
+        {id:'S_1',kind:'start',subtype:'none',name:'Request',x:80,y:170,w:36,h:36},
+        {id:'G_XOR',kind:'gateway',subtype:'xor',name:'Fast Track?',x:175,y:163,w:50,h:50},
+        {id:'T_Fast',kind:'task',subtype:'agent',name:'Auto Approve',x:290,y:85,w:136,h:68},
+        {id:'T_Full',kind:'task',subtype:'user',name:'Full Audit',x:290,y:235,w:136,h:68},
+        {id:'G_AND',kind:'gateway',subtype:'and',name:'Broken AND Join',x:500,y:163,w:50,h:50},
+        {id:'E_1',kind:'end',subtype:'none',name:'Never Reached',x:620,y:170,w:36,h:36}
+      ],
+      flows:[
+        {id:'DF_1',kind:'sequence',from:'S_1',to:'G_XOR'},
+        {id:'DF_2',kind:'sequence',from:'G_XOR',to:'T_Fast',name:'Yes',condition:'fast == true',isDefault:true},
+        {id:'DF_3',kind:'sequence',from:'G_XOR',to:'T_Full',name:'No',condition:'fast == false'},
+        {id:'DF_4',kind:'sequence',from:'T_Fast',to:'G_AND'},
+        {id:'DF_5',kind:'sequence',from:'T_Full',to:'G_AND'},
+        {id:'DF_6',kind:'sequence',from:'G_AND',to:'E_1'}
+      ]
+    }
+  }
+];
+
+/* App state */
+const LS_CUR='bpmn8020.cur',LS_LIB='bpmn8020.lib',LS_SCH='bpmn8020.scheme';
+let M=null,V={x:30,y:20,k:1},tool='select',sel=null,selKind=null; // selKind: 'node'|'flow'|'pool'|'lane'
+let connFrom=null,hoverId=null,tab='inspect',proof=null,traceHL=null;
+let undoStack=[],redoStack=[],dirty=false,idSeq=1;
+let sim={on:false,playing:false,timer:null,tokens:[],choices:{},step:0,log:[],finished:false};
+let drag=null,editTarget=null,toastTimer=null,scheme='auto';
+
+const clone=o=>JSON.parse(JSON.stringify(o));
+const byId=(arr,id)=>arr.find(x=>x.id===id)||null;
+const N=id=>byId(M.nodes,id),FL=id=>byId(M.flows,id),PL=id=>byId(M.pools,id);
+const safeXmlId=s=>{let c=String(s||'').replace(/[^A-Za-z0-9._-]/g,'_');if(!c||!/^[A-Za-z_]/.test(c))c='Id_'+c;return c;};
+function uid(pfx){let id;do{id=pfx+'_'+(idSeq++);}while(N(id)||FL(id)||PL(id)||M.pools.some(p=>(p.lanes||[]).some(l=>l.id===id)));return id;}
+function nodePool(n){if(!n)return null;if(n.pool&&PL(n.pool))return n.pool;for(const p of M.pools){const cx=n.x+n.w/2,cy=n.y+n.h/2;if(cx>=p.x&&cx<=p.x+p.w&&cy>=p.y&&cy<=p.y+p.h)return p.id;}return null;}
+function poolLaneAt(p,y){if(!p||!p.lanes||!p.lanes.length)return null;let cur=p.y;for(const l of p.lanes){if(y>=cur&&y<=cur+l.h)return l.id;cur+=l.h;}return p.lanes[p.lanes.length-1].id;}
+function syncNodeContainment(n){if(!M.pools.length){n.pool=null;n.lane=null;return;}const cx=n.x+n.w/2,cy=n.y+n.h/2;for(const p of M.pools){if(cx>=p.x&&cx<=p.x+p.w&&cy>=p.y&&cy<=p.y+p.h){n.pool=p.id;n.lane=poolLaneAt(p,cy);return;}}n.pool=null;n.lane=null;}
+function sanitizeExtXml(raw){
+  if(typeof raw!=='string'||!raw.trim()||raw.length>32000)return undefined;
+  if(/<!DOCTYPE|<!ENTITY/i.test(raw))return undefined;
+  try{
+    const d=new DOMParser().parseFromString(raw,'text/xml');
+    if(d.getElementsByTagName('parsererror').length)return undefined;
+    const r=d.documentElement;
+    if(!r||String(r.localName||r.nodeName||'').replace(/^.*:/,'')!=='extensionElements')return undefined;
+    return new XMLSerializer().serializeToString(r);
+  }catch{return undefined;}
+}
+function findLane(id){for(const p of M.pools){const l=(p.lanes||[]).find(x=>x.id===id);if(l)return{pool:p,lane:l};}return null;}
+function ensureValidModel(raw){
+  if(!raw||typeof raw!=='object')throw new Error('bpmn: invalid model');
+  const m={name:String(raw.name||'Untitled Process').slice(0,120),pools:[],nodes:[],flows:[],rawExt:raw.rawExt&&typeof raw.rawExt==='object'?raw.rawExt:{}};
+  const seen=new Set(),idMap={},laneMap={},poolLaneIds=new Map();
+  const mkId=(v,pfx)=>{let id=safeXmlId(v||pfx+'_'+(seen.size+1));while(seen.has(id))id+='_1';seen.add(id);return id;};
+  for(const p of (Array.isArray(raw.pools)?raw.pools:[])){
+    if(!p||typeof p!=='object')continue;
+    const origPid=String(p.id||'');
+    const pid=mkId(origPid,'Pool');
+    if(origPid)idMap[origPid]=pid;
+    const lanes=[],lSet=new Set();
+    for(const l of (Array.isArray(p.lanes)?p.lanes:[])){
+      if(!l||typeof l!=='object')continue;
+      const origLid=String(l.id||'');
+      const lid=mkId(origLid,'Lane');
+      if(origLid)laneMap[origLid]=lid;
+      lSet.add(lid);
+      lanes.push({id:lid,name:String(l.name||'Lane').slice(0,100),h:clamp(num(l.h,150),70,900)});
+    }
+    poolLaneIds.set(pid,lSet);
+    const lhSum=lanes.reduce((a,l)=>a+l.h,0);
+    m.pools.push({id:pid,name:String(p.name||'Pool').slice(0,120),x:num(p.x,40),y:num(p.y,40),w:clamp(num(p.w,800),260,4000),h:lanes.length?lhSum:clamp(num(p.h,180),90,2400),lanes});
+  }
+  const pIds=new Set(m.pools.map(p=>p.id));
+  for(const n of (Array.isArray(raw.nodes)?raw.nodes:[])){
+    if(!n||typeof n!=='object')continue;
+    const kind=DEF_SIZE[n.kind]?n.kind:'task';
+    const [dw,dh]=DEF_SIZE[kind];
+    const origId=String(n.id||'');
+    const nid=mkId(origId,kind==='gateway'?'Gw':kind==='task'?'Task':'Node');
+    if(origId)idMap[origId]=nid;
+    const sub=kind==='gateway'?(GW_SUBS.some(x=>x[0]===n.subtype)?n.subtype:'xor'):
+      (kind==='start'||kind==='intermediate'||kind==='boundary'||kind==='end')?(EV_SUBS.some(x=>x[0]===n.subtype)?n.subtype:'none'):
+      kind==='task'?(TASK_SUBS.some(x=>x[0]===n.subtype)?n.subtype:'task'):'none';
+    const mappedPool=n.pool?(idMap[n.pool]||n.pool):null;
+    const pool=mappedPool&&pIds.has(mappedPool)?mappedPool:null;
+    const mappedLane=n.lane?(laneMap[n.lane]||n.lane):null;
+    const lane=pool&&mappedLane&&poolLaneIds.get(pool)?.has(mappedLane)?mappedLane:null;
+    m.nodes.push({
+      id:nid,kind,subtype:sub,name:String(n.name==null?'':n.name).slice(0,200),
+      x:num(n.x,120),y:num(n.y,120),w:clamp(num(n.w,dw),24,600),h:clamp(num(n.h,dh),24,400),
+      pool,lane,attachedTo:n.attachedTo||null,
+      interrupting:n.interrupting!==false,
+      actor:String(n.actor||'').slice(0,80),notes:String(n.notes||'').slice(0,2000),
+      rawAttrs:n.rawAttrs&&typeof n.rawAttrs==='object'?n.rawAttrs:undefined,
+      rawExtXml:sanitizeExtXml(n.rawExtXml)
+    });
+  }
+  const nIds=new Set(m.nodes.map(n=>n.id));
+  for(const n of m.nodes){if(n.attachedTo){n.attachedTo=idMap[n.attachedTo]||n.attachedTo;if(!nIds.has(n.attachedTo))n.attachedTo=null;}}
+  for(const f of (Array.isArray(raw.flows)?raw.flows:[])){
+    if(!f||typeof f!=='object')continue;
+    const from=idMap[f.from]||f.from,to=idMap[f.to]||f.to;
+    if((!nIds.has(from)&&!pIds.has(from))||(!nIds.has(to)&&!pIds.has(to))||from===to)continue;
+    const fk=(f.kind==='message'||f.kind==='association')?f.kind:'sequence';
+    const wps=Array.isArray(f.waypoints)?f.waypoints.filter(p=>p&&Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(p=>({x:+p.x,y:+p.y})):undefined;
+    m.flows.push({
+      id:mkId(f.id,'Flow'),kind:fk,from,to,
+      name:String(f.name||'').slice(0,120),
+      condition:String(f.condition||'').slice(0,240),
+      isDefault:!!f.isDefault,
+      waypoints:wps&&wps.length>=2?wps:undefined
+    });
+  }
+  return m;
+}
+
+/* Orthogonal Manhattan router */
+function rectOf(id){
+  const n=N(id);if(n)return{x:n.x,y:n.y,w:n.w,h:n.h,cx:n.x+n.w/2,cy:n.y+n.h/2};
+  const p=PL(id);if(p)return{x:p.x,y:p.y,w:p.w,h:p.h,cx:p.x+p.w/2,cy:p.y+p.h/2};
+  return null;
+}
+function routeFlow(f){
+  if(f.waypoints&&f.waypoints.length>=2)return f.waypoints;
+  const a=rectOf(f.from),b=rectOf(f.to);
+  if(!a||!b)return[{x:0,y:0},{x:40,y:0}];
+  if(f.kind==='message'){
+    const down=b.cy>=a.cy;
+    const x1=a.cx,y1=down?a.y+a.h:a.y,x2=b.cx,y2=down?b.y:b.y+b.h;
+    if(Math.abs(x1-x2)<8)return[{x:x1,y:y1},{x:x2,y:y2}];
+    const my=R1((y1+y2)/2);
+    return[{x:x1,y:y1},{x:x1,y:my},{x:x2,y:my},{x:x2,y:y2}];
+  }
+  if(f.kind==='association'){
+    return[{x:a.cx,y:a.cy},{x:b.cx,y:b.cy}];
+  }
+  const dx=b.cx-a.cx,dy=b.cy-a.cy;
+  // Standard forward left-to-right or vertical routing
+  if(b.x>=a.x+a.w-4){
+    const x1=a.x+a.w,y1=a.cy,x2=b.x,y2=b.cy;
+    if(Math.abs(y1-y2)<4)return[{x:x1,y:y1},{x:x2,y:y2}];
+    const mx=R1(x1+Math.max(16,(x2-x1)/2));
+    return[{x:x1,y:y1},{x:mx,y:y1},{x:mx,y:y2},{x:x2,y:y2}];
+  }
+  if(Math.abs(dx)<Math.max(a.w,b.w)*0.65){
+    const down=dy>=0;
+    const x1=a.cx,y1=down?a.y+a.h:a.y,x2=b.cx,y2=down?b.y:b.y+b.h;
+    if(Math.abs(x1-x2)<4)return[{x:x1,y:y1},{x:x2,y:y2}];
+    const my=R1((y1+y2)/2);
+    return[{x:x1,y:y1},{x:x1,y:my},{x:x2,y:my},{x:x2,y:y2}];
+  }
+  // Back-edge (loop): exit bottom or top cleanly around
+  const goTop=dy<0;
+  const x1=a.cx,y1=goTop?a.y:a.y+a.h;
+  const x2=b.cx,y2=goTop?b.y:b.y+b.h;
+  const pad=28;
+  const by=goTop?Math.min(a.y,b.y)-pad:Math.max(a.y+a.h,b.y+b.h)+pad;
+  return[{x:x1,y:y1},{x:x1,y:by},{x:x2,y:by},{x:x2,y:y2}];
+}
+function ptsToPath(pts){
+  if(!pts.length)return'';
+  if(pts.length===2)return'M'+R1(pts[0].x)+' '+R1(pts[0].y)+'L'+R1(pts[1].x)+' '+R1(pts[1].y);
+  let d='M'+R1(pts[0].x)+' '+R1(pts[0].y);
+  for(let i=1;i<pts.length-1;i++){
+    const p0=pts[i-1],p1=pts[i],p2=pts[i+1];
+    const d1=Math.hypot(p1.x-p0.x,p1.y-p0.y),d2=Math.hypot(p2.x-p1.x,p2.y-p1.y);
+    const r=Math.min(8,d1/2,d2/2);
+    if(r<1){d+='L'+R1(p1.x)+' '+R1(p1.y);continue;}
+    const ax=p1.x-(p1.x-p0.x)/d1*r,ay=p1.y-(p1.y-p0.y)/d1*r;
+    const bx=p1.x+(p2.x-p1.x)/d2*r,by=p1.y+(p2.y-p1.y)/d2*r;
+    d+='L'+R1(ax)+' '+R1(ay)+'Q'+R1(p1.x)+' '+R1(p1.y)+' '+R1(bx)+' '+R1(by);
+  }
+  const last=pts[pts.length-1];
+  return d+'L'+R1(last.x)+' '+R1(last.y);
+}
+function flowLabelPos(pts){
+  if(pts.length<2)return{x:0,y:0};
+  let best=0,bestL=-1;
+  for(let i=0;i<pts.length-1;i++){const l=Math.hypot(pts[i+1].x-pts[i].x,pts[i+1].y-pts[i].y);if(l>bestL){bestL=l;best=i;}}
+  return{x:R1((pts[best].x+pts[best+1].x)/2),y:R1((pts[best].y+pts[best+1].y)/2-7)};
+}
+
+/* =========================================================================
+   FORMAL BPMN 2.0 SOUNDNESS PROVER (Bounded Petri-Net / Token Reachability)
+   ========================================================================= */
+function verifyModel(m){
+  const issues=[];
+  const nodes=m.nodes,flows=m.flows,nMap=new Map(nodes.map(n=>[n.id,n]));
+  const seqFlows=flows.filter(f=>f.kind==='sequence');
+  const msgFlows=flows.filter(f=>f.kind==='message');
+  const inSeq=new Map(),outSeq=new Map();
+  for(const n of nodes){inSeq.set(n.id,[]);outSeq.set(n.id,[]);}
+  for(const f of seqFlows){
+    if(outSeq.has(f.from))outSeq.get(f.from).push(f);
+    if(inSeq.has(f.to))inSeq.get(f.to).push(f);
+  }
+  const poolOf=id=>{const n=nMap.get(id);return n?(n.pool||'_default'):(m.pools.some(p=>p.id===id)?id:'_default');};
+
+  // 1. Structural BPMN 2.0 rules
+  for(const f of seqFlows){
+    const a=nMap.get(f.from),b=nMap.get(f.to);
+    if(!a||!b)continue;
+    if(poolOf(a.id)!==poolOf(b.id)){
+      issues.push({code:'CROSS_POOL_SEQ',severity:'error',nodeId:f.from,flowId:f.id,
+        message:'Sequence flow "'+f.id+'" crosses pool boundary ("'+a.name+'" -> "'+b.name+'"). BPMN 2.0 requires a Message Flow across pools.',
+        trace:{nodes:[a.id,b.id],flows:[f.id]}});
+    }
+    if(!FLOW_NODE_KINDS.has(a.kind)||!FLOW_NODE_KINDS.has(b.kind)){
+      issues.push({code:'NON_FLOW_NODE',severity:'error',nodeId:a.id,flowId:f.id,
+        message:'Sequence flow "'+f.id+'" connects an artifact instead of flow nodes (use an Association).',
+        trace:{nodes:[a.id,b.id],flows:[f.id]}});
+    }
+  }
+  for(const f of msgFlows){
+    if(poolOf(f.from)===poolOf(f.to)){
+      issues.push({code:'SAME_POOL_MSG',severity:'error',nodeId:f.from,flowId:f.id,
+        message:'Message flow "'+f.id+'" connects elements inside the same pool. Use a Sequence Flow within a pool.',
+        trace:{nodes:[f.from,f.to],flows:[f.id]}});
+    }
+  }
+  for(const n of nodes){
+    if(n.kind==='start'&&(inSeq.get(n.id)||[]).length>0){
+      issues.push({code:'START_HAS_IN',severity:'error',nodeId:n.id,
+        message:'Start event "'+(n.name||n.id)+'" cannot have incoming sequence flows.',
+        trace:{nodes:[n.id],flows:inSeq.get(n.id).map(x=>x.id)}});
+    }
+    if(n.kind==='end'&&(outSeq.get(n.id)||[]).length>0){
+      issues.push({code:'END_HAS_OUT',severity:'error',nodeId:n.id,
+        message:'End event "'+(n.name||n.id)+'" cannot have outgoing sequence flows.',
+        trace:{nodes:[n.id],flows:outSeq.get(n.id).map(x=>x.id)}});
+    }
+    if(n.kind==='boundary'&&(!n.attachedTo||!nMap.has(n.attachedTo))){
+      issues.push({code:'DETACHED_BOUNDARY',severity:'error',nodeId:n.id,
+        message:'Boundary event "'+(n.name||n.id)+'" must be attached to an activity.',
+        trace:{nodes:[n.id],flows:[]}});
+    }
+    if(n.kind==='gateway'&&(n.subtype==='xor'||n.subtype==='or')&&(outSeq.get(n.id)||[]).length>1){
+      const outs=outSeq.get(n.id);
+      const uncond=outs.filter(f=>!f.isDefault&&!f.condition&&!f.name);
+      if(uncond.length>0){
+        issues.push({code:'UNLABELED_SPLIT',severity:'warn',nodeId:n.id,
+          message:'Gateway "'+(n.name||n.id)+'" has '+uncond.length+' unlabeled/unconditioned outgoing branch(es).',
+          trace:{nodes:[n.id],flows:uncond.map(x=>x.id)}});
+      }
+    }
+  }
+
+  // Partition flow nodes per process (pool)
+  const procs=new Map();
+  for(const n of nodes){
+    if(!FLOW_NODE_KINDS.has(n.kind))continue;
+    const pk=n.pool||'_default';
+    if(!procs.has(pk))procs.set(pk,[]);
+    procs.get(pk).push(n);
+  }
+
+  let totalStates=0;
+  for(const [pk,pNodes] of procs.entries()){
+    if(!pNodes.length)continue;
+    const pSet=new Set(pNodes.map(n=>n.id));
+    const pFlows=seqFlows.filter(f=>pSet.has(f.from)&&pSet.has(f.to));
+    const starts=pNodes.filter(n=>n.kind==='start');
+    const ends=pNodes.filter(n=>n.kind==='end');
+    const pIn=new Map(pNodes.map(n=>[n.id,pFlows.filter(f=>f.to===n.id)]));
+    const pOut=new Map(pNodes.map(n=>[n.id,pFlows.filter(f=>f.from===n.id)]));
+
+    if(!starts.length){
+      issues.push({code:'NO_START',severity:'error',nodeId:pNodes[0].id,
+        message:'Process "'+(PL(pk)?.name||m.name)+'" has no Start Event.',trace:{nodes:[pNodes[0].id],flows:[]}});
+      continue;
+    }
+    if(!ends.length){
+      issues.push({code:'NO_END',severity:'error',nodeId:starts[0].id,
+        message:'Process "'+(PL(pk)?.name||m.name)+'" has no End Event.',trace:{nodes:[starts[0].id],flows:[]}});
+    }
+
+    // Graph reachability from starts & reverse reachability to ends
+    const reachF=new Set(),qF=starts.map(s=>s.id);
+    while(qF.length){const c=qF.shift();if(reachF.has(c))continue;reachF.add(c);for(const f of (pOut.get(c)||[]))qF.push(f.to);
+      for(const b of pNodes)if(b.kind==='boundary'&&b.attachedTo===c)qF.push(b.id);}
+    for(const n of pNodes){
+      if(!reachF.has(n.id)){
+        issues.push({code:'UNREACHABLE',severity:'error',nodeId:n.id,
+          message:'Node "'+(n.name||n.id)+'" is unreachable from any Start Event.',trace:{nodes:[n.id],flows:[]}});
+      }
+    }
+    if(ends.length){
+      const reachB=new Set(),qB=ends.map(e=>e.id);
+      while(qB.length){const c=qB.shift();if(reachB.has(c))continue;reachB.add(c);for(const f of (pIn.get(c)||[]))qB.push(f.from);
+        const cn=nMap.get(c);if(cn&&cn.kind==='boundary'&&cn.attachedTo)qB.push(cn.attachedTo);}
+      for(const n of pNodes){
+        if(reachF.has(n.id)&&!reachB.has(n.id)){
+          issues.push({code:'NO_PATH_TO_END',severity:'error',nodeId:n.id,
+            message:'Node "'+(n.name||n.id)+'" has no path to any End Event (sink/dangling flow).',trace:{nodes:[n.id],flows:[]}});
+        }
+      }
+    }
+
+    // Bounded state-space token reachability per Start Event
+    const fIdx=new Map(pFlows.map((f,i)=>[f.id,i]));
+    const FCOUNT=pFlows.length;
+    const MAX_STATES=2200,TOK_CAP=3;
+    const firedNodes=new Set();
+    let reportedDeadlock=false,reportedLoS=false,reportedUnbounded=false,truncated=false;
+
+    for(const st of starts){
+      firedNodes.add(st.id);
+      const init=new Int8Array(FCOUNT);
+      for(const f of (pOut.get(st.id)||[]))init[fIdx.get(f.id)]++;
+      const keyOf=(arr,nb)=>arr.join(',')+(nb?'|'+nb:'');
+      const visited=new Map();
+      const rootKey=keyOf(init,'');
+      const rootRec={m:init,nb:'',parent:null,node:st.id,flows:(pOut.get(st.id)||[]).map(f=>f.id),ended:false,depth:0};
+      visited.set(rootKey,rootRec);
+      const queue=[rootKey];
+      const traceOf=rec=>{
+        const ns=[],fs=[];let cur=rec;
+        while(cur){if(cur.node)ns.unshift(cur.node);if(cur.flows)for(let i=cur.flows.length-1;i>=0;i--)fs.unshift(cur.flows[i]);cur=cur.parent;}
+        return{nodes:[...new Set(ns)],flows:[...new Set(fs)]};
+      };
+      const sumTok=arr=>{let s=0;for(let i=0;i<arr.length;i++)s+=arr[i];return s;};
+
+      let qHead=0;
+      while(qHead<queue.length&&visited.size<MAX_STATES){
+        const k=queue[qHead++];totalStates++;
+        const rec=visited.get(k),mark=rec.m;
+        const tot=sumTok(mark);
+        if(tot===0)continue;
+
+        // Check multi-token collision on any single edge (lack of synchronization)
+        if(!reportedLoS){
+          for(let i=0;i<FCOUNT;i++){
+            if(mark[i]>=2){
+              reportedLoS=true;
+              const fl=pFlows[i];
+              issues.push({code:'LACK_OF_SYNC',severity:'error',nodeId:fl.to,flowId:fl.id,
+                message:'Lack of synchronization: '+mark[i]+' concurrent tokens collide on flow "'+fl.id+'" entering "'+(nMap.get(fl.to)?.name||fl.to)+'" (e.g. AND-split merged with XOR-join).',
+                trace:traceOf(rec)});
+              break;
+            }
+          }
+        }
+
+        // Check ancestor coverability (unbounded token accumulation / livelock)
+        if(!reportedUnbounded&&rec.depth>2){
+          let anc=rec.parent;
+          while(anc){
+            let ge=true,gt=false;
+            for(let i=0;i<FCOUNT;i++){if(mark[i]<anc.m[i]){ge=false;break;}if(mark[i]>anc.m[i])gt=true;}
+            if(ge&&gt){
+              reportedUnbounded=true;
+              issues.push({code:'LIVELOCK_UNBOUNDED',severity:'error',nodeId:rec.node,
+                message:'Unbounded loop / livelock detected near "'+(nMap.get(rec.node)?.name||rec.node)+'": tokens accumulate infinitely along a cycle.',
+                trace:traceOf(rec)});
+              break;
+            }
+            anc=anc.parent;
+          }
+        }
+
+        // Compute enabled transitions
+        let enabled=0;
+        const pushNext=(nm,nid,usedFlows,didEnd,nb)=>{
+          const nbStr=nb!=null?nb:rec.nb;
+          const nk=keyOf(nm,nbStr);
+          if(visited.has(nk))return;
+          for(let i=0;i<FCOUNT;i++)if(nm[i]>TOK_CAP)return;
+          visited.set(nk,{m:nm,nb:nbStr,parent:rec,node:nid,flows:usedFlows,ended:rec.ended||didEnd,depth:rec.depth+1});
+          queue.push(nk);
+        };
+
+        for(const n of pNodes){
+          if(n.kind==='start'||n.kind==='boundary')continue;
+          const ins=pIn.get(n.id)||[],outs=pOut.get(n.id)||[];
+          if(!ins.length)continue;
+
+          if(n.kind==='gateway'&&n.subtype==='and'){
+            if(ins.every(f=>mark[fIdx.get(f.id)]>0)){
+              enabled++;firedNodes.add(n.id);
+              const nm=new Int8Array(mark);
+              for(const f of ins)nm[fIdx.get(f.id)]--;
+              for(const f of outs)nm[fIdx.get(f.id)]++;
+              pushNext(nm,n.id,outs.map(f=>f.id),false);
+            }
+          }else if(n.kind==='gateway'&&n.subtype==='or'){
+            const readyIns=ins.filter(f=>mark[fIdx.get(f.id)]>0);
+            if(readyIns.length){
+              const waitOther=ins.length>1&&readyIns.length<ins.length&&ins.some(f=>{
+                if(mark[fIdx.get(f.id)]>0)return false;
+                const seenR=new Set([n.id]),stR=[f.from];
+                while(stR.length){
+                  const cur=stR.pop();if(seenR.has(cur))continue;seenR.add(cur);
+                  for(const inf of (pIn.get(cur)||[])){if(mark[fIdx.get(inf.id)]>0)return true;stR.push(inf.from);}
+                }
+                return false;
+              });
+              if(!waitOther){
+                enabled++;firedNodes.add(n.id);
+                const subsets=outs.length<=1?[outs]:outs.length<=3?
+                  Array.from({length:(1<<outs.length)-1},(_,mask)=>outs.filter((_,idx)=>(mask+1)&(1<<idx))):
+                  [...outs.map(o=>[o]),outs];
+                for(const sub of subsets){
+                  const nm=new Int8Array(mark);
+                  for(const f of readyIns)nm[fIdx.get(f.id)]--;
+                  for(const f of sub)nm[fIdx.get(f.id)]++;
+                  pushNext(nm,n.id,sub.map(f=>f.id),false);
+                }
+              }
+            }
+          }else if(n.kind==='gateway'&&(n.subtype==='xor'||n.subtype==='event')){
+            const activeIns=ins.filter(f=>mark[fIdx.get(f.id)]>0);
+            if(activeIns.length>=2&&!reportedLoS){
+              reportedLoS=true;
+              issues.push({code:'LACK_OF_SYNC',severity:'error',nodeId:n.id,
+                message:'Lack of synchronization at XOR gateway "'+(n.name||n.id)+'": '+activeIns.length+' parallel tokens arrived simultaneously (use an AND-join instead).',
+                trace:traceOf(rec)});
+            }
+            for(const inf of activeIns){
+              enabled++;firedNodes.add(n.id);
+              const targets=outs.length?outs:[null];
+              for(const ofl of targets){
+                const nm=new Int8Array(mark);
+                nm[fIdx.get(inf.id)]--;
+                if(ofl)nm[fIdx.get(ofl.id)]++;
+                pushNext(nm,n.id,ofl?[ofl.id]:[],false);
+              }
+            }
+          }else if(n.kind==='end'){
+            const activeIns=ins.filter(f=>mark[fIdx.get(f.id)]>0);
+            if(n.subtype!=='terminate'&&activeIns.length>=2&&!reportedLoS){
+              reportedLoS=true;
+              issues.push({code:'LACK_OF_SYNC',severity:'error',nodeId:n.id,
+                message:'Lack of synchronization at End Event "'+(n.name||n.id)+'": '+activeIns.length+' parallel tokens arrived simultaneously without an AND-join.',
+                trace:traceOf(rec)});
+            }
+            for(const inf of activeIns){
+              enabled++;firedNodes.add(n.id);
+              const nm=n.subtype==='terminate'?new Int8Array(FCOUNT):new Int8Array(mark);
+              if(n.subtype!=='terminate')nm[fIdx.get(inf.id)]--;
+              pushNext(nm,n.id,[inf.id],true);
+            }
+          }else{
+            const activeIns=ins.filter(f=>mark[fIdx.get(f.id)]>0);
+            if(activeIns.length>=2&&!reportedLoS){
+              reportedLoS=true;
+              issues.push({code:'LACK_OF_SYNC',severity:'error',nodeId:n.id,
+                message:'Lack of synchronization: multiple concurrent tokens arrived at "'+(n.name||n.id)+'" without a joining gateway.',
+                trace:traceOf(rec)});
+            }
+            for(const inf of activeIns){
+              enabled++;firedNodes.add(n.id);
+              const nm=new Int8Array(mark);
+              nm[fIdx.get(inf.id)]--;
+              for(const ofl of outs)nm[fIdx.get(ofl.id)]++;
+              const cleanNb=rec.nb?rec.nb.split(';').filter(x=>x&&!x.startsWith(n.id+':')).join(';'):'';
+              pushNext(nm,n.id,outs.map(f=>f.id),false,cleanNb);
+              for(const b of pNodes){
+                if(b.kind==='boundary'&&b.attachedTo===n.id){
+                  const bKey=n.id+':'+b.id;
+                  const nbSet=new Set(rec.nb?rec.nb.split(';').filter(Boolean):[]);
+                  if(!b.interrupting&&nbSet.has(bKey))continue;
+                  firedNodes.add(b.id);
+                  const bOuts=pOut.get(b.id)||[];
+                  const bm=new Int8Array(mark);
+                  if(b.interrupting)bm[fIdx.get(inf.id)]--;
+                  else nbSet.add(bKey);
+                  for(const bo of bOuts)bm[fIdx.get(bo.id)]++;
+                  pushNext(bm,b.id,bOuts.map(f=>f.id),false,[...nbSet].sort().join(';'));
+                }
+              }
+            }
+          }
+        }
+
+        if(enabled===0&&!reportedDeadlock){
+          reportedDeadlock=true;
+          const stuckFlows=[];
+          for(let i=0;i<FCOUNT;i++)if(mark[i]>0)stuckFlows.push(pFlows[i]);
+          const stuckAt=stuckFlows[0]?.to||rec.node;
+          const stuckNode=nMap.get(stuckAt);
+          const why=stuckNode&&stuckNode.kind==='gateway'&&stuckNode.subtype==='and'
+            ?'Deadlock at AND-join "'+(stuckNode.name||stuckNode.id)+'": a token arrived on one branch while another required branch can never arrive (likely an upstream XOR-split).'
+            :'Deadlock: token is permanently stuck at "'+(stuckNode?.name||stuckAt)+'" with no enabled transition.';
+          const tr=traceOf(rec);
+          if(stuckAt&&!tr.nodes.includes(stuckAt))tr.nodes.push(stuckAt);
+          issues.push({code:'DEADLOCK',severity:'error',nodeId:stuckAt,message:why,trace:tr});
+        }
+      }
+      if(qHead<queue.length&&visited.size>=MAX_STATES)truncated=true;
+    }
+
+    if(truncated){
+      issues.push({code:'STATE_SPACE_TRUNCATED',severity:'warn',nodeId:starts[0].id,
+        message:'State space exceeded '+MAX_STATES+' markings; soundness verification is partial for this process.',
+        trace:{nodes:[starts[0].id],flows:[]}});
+    }else{
+      for(const n of pNodes){
+        if(reachF.has(n.id)&&!firedNodes.has(n.id)&&!issues.some(i=>i.nodeId===n.id&&(i.code==='DEADLOCK'||i.code==='UNREACHABLE'))){
+          issues.push({code:'DEAD_NODE',severity:'error',nodeId:n.id,
+            message:'Dead transition: "'+(n.name||n.id)+'" is graph-connected but can never execute in any reachable state.',
+            trace:{nodes:[n.id],flows:[]}});
+        }
+      }
+    }
+  }
+
+  const errors=issues.filter(i=>i.severity==='error').length;
+  const warns=issues.filter(i=>i.severity==='warn').length;
+  return{sound:errors===0,errors,warns,statesExplored:totalStates,issues};
+}
+
+/* =========================================================================
+   OMG BPMN 2.0 XML SERIALIZER & PARSER (100% bpmn-moddle compliant)
+   ========================================================================= */
+function toBpmnXml(m){
+  const hasPools=m.pools.length>0;
+  const collabId='Collaboration_1';
+  const procForPool=new Map();
+  if(hasPools)m.pools.forEach((p,i)=>procForPool.set(p.id,'Process_'+(i+1)));
+  else procForPool.set('_default','Process_1');
+
+  const seqIn=new Map(),seqOut=new Map();
+  for(const n of m.nodes){seqIn.set(n.id,[]);seqOut.set(n.id,[]);}
+  for(const f of m.flows){if(f.kind==='sequence'){if(seqOut.has(f.from))seqOut.get(f.from).push(f);if(seqIn.has(f.to))seqIn.get(f.to).push(f);}}
+
+  const tagForNode=n=>{
+    if(n.kind==='start')return'bpmn:startEvent';
+    if(n.kind==='intermediate')return'bpmn:intermediateCatchEvent';
+    if(n.kind==='boundary')return'bpmn:boundaryEvent';
+    if(n.kind==='end')return'bpmn:endEvent';
+    if(n.kind==='subprocess')return'bpmn:subProcess';
+    if(n.kind==='call')return'bpmn:callActivity';
+    if(n.kind==='gateway'){
+      if(n.subtype==='and')return'bpmn:parallelGateway';
+      if(n.subtype==='or')return'bpmn:inclusiveGateway';
+      if(n.subtype==='event')return'bpmn:eventBasedGateway';
+      return'bpmn:exclusiveGateway';
+    }
+    if(n.kind==='dataObject')return'bpmn:dataObjectReference';
+    if(n.kind==='dataStore')return'bpmn:dataStoreReference';
+    if(n.kind==='annotation')return'bpmn:textAnnotation';
+    const tm={user:'bpmn:userTask',service:'bpmn:serviceTask',script:'bpmn:scriptTask',rule:'bpmn:businessRuleTask',send:'bpmn:sendTask',receive:'bpmn:receiveTask',manual:'bpmn:manualTask',agent:'bpmn:serviceTask',bot:'bpmn:serviceTask'};
+    return tm[n.subtype]||'bpmn:task';
+  };
+  const evDefTag=sub=>({timer:'bpmn:timerEventDefinition',message:'bpmn:messageEventDefinition',signal:'bpmn:signalEventDefinition',error:'bpmn:errorEventDefinition',terminate:'bpmn:terminateEventDefinition'}[sub]||null);
+
+  let xml='<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml+='<bpmn:definitions xmlns:bpmn="'+NS_BPMN+'" xmlns:bpmndi="'+NS_BPMNDI+'" xmlns:dc="'+NS_DC+'" xmlns:di="'+NS_DI+'" xmlns:xsi="'+NS_XSI+'" id="Definitions_1" targetNamespace="'+NS_TARGET+'" exporter="8020lab BPMN" exporterVersion="1.0">\n';
+
+  const emittedNodes=new Set(),emittedFlows=new Set();
+  const orphanNodes=hasPools?m.nodes.filter(n=>!n.pool||!m.pools.some(p=>p.id===n.pool)):[];
+  const unassPartId='Participant_Unassigned';
+  // Collaboration if pools exist
+  if(hasPools){
+    xml+='  <bpmn:collaboration id="'+collabId+'">\n';
+    for(const p of m.pools){
+      xml+='    <bpmn:participant id="'+xesc(p.id)+'" name="'+xesc(p.name)+'" processRef="'+procForPool.get(p.id)+'" />\n';
+    }
+    if(orphanNodes.length){
+      xml+='    <bpmn:participant id="'+unassPartId+'" name="Unassigned" processRef="Process_Unassigned" />\n';
+    }
+    for(const f of m.flows.filter(x=>x.kind==='message')){
+      emittedFlows.add(f.id);
+      xml+='    <bpmn:messageFlow id="'+xesc(f.id)+'"'+(f.name?' name="'+xesc(f.name)+'"':'')+' sourceRef="'+xesc(f.from)+'" targetRef="'+xesc(f.to)+'" />\n';
+    }
+    xml+='  </bpmn:collaboration>\n';
+  }
+
+  // Emit each process
+  const emitProcess=(procId,poolObj,pNodes,pFlows)=>{
+    const pNodeIds=new Set(pNodes.map(n=>n.id));
+    xml+='  <bpmn:process id="'+procId+'"'+(poolObj?' name="'+xesc(poolObj.name)+'"':' name="'+xesc(m.name)+'"')+' isExecutable="true">\n';
+    if(poolObj&&poolObj.lanes&&poolObj.lanes.length){
+      xml+='    <bpmn:laneSet id="LaneSet_'+xesc(poolObj.id)+'">\n';
+      for(const l of poolObj.lanes){
+        xml+='      <bpmn:lane id="'+xesc(l.id)+'" name="'+xesc(l.name)+'">\n';
+        for(const n of pNodes){if(FLOW_NODE_KINDS.has(n.kind)&&n.lane===l.id)xml+='        <bpmn:flowNodeRef>'+xesc(n.id)+'</bpmn:flowNodeRef>\n';}
+        xml+='      </bpmn:lane>\n';
+      }
+      xml+='    </bpmn:laneSet>\n';
+    }
+    for(const n of pNodes){if(n.kind==='dataObject')xml+='    <bpmn:dataObject id="DataObj_'+xesc(n.id)+'" />\n';}
+
+    for(const n of pNodes){
+      emittedNodes.add(n.id);
+      const tag=tagForNode(n);
+      let attrs=' id="'+xesc(n.id)+'"';
+      if(n.name&&n.kind!=='annotation')attrs+=' name="'+xesc(n.name)+'"';
+      if(n.kind==='boundary'&&n.attachedTo&&pNodeIds.has(n.attachedTo)){
+        attrs+=' attachedToRef="'+xesc(n.attachedTo)+'" cancelActivity="'+(n.interrupting!==false?'true':'false')+'"';
+      }
+      if(n.kind==='dataObject')attrs+=' dataObjectRef="DataObj_'+xesc(n.id)+'"';
+      if(n.kind==='gateway'&&(n.subtype==='xor'||n.subtype==='or')){
+        const def=(seqOut.get(n.id)||[]).find(f=>f.isDefault&&pNodeIds.has(f.to));
+        if(def)attrs+=' default="'+xesc(def.id)+'"';
+      }
+      const kids=[];
+      const metaParts=[];
+      if(n.kind==='task'&&(n.subtype==='agent'||n.subtype==='bot'))metaParts.push('8020lab:subtype='+n.subtype);
+      if(n.actor)metaParts.push('8020lab:actor='+n.actor);
+      if(n.notes)metaParts.push(n.notes);
+      if(metaParts.length)kids.push('      <bpmn:documentation>'+xesc(metaParts.join('\n'))+'</bpmn:documentation>');
+      const safeExt=sanitizeExtXml(n.rawExtXml);
+      if(safeExt)kids.push('      '+safeExt);
+      if(n.kind==='annotation')kids.push('      <bpmn:text>'+xesc(n.name||'')+'</bpmn:text>');
+      if(FLOW_NODE_KINDS.has(n.kind)){
+        for(const f of (seqIn.get(n.id)||[]))if(pNodeIds.has(f.from))kids.push('      <bpmn:incoming>'+xesc(f.id)+'</bpmn:incoming>');
+        for(const f of (seqOut.get(n.id)||[]))if(pNodeIds.has(f.to))kids.push('      <bpmn:outgoing>'+xesc(f.id)+'</bpmn:outgoing>');
+      }
+      if(n.kind==='start'||n.kind==='intermediate'||n.kind==='boundary'||n.kind==='end'){
+        const et=evDefTag(n.subtype);
+        if(et)kids.push('      <'+et+' id="EvDef_'+xesc(n.id)+'" />');
+      }
+      if(kids.length)xml+='    <'+tag+attrs+'>\n'+kids.join('\n')+'\n    </'+tag+'>\n';
+      else xml+='    <'+tag+attrs+' />\n';
+    }
+    for(const f of pFlows){
+      if(f.kind==='sequence'){
+        emittedFlows.add(f.id);
+        let attrs=' id="'+xesc(f.id)+'"'+(f.name?' name="'+xesc(f.name)+'"':'')+' sourceRef="'+xesc(f.from)+'" targetRef="'+xesc(f.to)+'"';
+        if(f.condition){
+          xml+='    <bpmn:sequenceFlow'+attrs+'>\n      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">'+xesc(f.condition)+'</bpmn:conditionExpression>\n    </bpmn:sequenceFlow>\n';
+        }else xml+='    <bpmn:sequenceFlow'+attrs+' />\n';
+      }else if(f.kind==='association'){
+        emittedFlows.add(f.id);
+        xml+='    <bpmn:association id="'+xesc(f.id)+'" sourceRef="'+xesc(f.from)+'" targetRef="'+xesc(f.to)+'" />\n';
+      }
+    }
+    xml+='  </bpmn:process>\n';
+  };
+
+  if(hasPools){
+    for(const p of m.pools){
+      const pNodes=m.nodes.filter(n=>n.pool===p.id);
+      const pSet=new Set(pNodes.map(n=>n.id));
+      const pFlows=m.flows.filter(f=>f.kind!=='message'&&pSet.has(f.from)&&pSet.has(f.to));
+      emitProcess(procForPool.get(p.id),p,pNodes,pFlows);
+    }
+    if(orphanNodes.length){
+      const oSet=new Set(orphanNodes.map(n=>n.id));
+      const oFlows=m.flows.filter(f=>f.kind!=='message'&&oSet.has(f.from)&&oSet.has(f.to));
+      emitProcess('Process_Unassigned',null,orphanNodes,oFlows);
+    }
+  }else{
+    emitProcess('Process_1',null,m.nodes,m.flows.filter(f=>f.kind!=='message'));
+  }
+
+  // Diagram Interchange (bpmndi) — emit ONLY shapes/edges for semantically emitted elements
+  xml+='  <bpmndi:BPMNDiagram id="BPMNDiagram_1">\n';
+  xml+='    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="'+(hasPools?collabId:'Process_1')+'">\n';
+  for(const p of m.pools){
+    xml+='      <bpmndi:BPMNShape id="Shape_'+xesc(p.id)+'" bpmnElement="'+xesc(p.id)+'" isHorizontal="true">\n';
+    xml+='        <dc:Bounds x="'+R1(p.x)+'" y="'+R1(p.y)+'" width="'+R1(p.w)+'" height="'+R1(p.h)+'" />\n';
+    xml+='      </bpmndi:BPMNShape>\n';
+    let ly=p.y;
+    for(const l of (p.lanes||[])){
+      xml+='      <bpmndi:BPMNShape id="Shape_'+xesc(l.id)+'" bpmnElement="'+xesc(l.id)+'" isHorizontal="true">\n';
+      xml+='        <dc:Bounds x="'+R1(p.x+34)+'" y="'+R1(ly)+'" width="'+R1(p.w-34)+'" height="'+R1(l.h)+'" />\n';
+      xml+='      </bpmndi:BPMNShape>\n';
+      ly+=l.h;
+    }
+  }
+  for(const n of m.nodes){
+    if(!emittedNodes.has(n.id))continue;
+    const extra=n.kind==='gateway'&&n.subtype==='xor'?' isMarkerVisible="true"':'';
+    xml+='      <bpmndi:BPMNShape id="Shape_'+xesc(n.id)+'" bpmnElement="'+xesc(n.id)+'"'+extra+'>\n';
+    xml+='        <dc:Bounds x="'+R1(n.x)+'" y="'+R1(n.y)+'" width="'+R1(n.w)+'" height="'+R1(n.h)+'" />\n';
+    xml+='      </bpmndi:BPMNShape>\n';
+  }
+  for(const f of m.flows){
+    if(!emittedFlows.has(f.id))continue;
+    const pts=routeFlow(f);
+    xml+='      <bpmndi:BPMNEdge id="Edge_'+xesc(f.id)+'" bpmnElement="'+xesc(f.id)+'">\n';
+    for(const pt of pts)xml+='        <di:waypoint x="'+R1(pt.x)+'" y="'+R1(pt.y)+'" />\n';
+    xml+='      </bpmndi:BPMNEdge>\n';
+  }
+  xml+='    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n';
+  return xml;
+}
+
+function parseBpmnXml(xmlText){
+  const raw=String(xmlText||'').replace(/^[\uFEFF\s]+/,'');
+  if(/<!DOCTYPE|<!ENTITY/i.test(raw))throw new Error('bpmn: XML DOCTYPE/ENTITY declarations are not allowed');
+  const doc=new DOMParser().parseFromString(raw,'text/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('bpmn: invalid XML');
+  const root=doc.documentElement;
+  const ln=el=>String(el.localName||el.nodeName||'').replace(/^.*:/,'');
+  if(!root||ln(root)!=='definitions')throw new Error('bpmn: root element is not BPMN definitions');
+  const kidsOf=(el,name)=>[...el.children].filter(c=>ln(c)===name);
+  const allBy=(name)=>[...doc.getElementsByTagName('*')].filter(el=>ln(el)===name);
+
+  // Read DI bounds & waypoints
+  const bounds=new Map(),edges=new Map();
+  for(const sh of allBy('BPMNShape')){
+    const ref=sh.getAttribute('bpmnElement');
+    const b=kidsOf(sh,'Bounds')[0];
+    if(ref&&b)bounds.set(ref,{x:num(b.getAttribute('x'),0),y:num(b.getAttribute('y'),0),w:num(b.getAttribute('width'),100),h:num(b.getAttribute('height'),60)});
+  }
+  for(const ed of allBy('BPMNEdge')){
+    const ref=ed.getAttribute('bpmnElement');
+    const wps=kidsOf(ed,'waypoint').map(w=>({x:num(w.getAttribute('x'),0),y:num(w.getAttribute('y'),0)}));
+    if(ref&&wps.length>=2)edges.set(ref,wps);
+  }
+
+  const pools=[],nodes=[],flows=[];
+  const procToPool=new Map(),nodeToLane=new Map();
+  const collab=allBy('collaboration')[0];
+  let modelName=(collab&&collab.getAttribute('name'))||'';
+
+  if(collab){
+    for(const part of kidsOf(collab,'participant')){
+      const pid=part.getAttribute('id')||uid('Pool');
+      const pref=part.getAttribute('processRef');
+      const b=bounds.get(pid)||{x:40,y:40+pools.length*220,w:880,h:180};
+      const poolObj={id:pid,name:part.getAttribute('name')||'Pool',x:b.x,y:b.y,w:b.w,h:b.h,lanes:[]};
+      pools.push(poolObj);
+      if(pref)procToPool.set(pref,poolObj);
+    }
+    for(const mf of kidsOf(collab,'messageFlow')){
+      flows.push({id:mf.getAttribute('id')||uid('MF'),kind:'message',from:mf.getAttribute('sourceRef'),to:mf.getAttribute('targetRef'),name:mf.getAttribute('name')||'',waypoints:edges.get(mf.getAttribute('id'))});
+    }
+  }
+
+  const evSubFrom=el=>{
+    for(const c of el.children){
+      const n=ln(c);
+      if(n==='timerEventDefinition')return'timer';
+      if(n==='messageEventDefinition')return'message';
+      if(n==='signalEventDefinition')return'signal';
+      if(n==='errorEventDefinition')return'error';
+      if(n==='terminateEventDefinition')return'terminate';
+    }
+    return'none';
+  };
+  const ser=new XMLSerializer();
+  const TAG_MAP={
+    startEvent:['start',null],endEvent:['end',null],
+    intermediateCatchEvent:['intermediate',null],intermediateThrowEvent:['intermediate',null],
+    boundaryEvent:['boundary',null],
+    task:['task','task'],userTask:['task','user'],serviceTask:['task','service'],scriptTask:['task','script'],
+    businessRuleTask:['task','rule'],sendTask:['task','send'],receiveTask:['task','receive'],manualTask:['task','manual'],
+    subProcess:['subprocess','none'],callActivity:['call','none'],
+    exclusiveGateway:['gateway','xor'],parallelGateway:['gateway','and'],inclusiveGateway:['gateway','or'],eventBasedGateway:['gateway','event'],
+    complexGateway:['gateway','xor'],
+    dataObjectReference:['dataObject','none'],dataStoreReference:['dataStore','none'],textAnnotation:['annotation','none']
+  };
+
+  let needsLayout=false;
+  const defaultsMap=new Map();
+  for(const proc of allBy('process')){
+    const procId=proc.getAttribute('id')||'Process_1';
+    if(!modelName&&proc.getAttribute('name'))modelName=proc.getAttribute('name');
+    const poolObj=procToPool.get(procId)||null;
+    // Lanes
+    for(const ls of kidsOf(proc,'laneSet')){
+      for(const l of kidsOf(ls,'lane')){
+        const lid=l.getAttribute('id')||uid('Lane');
+        const lb=bounds.get(lid);
+        if(poolObj)poolObj.lanes.push({id:lid,name:l.getAttribute('name')||'Lane',h:lb?lb.h:150});
+        for(const fnr of kidsOf(l,'flowNodeRef'))nodeToLane.set(fnr.textContent.trim(),lid);
+      }
+    }
+    if(poolObj&&poolObj.lanes.length){
+      poolObj.h=poolObj.lanes.reduce((a,l)=>a+l.h,0);
+    }
+    // Elements
+    for(const el of proc.children){
+      const t=ln(el);
+      if(t==='sequenceFlow'){
+        const condEl=kidsOf(el,'conditionExpression')[0];
+        flows.push({
+          id:el.getAttribute('id')||uid('F'),kind:'sequence',
+          from:el.getAttribute('sourceRef'),to:el.getAttribute('targetRef'),
+          name:el.getAttribute('name')||'',
+          condition:condEl?condEl.textContent.trim():'',
+          isDefault:false,waypoints:edges.get(el.getAttribute('id'))
+        });
+        continue;
+      }
+      if(t==='association'){
+        flows.push({id:el.getAttribute('id')||uid('A'),kind:'association',from:el.getAttribute('sourceRef'),to:el.getAttribute('targetRef'),waypoints:edges.get(el.getAttribute('id'))});
+        continue;
+      }
+      const mapped=TAG_MAP[t];if(!mapped)continue;
+      const nid=el.getAttribute('id')||uid('N');
+      const [kind,baseSub]=mapped;
+      let subtype=baseSub||evSubFrom(el);
+      let name=kind==='annotation'?(kidsOf(el,'text')[0]?.textContent||''):(el.getAttribute('name')||'');
+      let actor='',notes='';
+      const docEl=kidsOf(el,'documentation')[0];
+      if(docEl){
+        const lines=docEl.textContent.split('\n'),rest=[];
+        for(const line of lines){
+          if(line.startsWith('8020lab:subtype=')){const s=line.slice(16).trim();if(TASK_SUBS.some(x=>x[0]===s))subtype=s;}
+          else if(line.startsWith('8020lab:actor='))actor=line.slice(14).trim();
+          else rest.push(line);
+        }
+        notes=rest.join('\n').trim();
+      }
+      const extEl=kidsOf(el,'extensionElements')[0];
+      const rawExtXml=extEl?ser.serializeToString(extEl):undefined;
+      const defFlow=el.getAttribute('default');
+      if(defFlow)defaultsMap.set(defFlow,true);
+      const b=bounds.get(nid);
+      if(!b)needsLayout=true;
+      const [dw,dh]=DEF_SIZE[kind];
+      nodes.push({
+        id:nid,kind,subtype,name,
+        x:b?b.x:100+nodes.length*160,y:b?b.y:120,w:b?b.w:dw,h:b?b.h:dh,
+        pool:poolObj?poolObj.id:null,lane:nodeToLane.get(nid)||null,
+        attachedTo:el.getAttribute('attachedToRef')||null,
+        interrupting:el.getAttribute('cancelActivity')!=='false',
+        actor,notes,rawExtXml
+      });
+    }
+  }
+  for(const f of flows)if(defaultsMap.has(f.id))f.isDefault=true;
+  const m=ensureValidModel({name:modelName||'Imported BPMN Process',pools,nodes,flows});
+  if(needsLayout&&m.nodes.length)runAutoLayoutOn(m);
+  return m;
+}
+
+/* Mermaid flowchart importer -> BPMN */
+function parseMermaidToBpmn(txt){
+  const lines=String(txt||'').replace(/^```[a-z]*\s*/i,'').replace(/```\s*$/,'').split(/\r?\n/);
+  const nodesMap=new Map(),flows=[];
+  const ensureNode=(id,rawLabel,shape)=>{
+    if(!nodesMap.has(id)){
+      let kind='task',subtype='task';
+      if(shape==='diamond'){kind='gateway';subtype='xor';}
+      else if(shape==='circle'){kind='start';subtype='none';}
+      else if(shape==='stadium'){kind='task';subtype='service';}
+      const [w,h]=DEF_SIZE[kind];
+      nodesMap.set(id,{id:safeXmlId(id),kind,subtype,name:(rawLabel||id).replace(/^["']|["']$/g,'').replace(/<br\s*\/?>/gi,' '),x:100,y:100,w,h});
+    }else if(rawLabel){
+      const n=nodesMap.get(id);if(n.name===n.id)n.name=rawLabel.replace(/^["']|["']$/g,'');
+    }
+    return nodesMap.get(id).id;
+  };
+  const parseNodeTok=tok=>{
+    tok=tok.trim();
+    let m;
+    if((m=/^([A-Za-z0-9_-]+)\s*\{\s*(.+?)\s*\}$/.exec(tok)))return ensureNode(m[1],m[2],'diamond');
+    if((m=/^([A-Za-z0-9_-]+)\s*\(\(\s*(.+?)\s*\)\)$/.exec(tok)))return ensureNode(m[1],m[2],'circle');
+    if((m=/^([A-Za-z0-9_-]+)\s*\(\[\s*(.+?)\s*\]\)$/.exec(tok)))return ensureNode(m[1],m[2],'stadium');
+    if((m=/^([A-Za-z0-9_-]+)\s*\[\s*(.+?)\s*\]$/.exec(tok)))return ensureNode(m[1],m[2],'rect');
+    if((m=/^([A-Za-z0-9_-]+)\s*\(\s*(.+?)\s*\)$/.exec(tok)))return ensureNode(m[1],m[2],'rect');
+    if((m=/^([A-Za-z0-9_-]+)$/.exec(tok)))return ensureNode(m[1],m[1],'rect');
+    return null;
+  };
+  for(const rawLine of lines){
+    const line=rawLine.replace(/%%.*$/,'').trim();
+    if(!line||/^(flowchart|graph|subgraph|end|classDef|class|style|linkStyle|click)\b/i.test(line))continue;
+    // Split chained edges: A --> B -->|yes| C
+    const segs=line.split(/\s*(?:-->|==>|-.->|---)\s*/);
+    if(segs.length>=2){
+      let prev=parseNodeTok(segs[0]);
+      for(let i=1;i<segs.length;i++){
+        let part=segs[i],lbl='';
+        const lm=/^\|([^|]*)\|\s*(.+)$/.exec(part);
+        if(lm){lbl=lm[1].trim();part=lm[2];}
+        const cur=parseNodeTok(part);
+        if(prev&&cur&&prev!==cur)flows.push({id:'MF_'+(flows.length+1),kind:'sequence',from:prev,to:cur,name:lbl});
+        if(cur)prev=cur;
+      }
+    }
+  }
+  if(!nodesMap.size)throw new Error('bpmn: no Mermaid flowchart nodes found');
+  const nodes=[...nodesMap.values()];
+  // Upgrade pure source circle/node to start and pure sink to end
+  const inC=new Map(nodes.map(n=>[n.id,0])),outC=new Map(nodes.map(n=>[n.id,0]));
+  for(const f of flows){outC.set(f.from,(outC.get(f.from)||0)+1);inC.set(f.to,(inC.get(f.to)||0)+1);}
+  for(const n of nodes){
+    if(inC.get(n.id)===0&&n.kind!=='gateway'){n.kind='start';n.subtype='none';n.w=36;n.h=36;}
+    else if(outC.get(n.id)===0&&n.kind!=='gateway'){n.kind='end';n.subtype='none';n.w=36;n.h=36;}
+  }
+  const m=ensureValidModel({name:'Mermaid Process',pools:[],nodes,flows});
+  runAutoLayoutOn(m);
+  return m;
+}
+
+/* Lane-aware Sugiyama layered auto-layout */
+function runAutoLayoutOn(m){
+  const nodes=m.nodes,flows=m.flows.filter(f=>f.kind==='sequence');
+  const out=new Map(nodes.map(n=>[n.id,[]])),inn=new Map(nodes.map(n=>[n.id,[]]));
+  for(const f of flows){if(out.has(f.from))out.get(f.from).push(f.to);if(inn.has(f.to))inn.get(f.to).push(f.from);}
+  const rank=new Map();
+  const mainNodes=nodes.filter(n=>!(n.kind==='boundary'&&n.attachedTo));
+  const starts=mainNodes.filter(n=>n.kind==='start'||(inn.get(n.id)||[]).length===0);
+  const q=starts.map(n=>n.id);starts.forEach(n=>rank.set(n.id,0));
+  let guard=0;
+  while(q.length&&guard++<nodes.length*6){
+    const u=q.shift(),ru=rank.get(u)||0;
+    for(const v of (out.get(u)||[])){
+      const prev=rank.get(v);
+      if(prev==null||(ru+1>prev&&ru+1<=nodes.length)){rank.set(v,ru+1);q.push(v);}
+    }
+  }
+  for(const n of nodes)if(!rank.has(n.id))rank.set(n.id,0);
+
+  const colGap=188,rowGap=104;
+  if(m.pools.length){
+    let curY=40;
+    for(const p of m.pools){
+      p.x=40;p.y=curY;
+      const lanes=p.lanes&&p.lanes.length?p.lanes:[{id:null,name:'',h:160}];
+      const firstLaneId=lanes[0]?.id||null;
+      let laneY=p.y,maxX=p.x+420;
+      for(const l of lanes){
+        const lnNodes=mainNodes.filter(n=>n.pool===p.id&&(l.id?(n.lane===l.id||(l.id===firstLaneId&&!n.lane)):true));
+        const byR=new Map();
+        for(const n of lnNodes){const r=rank.get(n.id)||0;if(!byR.has(r))byR.set(r,[]);byR.get(r).push(n);}
+        let maxInCol=1;for(const arr of byR.values())if(arr.length>maxInCol)maxInCol=arr.length;
+        const lh=Math.max(130,maxInCol*rowGap+46);
+        l.h=lh;
+        for(const [r,arr] of byR.entries()){
+          const cx=p.x+120+r*colGap;
+          arr.forEach((n,i)=>{
+            const cy=laneY+(i+1)*(lh/(arr.length+1));
+            n.x=Math.round(cx-n.w/2);n.y=Math.round(cy-n.h/2);
+            if(n.x+n.w+60>maxX)maxX=n.x+n.w+60;
+          });
+        }
+        laneY+=lh;
+      }
+      p.h=laneY-p.y;p.w=Math.max(540,maxX-p.x);
+      curY=p.y+p.h+44;
+    }
+    const mw=Math.max(...m.pools.map(p=>p.w));
+    for(const p of m.pools)p.w=mw;
+    const orphans=mainNodes.filter(n=>!n.pool||!m.pools.some(p=>p.id===n.pool));
+    orphans.forEach((n,i)=>{n.x=100+i*colGap;n.y=curY+20;});
+  }else{
+    const byR=new Map();
+    for(const n of mainNodes){const r=rank.get(n.id)||0;if(!byR.has(r))byR.set(r,[]);byR.get(r).push(n);}
+    for(const [r,arr] of byR.entries()){
+      const cx=100+r*colGap;
+      arr.forEach((n,i)=>{
+        const cy=120+(i-(arr.length-1)/2)*rowGap+100;
+        n.x=Math.round(cx-n.w/2);n.y=Math.round(cy-n.h/2);
+      });
+    }
+  }
+  const nMap=new Map(nodes.map(n=>[n.id,n]));
+  for(const n of nodes){
+    if(n.kind==='boundary'&&n.attachedTo){
+      const host=nMap.get(n.attachedTo);
+      if(host){n.x=Math.round(host.x+host.w*0.72-n.w/2);n.y=Math.round(host.y+host.h-n.h/2);}
+    }
+  }
+  for(const f of m.flows)delete f.waypoints;
+}
+
+/* =========================================================================
+   PNG iTXt + SVG metadata lossless file embedding & base64url #d=
+   ========================================================================= */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=(u,a,z)=>{let c=0xFFFFFFFF;for(let i=a;i<z;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+const u32=(u,p)=>((u[p]<<24)|(u[p+1]<<16)|(u[p+2]<<8)|u[p+3])>>>0;
+function pngChunks(u){if(u.length<20||[137,80,78,71,13,10,26,10].some((b,i)=>u[i]!==b))return null;const out=[];let p=8;while(p+12<=u.length){const n=u32(u,p),ty=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);if(p+12+n>u.length)return null;out.push({ty,at:p,a:p+8,z:p+8+n});p+=12+n;if(ty==='IEND')break;}return out;}
+function pngPut(u,json){
+  const ch=pngChunks(u),end=ch&&ch.find(c=>c.ty==='IEND');if(!end)return null;
+  const key=[98,112,109,110],txt=new TextEncoder().encode(json),n=key.length+5+txt.length,c=new Uint8Array(12+n),dv=new DataView(c.buffer);
+  dv.setUint32(0,n);c.set([105,84,88,116],4);c.set(key,8);c.set(txt,13+key.length);dv.setUint32(8+n,crc32(c,4,8+n));
+  const out=new Uint8Array(u.length+c.length);out.set(u.subarray(0,end.at));out.set(c,end.at);out.set(u.subarray(end.at),end.at+c.length);return out;
+}
+function pngRead(u){
+  const ch=pngChunks(u);if(!ch)return{bad:1};let bad=false;
+  for(const c of ch){
+    if(c.ty!=='iTXt')continue;let i=c.a;while(i<c.z&&u[i])i++;
+    if(i-c.a!==4||String.fromCharCode(...u.subarray(c.a,i))!=='bpmn')continue;
+    if(u[i+1]!==0||u32(u,c.z)!==crc32(u,c.at+4,c.z)){bad=true;continue;}
+    let j=i+3;while(j<c.z&&u[j])j++;j++;while(j<c.z&&u[j])j++;j++;if(j>c.z){bad=true;continue;}
+    return{json:new TextDecoder().decode(u.subarray(j,c.z))};
+  }
+  return bad||!ch.some(c=>c.ty==='IEND')?{bad:1}:null;
+}
+function b64e(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i++)bin+=String.fromCharCode(b[i]);return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b);}
+
+/* =========================================================================
+   SVG RENDERER (Canvas + Standalone SVG Export)
+   ========================================================================= */
+function palette(){
+  const cs=getComputedStyle(document.documentElement),g=k=>cs.getPropertyValue(k).trim();
+  return{
+    paper:g('--paper')||'#fff',card:g('--card')||'#fff',fg:g('--fg')||'#141413',mut:g('--mut')||'#57564f',
+    line:g('--line')||'#d6d4cc',acc:g('--acc')||'#6b2fa0',accBg:g('--acc-bg')||'rgba(107,47,160,.1)',
+    evStart:g('--ev-start')||'#1b6e3f',evEnd:g('--ev-end')||'#a3331f',evMid:g('--ev-mid')||'#965400',gw:g('--gw')||'#8a5600',
+    tUser:g('--t-user')||'#1f3fae',tBot:g('--t-bot')||'#0f5f6e',tAgent:g('--t-agent')||'#6b2fa0',
+    bad:g('--bad')||'#a3331f',good:g('--good')||'#1b6e3f',poolBg:g('--pool-bg')||'#faf9f5',poolHd:g('--pool-hd')||'#efede6',laneHd:g('--lane-hd')||'#f6f5f0'
+  };
+}
+function wrapLines(text,maxCh){
+  const words=String(text||'').trim().split(/\s+/).filter(Boolean);if(!words.length)return[];
+  const out=[];let line='';
+  for(const w of words){
+    if((line?line.length+1:0)+w.length<=maxCh)line=line?line+' '+w:w;
+    else{if(line)out.push(line);line=w.slice(0,maxCh);}
+    if(out.length===3)break;
+  }
+  if(line&&out.length<3)out.push(line);
+  return out;
+}
+function eventGlyph(sub,cx,cy,col,filled){
+  const sw=filled?'none':col,fl=filled?col:'none';
+  if(sub==='message')return'<rect x="'+(cx-7)+'" y="'+(cy-4.8)+'" width="14" height="9.6" rx="1" fill="'+fl+'" stroke="'+col+'" stroke-width="1.3"/><path d="M'+(cx-7)+' '+(cy-4.5)+'L'+cx+' '+(cy+1)+'L'+(cx+7)+' '+(cy-4.5)+'" fill="none" stroke="'+(filled?'#fff':col)+'" stroke-width="1.3"/>';
+  if(sub==='timer')return'<circle cx="'+cx+'" cy="'+cy+'" r="6.5" fill="none" stroke="'+col+'" stroke-width="1.3"/><path d="M'+cx+' '+(cy-4.5)+'V'+cy+'L'+(cx+3.5)+' '+(cy+1.5)+'" fill="none" stroke="'+col+'" stroke-width="1.3"/>';
+  if(sub==='signal')return'<polygon points="'+cx+','+(cy-6)+' '+(cx+6.2)+','+(cy+4.5)+' '+(cx-6.2)+','+(cy+4.5)+'" fill="'+fl+'" stroke="'+col+'" stroke-width="1.3"/>';
+  if(sub==='error')return'<path d="M'+(cx-5.5)+' '+(cy+4)+'L'+(cx-1.5)+' '+(cy-4.5)+'L'+(cx+1.5)+' '+(cy+1)+'L'+(cx+5.5)+' '+(cy-4.5)+'L'+(cx+1.5)+' '+(cy+4)+'L'+(cx-1.5)+' '+(cy-1)+'Z" fill="'+fl+'" stroke="'+col+'" stroke-width="1.2"/>';
+  if(sub==='terminate')return'<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="'+col+'"/>';
+  return'';
+}
+function taskGlyph(sub,x,y,col){
+  if(sub==='agent')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.4"><path d="M7 1l1.4 3.6L12 6l-3.6 1.4L7 11l-1.4-3.6L2 6l3.6-1.4z" fill="'+col+'" fill-opacity=".18"/></g>';
+  if(sub==='bot')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.4"><rect x="2" y="3" width="10" height="8" rx="2"/><circle cx="5.2" cy="7" r="1" fill="'+col+'"/><circle cx="8.8" cy="7" r="1" fill="'+col+'"/><path d="M7 1v2"/></g>';
+  if(sub==='user')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.4"><circle cx="7" cy="4.2" r="2.3"/><path d="M2.6 11.5c.7-2.4 2.3-3.5 4.4-3.5s3.7 1.1 4.4 3.5"/></g>';
+  if(sub==='service')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.4"><circle cx="7" cy="6.5" r="3"/><path d="M7 2v1.5M7 9.5V11M2.5 6.5H4M10 6.5h1.5"/></g>';
+  if(sub==='script')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.3"><path d="M3 2h7c1.2 1.8-.8 4.2.5 6.5.8 1.4-.5 2.5-.5 2.5H3c1-1.5 1-4.5 0-9z"/><path d="M5 4.8h3.5M5 7.2h3.5"/></g>';
+  if(sub==='rule')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.3"><rect x="2" y="2" width="10" height="9" rx="1"/><path d="M2 5h10M5.5 5v6"/></g>';
+  if(sub==='send')return'<g transform="translate('+x+','+y+')"><rect x="1.5" y="2.5" width="11" height="8" rx="1" fill="'+col+'"/><path d="M2 3l5 4 5-4" fill="none" stroke="#fff" stroke-width="1.3"/></g>';
+  if(sub==='receive')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.3"><rect x="1.5" y="2.5" width="11" height="8" rx="1"/><path d="M2 3l5 4 5-4"/></g>';
+  if(sub==='manual')return'<g transform="translate('+x+','+y+')" stroke="'+col+'" fill="none" stroke-width="1.3"><path d="M2 9V5.5h5.5M5 5.5v-1.5h4.5v5.5H4.5"/></g>';
+  return'';
+}
+function buildDefs(P){
+  return'<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5Z" fill="'+P.fg+'"/></marker>'+
+    '<marker id="arr-sel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5Z" fill="'+P.acc+'"/></marker>'+
+    '<marker id="arr-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5Z" fill="'+P.bad+'"/></marker>'+
+    '<marker id="arr-msg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1.5L10 5L0 8.5Z" fill="'+P.paper+'" stroke="'+P.fg+'" stroke-width="1.2"/></marker>'+
+    '<marker id="dot-msg" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6"><circle cx="4" cy="4" r="2.8" fill="'+P.paper+'" stroke="'+P.fg+'" stroke-width="1.3"/></marker>';
+}
+function renderScene(P,forExport){
+  const parts=[];
+  const hlNodes=new Set(traceHL?traceHL.nodes:[]),hlFlows=new Set(traceHL?traceHL.flows:[]);
+  const issueNodes=new Map();
+  if(proof)for(const it of proof.issues)if(it.nodeId&&!issueNodes.has(it.nodeId))issueNodes.set(it.nodeId,it.severity);
+
+  // 1. Pools & Lanes
+  for(const p of M.pools){
+    const isSel=!forExport&&selKind==='pool'&&sel===p.id;
+    let g='<g class="pool" data-pool="'+esc(p.id)+'">';
+    g+='<rect x="'+R1(p.x)+'" y="'+R1(p.y)+'" width="'+R1(p.w)+'" height="'+R1(p.h)+'" rx="6" fill="'+P.poolBg+'" stroke="'+(isSel?P.acc:P.line)+'" stroke-width="'+(isSel?2:1.4)+'"/>';
+    g+='<rect class="pl-hd" data-pool-hd="'+esc(p.id)+'" x="'+R1(p.x)+'" y="'+R1(p.y)+'" width="34" height="'+R1(p.h)+'" rx="6" fill="'+P.poolHd+'" stroke="'+(isSel?P.acc:P.line)+'" stroke-width="1"/>';
+    g+='<text x="'+R1(p.x+17)+'" y="'+R1(p.y+p.h/2)+'" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 '+R1(p.x+17)+' '+R1(p.y+p.h/2)+')" font-family="system-ui,sans-serif" font-size="12.5" font-weight="700" fill="'+P.fg+'">'+esc(p.name)+'</text>';
+    let ly=p.y;
+    for(let i=0;i<(p.lanes||[]).length;i++){
+      const l=p.lanes[i];
+      const lSel=!forExport&&selKind==='lane'&&sel===l.id;
+      if(i>0)g+='<line x1="'+R1(p.x+34)+'" y1="'+R1(ly)+'" x2="'+R1(p.x+p.w)+'" y2="'+R1(ly)+'" stroke="'+P.line+'" stroke-width="1" stroke-dasharray="4 3"/>';
+      g+='<rect class="ln-hd" data-lane-hd="'+esc(l.id)+'" data-pool-of="'+esc(p.id)+'" x="'+R1(p.x+34)+'" y="'+R1(ly)+'" width="30" height="'+R1(l.h)+'" fill="'+P.laneHd+'" stroke="'+(lSel?P.acc:P.line)+'" stroke-width="'+(lSel?1.8:.9)+'"/>';
+      g+='<text x="'+R1(p.x+49)+'" y="'+R1(ly+l.h/2)+'" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 '+R1(p.x+49)+' '+R1(ly+l.h/2)+')" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600" fill="'+P.mut+'">'+esc(l.name)+'</text>';
+      ly+=l.h;
+    }
+    g+='</g>';
+    parts.push(g);
+  }
+
+  // 2. Flows
+  for(const f of M.flows){
+    const pts=routeFlow(f),d=ptsToPath(pts);
+    const isSel=!forExport&&selKind==='flow'&&sel===f.id;
+    const isHL=!forExport&&hlFlows.has(f.id);
+    const isChosen=sim.on&&sim.choices[f.from]===f.id;
+    const stroke=isHL?P.bad:isSel||isChosen?P.acc:P.fg;
+    const sw=isHL||isSel||isChosen?2.3:1.45;
+    const dash=f.kind==='message'?'6 4':f.kind==='association'?'2 4':'none';
+    const mkEnd=f.kind==='association'?'':f.kind==='message'?'url(#arr-msg)':isHL?'url(#arr-bad)':(isSel||isChosen)?'url(#arr-sel)':'url(#arr)';
+    const mkStart=f.kind==='message'?'url(#dot-msg)':'';
+    let g='<g class="fl" data-flow="'+esc(f.id)+'">';
+    if(!forExport)g+='<path d="'+d+'" fill="none" stroke="transparent" stroke-width="14"/>';
+    g+='<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+sw+'"'+(dash!=='none'?' stroke-dasharray="'+dash+'"':'')+(mkEnd?' marker-end="'+mkEnd+'"':'')+(mkStart?' marker-start="'+mkStart+'"':'')+'/>';
+    // Default flow slash tick near source
+    if(f.isDefault&&pts.length>=2){
+      const p0=pts[0],p1=pts[1],len=Math.hypot(p1.x-p0.x,p1.y-p0.y)||1;
+      const ux=(p1.x-p0.x)/len,uy=(p1.y-p0.y)/len,sx=p0.x+ux*12,sy=p0.y+uy*12;
+      g+='<line x1="'+R1(sx-uy*5-ux*3)+'" y1="'+R1(sy+ux*5-uy*3)+'" x2="'+R1(sx+uy*5+ux*3)+'" y2="'+R1(sy-ux*5+uy*3)+'" stroke="'+stroke+'" stroke-width="1.6"/>';
+    }
+    const lbl=f.name||(f.condition?'['+f.condition+']':'');
+    if(lbl){
+      const lp=flowLabelPos(pts),tw=Math.min(180,lbl.length*6.6+12);
+      g+='<rect x="'+R1(lp.x-tw/2)+'" y="'+R1(lp.y-10)+'" width="'+R1(tw)+'" height="17" rx="4" fill="'+P.paper+'" fill-opacity=".9"/>';
+      g+='<text x="'+lp.x+'" y="'+R1(lp.y+1.5)+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="500" fill="'+(isHL?P.bad:isSel?P.acc:P.mut)+'">'+esc(lbl.slice(0,32))+'</text>';
+    }
+    g+='</g>';
+    parts.push(g);
+  }
+
+  // 3. Nodes
+  for(const n of M.nodes){
+    const isSel=!forExport&&selKind==='node'&&sel===n.id;
+    const isHL=!forExport&&hlNodes.has(n.id);
+    const sev=issueNodes.get(n.id);
+    const cx=n.x+n.w/2,cy=n.y+n.h/2;
+    let g='<g class="nd" data-node="'+esc(n.id)+'">';
+    if(isSel||isHL){
+      g+='<rect x="'+R1(n.x-5)+'" y="'+R1(n.y-5)+'" width="'+R1(n.w+10)+'" height="'+R1(n.h+10)+'" rx="12" fill="none" stroke="'+(isHL?P.bad:P.acc)+'" stroke-width="2" stroke-dasharray="'+(isHL?'5 3':'none')+'"/>';
+    }
+    if(n.kind==='start'||n.kind==='intermediate'||n.kind==='boundary'||n.kind==='end'){
+      const r=Math.min(n.w,n.h)/2;
+      const col=n.kind==='start'?P.evStart:n.kind==='end'?P.evEnd:P.evMid;
+      const sw=n.kind==='end'?3.2:1.8;
+      const dash=(n.kind==='boundary'&&n.interrupting===false)?'4 2.5':'none';
+      g+='<circle cx="'+R1(cx)+'" cy="'+R1(cy)+'" r="'+R1(r)+'" fill="'+P.card+'" stroke="'+col+'" stroke-width="'+sw+'"'+(dash!=='none'?' stroke-dasharray="'+dash+'"':'')+'/>';
+      if(n.kind==='intermediate'||n.kind==='boundary')g+='<circle cx="'+R1(cx)+'" cy="'+R1(cy)+'" r="'+R1(r-3.5)+'" fill="none" stroke="'+col+'" stroke-width="1.2"'+(dash!=='none'?' stroke-dasharray="'+dash+'"':'')+'/>';
+      g+=eventGlyph(n.subtype,cx,cy,col,n.kind==='end');
+      if(n.name){
+        const lines=wrapLines(n.name,18);
+        lines.forEach((ln,i)=>{
+          g+='<text x="'+R1(cx)+'" y="'+R1(n.y+n.h+14+i*13)+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="500" fill="'+P.fg+'">'+esc(ln)+'</text>';
+        });
+      }
+    }else if(n.kind==='gateway'){
+      const pts=R1(cx)+','+R1(n.y)+' '+R1(n.x+n.w)+','+R1(cy)+' '+R1(cx)+','+R1(n.y+n.h)+' '+R1(n.x)+','+R1(cy);
+      g+='<polygon points="'+pts+'" fill="'+P.card+'" stroke="'+P.gw+'" stroke-width="1.9"/>';
+      if(n.subtype==='xor')g+='<path d="M'+R1(cx-7)+' '+R1(cy-7)+'L'+R1(cx+7)+' '+R1(cy+7)+'M'+R1(cx+7)+' '+R1(cy-7)+'L'+R1(cx-7)+' '+R1(cy+7)+'" stroke="'+P.gw+'" stroke-width="2.4" stroke-linecap="round"/>';
+      else if(n.subtype==='and')g+='<path d="M'+R1(cx)+' '+R1(cy-9)+'V'+R1(cy+9)+'M'+R1(cx-9)+' '+R1(cy)+'H'+R1(cx+9)+'" stroke="'+P.gw+'" stroke-width="2.5" stroke-linecap="round"/>';
+      else if(n.subtype==='or')g+='<circle cx="'+R1(cx)+'" cy="'+R1(cy)+'" r="8.5" fill="none" stroke="'+P.gw+'" stroke-width="2.5"/>';
+      else if(n.subtype==='event')g+='<circle cx="'+R1(cx)+'" cy="'+R1(cy)+'" r="9" fill="none" stroke="'+P.gw+'" stroke-width="1.4"/><circle cx="'+R1(cx)+'" cy="'+R1(cy)+'" r="6.5" fill="none" stroke="'+P.gw+'" stroke-width="1.4"/>';
+      if(n.name){
+        const lines=wrapLines(n.name,18);
+        lines.forEach((ln,i)=>{
+          g+='<text x="'+R1(cx)+'" y="'+R1(n.y+n.h+14+i*13)+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="500" fill="'+P.fg+'">'+esc(ln)+'</text>';
+        });
+      }
+    }else if(n.kind==='task'||n.kind==='subprocess'||n.kind==='call'){
+      const col=n.subtype==='agent'?P.tAgent:n.subtype==='bot'?P.tBot:n.subtype==='user'?P.tUser:P.fg;
+      const fill=n.subtype==='agent'?P.accBg:P.card;
+      const sw=n.kind==='call'?2.8:1.6;
+      g+='<rect x="'+R1(n.x)+'" y="'+R1(n.y)+'" width="'+R1(n.w)+'" height="'+R1(n.h)+'" rx="10" fill="'+P.card+'" stroke="'+col+'" stroke-width="'+sw+'"/>';
+      if(n.subtype==='agent')g+='<rect x="'+R1(n.x)+'" y="'+R1(n.y)+'" width="'+R1(n.w)+'" height="'+R1(n.h)+'" rx="10" fill="'+fill+'" pointer-events="none"/>';
+      if(n.kind==='task')g+=taskGlyph(n.subtype,n.x+7,n.y+6,col);
+      if(n.kind==='subprocess')g+='<rect x="'+R1(cx-6)+'" y="'+R1(n.y+n.h-15)+'" width="12" height="12" rx="2" fill="none" stroke="'+P.mut+'" stroke-width="1.2"/><path d="M'+R1(cx)+' '+R1(n.y+n.h-12)+'v6M'+R1(cx-3)+' '+R1(n.y+n.h-9)+'h6" stroke="'+P.mut+'" stroke-width="1.2"/>';
+      if(n.subtype==='agent'||n.subtype==='bot'){
+        const btxt=n.subtype==='agent'?'AI AGENT':'RPA BOT';
+        g+='<text x="'+R1(n.x+n.w-8)+'" y="'+R1(n.y+14)+'" text-anchor="end" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="'+col+'">'+btxt+'</text>';
+      }
+      const lines=wrapLines(n.name||'Task',18);
+      const startY=cy-(lines.length-1)*7.5+(n.subtype==='agent'||n.subtype==='bot'?4:2);
+      lines.forEach((ln,i)=>{
+        g+='<text x="'+R1(cx)+'" y="'+R1(startY+i*15)+'" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" font-size="12.5" font-weight="600" fill="'+P.fg+'">'+esc(ln)+'</text>';
+      });
+    }else if(n.kind==='dataObject'){
+      const x=n.x,y=n.y,w=n.w,h=n.h;
+      g+='<path d="M'+R1(x)+' '+R1(y)+'H'+R1(x+w-10)+'L'+R1(x+w)+' '+R1(y+10)+'V'+R1(y+h)+'H'+R1(x)+'Z" fill="'+P.card+'" stroke="'+P.fg+'" stroke-width="1.4"/>';
+      g+='<path d="M'+R1(x+w-10)+' '+R1(y)+'V'+R1(y+10)+'H'+R1(x+w)+'" fill="none" stroke="'+P.fg+'" stroke-width="1.2"/>';
+      if(n.name)g+='<text x="'+R1(cx)+'" y="'+R1(y+h+14)+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="'+P.fg+'">'+esc(n.name.slice(0,22))+'</text>';
+    }else if(n.kind==='dataStore'){
+      const x=n.x,y=n.y,w=n.w,h=n.h;
+      g+='<path d="M'+R1(x)+' '+R1(y+7)+'A'+R1(w/2)+' 7 0 0 1 '+R1(x+w)+' '+R1(y+7)+'V'+R1(y+h-7)+'A'+R1(w/2)+' 7 0 0 1 '+R1(x)+' '+R1(y+h-7)+'Z" fill="'+P.card+'" stroke="'+P.fg+'" stroke-width="1.4"/>';
+      g+='<ellipse cx="'+R1(cx)+'" cy="'+R1(y+7)+'" rx="'+R1(w/2)+'" ry="6.5" fill="'+P.card+'" stroke="'+P.fg+'" stroke-width="1.3"/>';
+      if(n.name)g+='<text x="'+R1(cx)+'" y="'+R1(y+h+14)+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="'+P.fg+'">'+esc(n.name.slice(0,22))+'</text>';
+    }else if(n.kind==='annotation'){
+      g+='<path d="M'+R1(n.x+14)+' '+R1(n.y)+'H'+R1(n.x)+'V'+R1(n.y+n.h)+'H'+R1(n.x+14)+'" fill="none" stroke="'+P.mut+'" stroke-width="1.6"/>';
+      const lines=wrapLines(n.name||'Note',20);
+      lines.forEach((ln,i)=>g+='<text x="'+R1(n.x+8)+'" y="'+R1(n.y+16+i*14)+'" font-family="system-ui,sans-serif" font-size="11.5" fill="'+P.mut+'">'+esc(ln)+'</text>');
+    }
+    // Soundness badge on node if issue exists
+    if(!forExport&&sev){
+      const bc=sev==='error'?P.bad:P.evMid;
+      g+='<circle cx="'+R1(n.x+n.w-2)+'" cy="'+R1(n.y+2)+'" r="7" fill="'+bc+'" stroke="'+P.card+'" stroke-width="1.5"/>';
+      g+='<text x="'+R1(n.x+n.w-2)+'" y="'+R1(n.y+2.5)+'" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" fill="#fff">'+(sev==='error'?'!':'?')+'</text>';
+    }
+    g+='</g>';
+    parts.push(g);
+  }
+
+  // 4. Live simulator tokens
+  if(!forExport&&sim.on&&sim.tokens.length){
+    for(const tk of sim.tokens){
+      const nd=N(tk.nodeId);if(!nd)continue;
+      const tx=nd.x+nd.w/2,ty=nd.y+nd.h/2;
+      parts.push('<g class="tok" pointer-events="none"><circle cx="'+R1(tx)+'" cy="'+R1(ty)+'" r="11" fill="'+P.acc+'" fill-opacity=".22"/><circle cx="'+R1(tx)+'" cy="'+R1(ty)+'" r="6.5" fill="'+P.acc+'" stroke="#fff" stroke-width="2"/></g>');
+    }
+  }
+  return parts.join('');
+}
+
+function modelBBox(){
+  let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+  const add=(x,y,w,h)=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x+w);y2=Math.max(y2,y+h);};
+  for(const p of M.pools)add(p.x,p.y,p.w,p.h);
+  for(const n of M.nodes)add(n.x-10,n.y-10,n.w+20,n.h+36);
+  if(!Number.isFinite(x1))return{x:0,y:0,w:600,h:360};
+  return{x:x1-24,y:y1-24,w:Math.max(200,x2-x1+48),h:Math.max(160,y2-y1+48)};
+}
+function standaloneSvg(embed){
+  const P=palette(),bb=modelBBox();
+  const meta=embed?'<metadata id="bpmn-data">'+esc(JSON.stringify(fileBody()).replace(XBAD,c=>'\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4)))+'</metadata>':'';
+  return'<svg xmlns="'+NS_SVG+'" viewBox="'+R1(bb.x)+' '+R1(bb.y)+' '+R1(bb.w)+' '+R1(bb.h)+'" width="'+Math.round(bb.w)+'" height="'+Math.round(bb.h)+'">'+meta+'<defs>'+buildDefs(P)+'</defs><rect x="'+R1(bb.x)+'" y="'+R1(bb.y)+'" width="'+R1(bb.w)+'" height="'+R1(bb.h)+'" fill="'+P.paper+'"/>'+renderScene(P,true)+'</svg>';
+}
+
+/* =========================================================================
+   LIVE TOKEN SIMULATOR
+   ========================================================================= */
+function simStop(){
+  if(sim.timer){clearInterval(sim.timer);sim.timer=null;}
+  sim={on:false,playing:false,timer:null,tokens:[],choices:{},step:0,log:[],finished:false};
+  render();
+}
+function simStart(){
+  const starts=M.nodes.filter(n=>n.kind==='start');
+  if(!starts.length){toast('Add a Start Event to simulate');return;}
+  if(sim.timer)clearInterval(sim.timer);
+  const choices={};
+  for(const n of M.nodes){
+    if(n.kind==='gateway'&&(n.subtype==='xor'||n.subtype==='or')){
+      const outs=M.flows.filter(f=>f.kind==='sequence'&&f.from===n.id);
+      const def=outs.find(f=>f.isDefault)||outs[0];
+      if(def)choices[n.id]=def.id;
+    }
+  }
+  sim={on:true,playing:true,timer:null,tokens:starts.map((s,i)=>({id:i+1,nodeId:s.id,arrivedFlow:null})),choices,step:0,log:['Started at '+starts.map(s=>s.name||s.id).join(', ')],finished:false};
+  sim.timer=setInterval(()=>{if(sim.on&&sim.playing)simStep();},850);
+  render();
+}
+function simStep(){
+  if(!sim.on){simStart();sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();return simState();}
+  if(!sim.tokens.length){sim.playing=false;sim.finished=true;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();return simState();}
+  const next=[];
+  const waitAtJoin=new Map();
+  let advanced=0;
+  for(const tk of sim.tokens){
+    const nd=N(tk.nodeId);if(!nd)continue;
+    if(nd.kind==='end'){
+      advanced++;
+      sim.log.push('Completed at '+(nd.name||nd.id));
+      if(nd.subtype==='terminate'){next.length=0;break;}
+      continue;
+    }
+    const outs=M.flows.filter(f=>f.kind==='sequence'&&f.from===nd.id);
+    const ins=M.flows.filter(f=>f.kind==='sequence'&&f.to===nd.id);
+    if(nd.kind==='gateway'&&(nd.subtype==='and'||nd.subtype==='or')&&ins.length>1){
+      if(!waitAtJoin.has(nd.id))waitAtJoin.set(nd.id,[]);
+      waitAtJoin.get(nd.id).push(tk);
+      continue;
+    }
+    if(nd.kind==='gateway'&&(nd.subtype==='xor'||nd.subtype==='event'||nd.subtype==='or')){
+      const chosen=outs.find(f=>f.id===sim.choices[nd.id])||outs[0];
+      if(chosen){advanced++;next.push({id:tk.id,nodeId:chosen.to,arrivedFlow:chosen.id});sim.log.push((nd.name||nd.id)+' -> '+(N(chosen.to)?.name||chosen.to));}
+      continue;
+    }
+    if(!outs.length)continue;
+    advanced++;
+    outs.forEach((f,i)=>next.push({id:i?sim.step*100+i:tk.id,nodeId:f.to,arrivedFlow:f.id}));
+    sim.log.push((nd.name||nd.id)+' -> '+outs.map(f=>N(f.to)?.name||f.to).join(' + '));
+  }
+  for(const [gid,tks] of waitAtJoin.entries()){
+    const gnd=N(gid);
+    const ins=M.flows.filter(f=>f.kind==='sequence'&&f.to===gid);
+    const outs=M.flows.filter(f=>f.kind==='sequence'&&f.from===gid);
+    const distinctIns=new Set(tks.map(t=>t.arrivedFlow).filter(Boolean));
+    const ready=gnd&&gnd.subtype==='or'?(distinctIns.size>=ins.length||advanced===0):distinctIns.size>=ins.length;
+    if(ready){
+      advanced++;
+      const toFire=(gnd&&gnd.subtype==='or'&&outs.length>1)?[outs.find(f=>f.id===sim.choices[gid])||outs[0]]:outs;
+      toFire.forEach((f,i)=>next.push({id:tks[0].id+i,nodeId:f.to,arrivedFlow:f.id}));
+      sim.log.push((gnd?.subtype==='or'?'OR-join ':'AND-join ')+(gnd?.name||gid)+' synchronized');
+    }else{
+      tks.forEach(t=>next.push(t));
+      sim.log.push('Waiting at '+(gnd?.name||gid)+' ('+distinctIns.size+'/'+ins.length+')');
+    }
+  }
+  if(advanced===0&&next.length){sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}}
+  sim.step++;sim.tokens=next;
+  if(!next.length){sim.finished=true;sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}}
+  render();
+  return simState();
+}
+function simFlip(gid){
+  const target=gid||(selKind==='node'&&N(sel)&&N(sel).kind==='gateway'?sel:M.nodes.find(n=>n.kind==='gateway'&&(n.subtype==='xor'||n.subtype==='or'))?.id);
+  if(!target)return null;
+  const outs=M.flows.filter(f=>f.kind==='sequence'&&f.from===target);
+  if(outs.length<2)return null;
+  const idx=outs.findIndex(f=>f.id===sim.choices[target]);
+  const next=outs[(idx+1)%outs.length];
+  sim.choices[target]=next.id;
+  toast('Branch set: '+(next.name||next.condition||N(next.to)?.name||next.id));
+  render();
+  return next.id;
+}
+const simState=()=>({on:sim.on,playing:sim.playing,step:sim.step,finished:sim.finished,tokens:sim.tokens.map(t=>t.nodeId),choices:{...sim.choices},last:sim.log[sim.log.length-1]||''});
+
+/* =========================================================================
+   STATE MUTATIONS, UNDO/REDO, STORAGE, FILES
+   ========================================================================= */
+function snapshot(){undoStack.push(JSON.stringify(M));if(undoStack.length>80)undoStack.shift();redoStack.length=0;}
+function commit(msg,opts){
+  dirty=true;traceHL=null;proof=verifyModel(M);
+  try{localStorage.setItem(LS_CUR,JSON.stringify(M));$('#saved').textContent='Saved in this browser.';}catch{ $('#saved').textContent='Browser storage full.'; }
+  if(msg)toast(msg);
+  render(opts);
+}
+function undo(){if(!undoStack.length)return;redoStack.push(JSON.stringify(M));M=JSON.parse(undoStack.pop());sel=null;selKind=null;commit('Undone');}
+function redo(){if(!redoStack.length)return;undoStack.push(JSON.stringify(M));M=JSON.parse(redoStack.pop());sel=null;selKind=null;commit('Redone');}
+function fileBody(){return{app:'bpmn',v:1,name:M.name,saved:new Date().toISOString(),pools:M.pools,nodes:M.nodes,flows:M.flows};}
+function fname(){return(M.name||'process').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'process';}
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function saveXml(){download(fname()+'.bpmn',new Blob([toBpmnXml(M)],{type:'application/xml'}));toast('Saved '+fname()+'.bpmn (OMG BPMN 2.0 XML)');}
+function saveJson(){download(fname()+'.bpmn.json',new Blob([JSON.stringify(fileBody(),null,2)],{type:'application/json'}));toast('Saved '+fname()+'.bpmn.json');}
+function saveSvg(){download(fname()+'.svg',new Blob([standaloneSvg(true)],{type:'image/svg+xml'}));toast('Saved '+fname()+'.svg (reopenable)');}
+function savePng(){
+  const svg=standaloneSvg(false),bb=modelBBox(),scale=2;
+  const img=new Image();
+  img.onload=()=>{
+    const cv=document.createElement('canvas');cv.width=Math.round(bb.w*scale);cv.height=Math.round(bb.h*scale);
+    const ctx=cv.getContext('2d');ctx.scale(scale,scale);ctx.drawImage(img,0,0);
+    cv.toBlob(async blob=>{
+      if(!blob)return;
+      const u=new Uint8Array(await blob.arrayBuffer()),out=pngPut(u,JSON.stringify(fileBody()))||u;
+      download(fname()+'.png',new Blob([out],{type:'image/png'}));
+      toast('Saved '+fname()+'.png (reopenable)');
+    },'image/png');
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function shareLink(copy){
+  const u=location.origin+location.pathname+'#d='+b64e(JSON.stringify({name:M.name,pools:M.pools,nodes:M.nodes,flows:M.flows}));
+  if(copy){
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(()=>toast('Share link copied ('+u.length+' chars)'),()=>{history.replaceState(null,'','#d='+u.split('#d=')[1]);toast('Share link placed in address bar');});
+    else{history.replaceState(null,'','#d='+u.split('#d=')[1]);toast('Share link placed in address bar');}
+  }
+  return u;
+}
+function loadLib(){try{return JSON.parse(localStorage.getItem(LS_LIB)||'[]');}catch{return[];}}
+function saveToLib(){
+  const list=loadLib().filter(x=>x.name!==M.name);
+  list.unshift({name:M.name,saved:new Date().toISOString(),data:clone(M)});
+  try{localStorage.setItem(LS_LIB,JSON.stringify(list.slice(0,30)));toast('Saved "'+M.name+'" to browser library');renderSide();}catch{toast('Browser storage full');}
+}
+async function openFile(f){
+  const nm=String(f.name||'file').slice(0,80);
+  const ext=(nm.match(/\.([a-z0-9]+)$/i)||['',''])[1].toLowerCase();
+  try{
+    const buf=new Uint8Array(await f.arrayBuffer());
+    const isPng=buf.length>=8&&buf[0]===137&&buf[1]===80&&buf[2]===78&&buf[3]===71;
+    if(isPng||ext==='png'){
+      const r=pngRead(buf);
+      if(!r)return toast(nm+' is a PNG with no BPMN data inside');
+      if(r.bad)return toast(nm+' could not be read: damaged or truncated PNG');
+      const o=JSON.parse(r.json);
+      if(o.app&&o.app!=='bpmn')return toast(nm+' belongs to '+o.app+', not BPMN');
+      const next=ensureValidModel(o);
+      simStop();snapshot();M=next;sel=null;selKind=null;commit('Opened '+nm);fit();return'Opened '+nm;
+    }
+    const text=new TextDecoder().decode(buf);
+    if(ext==='svg'||/^\s*<svg\b/i.test(text)){
+      if(/<!DOCTYPE|<!ENTITY/i.test(text))return toast(nm+' could not be opened: SVG DOCTYPE/ENTITY declarations are not allowed');
+      const d=new DOMParser().parseFromString(text,'image/svg+xml');
+      if(d.getElementsByTagName('parsererror').length)return toast(nm+' is not a valid SVG');
+      const meta=[...d.getElementsByTagName('metadata')].find(e=>e.getAttribute('id')==='bpmn-data');
+      if(!meta)return toast(nm+' is an SVG with no BPMN data inside');
+      const o=JSON.parse(meta.textContent);
+      if(o.app&&o.app!=='bpmn')return toast(nm+' belongs to '+o.app+', not BPMN');
+      const next=ensureValidModel(o);
+      simStop();snapshot();M=next;sel=null;selKind=null;commit('Opened '+nm);fit();return'Opened '+nm;
+    }
+    if(ext==='bpmn'||ext==='xml'||/<\s*(?:[a-z0-9_-]+:)?definitions\b/i.test(text)){
+      const next=parseBpmnXml(text);
+      simStop();snapshot();M=next;sel=null;selKind=null;commit('Imported OMG BPMN 2.0 XML: '+nm);fit();return'Opened '+nm;
+    }
+    if(ext==='mmd'||ext==='mermaid'||/^\s*(?:```[a-z]*\s*)?(?:flowchart|graph)\b/im.test(text)){
+      const next=parseMermaidToBpmn(text);
+      simStop();snapshot();M=next;sel=null;selKind=null;commit('Imported Mermaid flowchart: '+nm);fit();return'Opened '+nm;
+    }
+    const o=JSON.parse(text);
+    if(o.app&&o.app!=='bpmn')return toast(nm+' is a '+o.app+' file, not a BPMN file');
+    if(!Array.isArray(o.nodes))return toast(nm+' is not a BPMN file');
+    const next=ensureValidModel(o);
+    simStop();snapshot();M=next;sel=null;selKind=null;commit('Opened '+nm);fit();return'Opened '+nm;
+  }catch(e){
+    const msg=nm+' could not be opened: '+(e&&e.message?e.message:'bad format');
+    toast(msg);return msg;
+  }
+}
+
+/* =========================================================================
+   CANVAS ACTIONS (Add, Quick Append, Connect, Delete, Pan/Zoom, Edit)
+   ========================================================================= */
+function screenToWorld(cx,cy){const r=$('#stage').getBoundingClientRect();return{x:(cx-r.left-V.x)/V.k,y:(cy-r.top-V.y)/V.k};}
+function worldToScreen(wx,wy){return{x:wx*V.k+V.x,y:wy*V.k+V.y};}
+function applyTransform(animate){
+  const w=$('#world');if(!w)return;
+  if(animate)w.classList.add('an');else w.classList.remove('an');
+  w.setAttribute('transform','translate('+R1(V.x)+','+R1(V.y)+') scale('+R1(V.k*100)/100+')');
+  const zk=$('#zk');if(zk)zk.textContent=Math.round(V.k*100)+'%';
+  positionCpad();
+}
+function fit(){
+  const st=$('#stage');if(!st)return;
+  const r=st.getBoundingClientRect(),bb=modelBBox();
+  if(!r.width||!r.height)return;
+  const k=clamp(Math.min((r.width-48)/bb.w,(r.height-48)/bb.h),0.25,1.35);
+  V.k=k;V.x=(r.width-bb.w*k)/2-bb.x*k;V.y=(r.height-bb.h*k)/2-bb.y*k;
+  applyTransform(true);
+}
+function zoomBy(factor,cx,cy){
+  const r=$('#stage').getBoundingClientRect();
+  const px=cx!=null?cx-r.left:r.width/2,py=cy!=null?cy-r.top:r.height/2;
+  const nk=clamp(V.k*factor,0.2,2.5);
+  V.x=px-(px-V.x)*(nk/V.k);V.y=py-(py-V.y)*(nk/V.k);V.k=nk;
+  applyTransform(false);
+}
+function addNodeAt(kind,subtype,x,y,name){
+  snapshot();
+  const [w,h]=DEF_SIZE[kind]||[136,68];
+  const nd={id:uid(kind==='gateway'?'Gw':kind==='task'?'Task':kind==='start'?'Start':kind==='end'?'End':'Node'),kind,subtype:subtype||'none',name:name!=null?name:(kind==='task'?(subtype==='agent'?'AI Agent Step':subtype==='bot'?'RPA Bot Step':subtype==='user'?'Review Task':'New Task'):kind==='gateway'?'Decision?':kind==='start'?'Start':kind==='end'?'End':kind==='annotation'?'Note':'Data'),x:Math.round(x-w/2),y:Math.round(y-h/2),w,h,pool:null,lane:null,actor:'',notes:''};
+  syncNodeContainment(nd);
+  M.nodes.push(nd);sel=nd.id;selKind='node';tool='select';
+  commit('Added '+nd.name);
+  return nd;
+}
+function addPoolAt(x,y){
+  snapshot();
+  const p={id:uid('Pool'),name:'New Pool',x:Math.round(x),y:Math.round(y),w:760,h:240,lanes:[{id:uid('Lane'),name:'Lane 1',h:120},{id:uid('Lane'),name:'Lane 2',h:120}]};
+  M.pools.push(p);sel=p.id;selKind='pool';tool='select';
+  commit('Added pool');
+  return p;
+}
+function quickAppend(kind,subtype){
+  if(selKind!=='node')return;
+  const src=N(sel);if(!src||src.kind==='end')return;
+  snapshot();
+  const [w,h]=DEF_SIZE[kind]||[136,68];
+  const nx=Math.round(src.x+src.w+72),ny=Math.round(src.y+src.h/2-h/2);
+  const nd={id:uid(kind==='gateway'?'Gw':kind==='task'?'Task':kind==='end'?'End':'Node'),kind,subtype:subtype||'none',name:kind==='task'?(subtype==='agent'?'AI Agent Step':subtype==='bot'?'RPA Bot Step':'Next Task'):kind==='gateway'?'Decision?':kind==='end'?'Done':'Step',x:nx,y:ny,w,h,pool:src.pool,lane:src.lane,actor:'',notes:''};
+  // Expand pool width if needed
+  if(nd.pool){const p=PL(nd.pool);if(p&&nd.x+nd.w+40>p.x+p.w)p.w=nd.x+nd.w+40-p.x;}
+  M.nodes.push(nd);
+  const fk=(src.kind==='annotation'||kind==='annotation'||kind==='dataObject'||kind==='dataStore')?'association':'sequence';
+  M.flows.push({id:uid('Flow'),kind:fk,from:src.id,to:nd.id,name:'',condition:'',isDefault:false});
+  sel=nd.id;selKind='node';
+  commit('Appended '+nd.name);
+  return nd;
+}
+function connectNodes(aId,bId){
+  if(!aId||!bId||aId===bId)return;
+  const a=N(aId),b=N(bId);if(!a||!b)return;
+  if(M.flows.some(f=>f.from===aId&&f.to===bId))return toast('Already connected');
+  snapshot();
+  const samePool=(a.pool||'_')===(b.pool||'_');
+  const fk=(!FLOW_NODE_KINDS.has(a.kind)||!FLOW_NODE_KINDS.has(b.kind))?'association':samePool?'sequence':'message';
+  const f={id:uid(fk==='message'?'MF':'Flow'),kind:fk,from:aId,to:bId,name:'',condition:'',isDefault:false};
+  M.flows.push(f);sel=f.id;selKind='flow';
+  commit('Connected ('+fk+' flow)');
+}
+function deleteSelected(){
+  if(!sel)return;
+  snapshot();
+  if(selKind==='node'){
+    M.nodes=M.nodes.filter(n=>n.id!==sel);
+    M.flows=M.flows.filter(f=>f.from!==sel&&f.to!==sel);
+  }else if(selKind==='flow'){
+    M.flows=M.flows.filter(f=>f.id!==sel);
+  }else if(selKind==='pool'){
+    M.pools=M.pools.filter(p=>p.id!==sel);
+    M.flows=M.flows.filter(f=>f.from!==sel&&f.to!==sel);
+    for(const n of M.nodes)if(n.pool===sel){n.pool=null;n.lane=null;}
+  }else if(selKind==='lane'){
+    for(const p of M.pools){
+      if((p.lanes||[]).some(l=>l.id===sel)){
+        p.lanes=p.lanes.filter(l=>l.id!==sel);
+        if(p.lanes.length)p.h=p.lanes.reduce((a,l)=>a+l.h,0);
+        for(const n of M.nodes)if(n.lane===sel)n.lane=p.lanes[0]?.id||null;
+      }
+    }
+  }
+  sel=null;selKind=null;commit('Deleted');
+}
+function startEdit(id,kind){
+  const ed=$('#ed');if(!ed)return;
+  let obj,x,y,w,h;
+  if(kind==='node'){obj=N(id);if(!obj)return;const pt=worldToScreen(obj.x,obj.y);x=pt.x;y=pt.y;w=Math.max(120,obj.w*V.k);h=Math.max(36,obj.h*V.k);}
+  else if(kind==='flow'){obj=FL(id);if(!obj)return;const lp=flowLabelPos(routeFlow(obj)),pt=worldToScreen(lp.x,lp.y);x=pt.x-70;y=pt.y-16;w=140;h=32;}
+  else if(kind==='pool'){obj=PL(id);if(!obj)return;const pt=worldToScreen(obj.x+10,obj.y+10);x=pt.x;y=pt.y;w=180;h=34;}
+  else if(kind==='lane'){const fl=findLane(id);if(!fl)return;obj=fl.lane;let ly=fl.pool.y;for(const l of fl.pool.lanes){if(l.id===id)break;ly+=l.h;}const pt=worldToScreen(fl.pool.x+42,ly+10);x=pt.x;y=pt.y;w=160;h=34;}
+  else return;
+  editTarget={id,kind};
+  ed.value=obj.name||'';ed.hidden=false;
+  ed.style.left=R1(x)+'px';ed.style.top=R1(y)+'px';ed.style.width=R1(w)+'px';ed.style.height=R1(h)+'px';
+  ed.focus();ed.select();
+}
+function endEdit(save){
+  const ed=$('#ed');if(!editTarget||!ed||ed.hidden)return;
+  const {id,kind}=editTarget;editTarget=null;ed.hidden=true;
+  if(!save)return;
+  const val=ed.value.trim();
+  const obj=kind==='node'?N(id):kind==='flow'?FL(id):kind==='pool'?PL(id):findLane(id)?.lane;
+  if(obj&&obj.name!==val){snapshot();obj.name=val;commit('Renamed');}
+}
+
+/* =========================================================================
+   UI CHROME RENDERING (#head, #rail, #cpad, #sbar, #foot, #side, #cmdk, #keys)
+   ========================================================================= */
+const RAIL_ITEMS=[
+  {id:'select',ic:'sel',t:'Select & move',k:'V'},
+  {id:'hand',ic:'hand',t:'Pan canvas',k:'H'},
+  {id:'connect',ic:'conn',t:'Connect flow',k:'C'},
+  {sep:1},
+  {id:'add:start:none',ic:'start',t:'Start Event',k:'1'},
+  {id:'add:intermediate:timer',ic:'mid',t:'Intermediate Event',k:'2'},
+  {id:'add:end:none',ic:'end',t:'End Event',k:'3'},
+  {sep:1},
+  {id:'add:task:task',ic:'task',t:'Task',k:'T'},
+  {id:'add:task:agent',ic:'agent',t:'AI Agent Task',k:'A'},
+  {id:'add:task:user',ic:'user',t:'User Task',k:'U'},
+  {id:'add:task:bot',ic:'bot',t:'RPA Bot Task',k:'B'},
+  {id:'add:subprocess:none',ic:'sub',t:'Sub-Process',k:'P'},
+  {sep:1},
+  {id:'add:gateway:xor',ic:'xor',t:'Exclusive Gateway (XOR)',k:'G'},
+  {id:'add:gateway:and',ic:'and',t:'Parallel Gateway (AND)',k:'+'},
+  {id:'add:gateway:or',ic:'or',t:'Inclusive Gateway (OR)',k:'O'},
+  {sep:1},
+  {id:'add:pool:none',ic:'pool',t:'Pool / Swimlanes',k:'L'},
+  {id:'add:dataObject:none',ic:'data',t:'Data Object',k:'D'},
+  {id:'add:annotation:none',ic:'note',t:'Text Annotation',k:'N'}
+];
+const KEYS=[
+  {id:'select',g:'Tools',k:'V',d:'Select tool'},
+  {id:'hand',g:'Tools',k:'H',d:'Pan hand tool'},
+  {id:'connect',g:'Tools',k:'C',d:'Connect flow tool'},
+  {id:'appendTask',g:'Build',k:'Tab',d:'Quick-append Task from selected node'},
+  {id:'appendAgent',g:'Build',k:'A',d:'Add / append AI Agent Task'},
+  {id:'appendGw',g:'Build',k:'G',d:'Add / append XOR Gateway'},
+  {id:'appendEnd',g:'Build',k:'3',d:'Add / append End Event'},
+  {id:'rename',g:'Edit',k:'Enter',d:'Rename selected element'},
+  {id:'del',g:'Edit',k:'Backspace',d:'Delete selected element'},
+  {id:'undo',g:'Edit',k:'Mod+Z',d:'Undo'},
+  {id:'redo',g:'Edit',k:'Mod+Shift+Z',d:'Redo'},
+  {id:'layout',g:'Layout',k:'Mod+L',d:'Auto-layout & orthogonal route'},
+  {id:'fit',g:'View',k:'0',d:'Fit diagram to screen'},
+  {id:'zin',g:'View',k:'=',d:'Zoom in'},
+  {id:'zout',g:'View',k:'-',d:'Zoom out'},
+  {id:'sim',g:'Verify',k:'Space',d:'Play / pause token simulator'},
+  {id:'flip',g:'Verify',k:'F',d:'Flip active gateway branch'},
+  {id:'verify',g:'Verify',k:'Mod+Shift+V',d:'Run formal soundness prover'},
+  {id:'cmdk',g:'App',k:'Mod+K',d:'Open command palette'},
+  {id:'open',g:'Files',k:'Mod+O',d:'Open .bpmn / .json / .svg / .png / .mmd'},
+  {id:'saveXml',g:'Files',k:'Mod+S',d:'Save OMG BPMN 2.0 XML (.bpmn)'},
+  {id:'keys',g:'App',k:'?',d:'Keyboard shortcuts'}
+];
+function toast(msg){
+  const t=$('#toast'),lv=$('#live');
+  if(lv)lv.textContent=msg;
+  if(!t)return msg;
+  t.textContent=msg;t.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{if(!document.hidden)t.hidden=true;},2800);
+  return msg;
+}
+function initChrome(){
+  $('#head').innerHTML=
+    '<div class="brand"><span class="m80" aria-hidden="true"><i></i><b></b></span>'+ico('brand')+'<b>BPMN</b></div>'+
+    '<input id="pname" type="text" aria-label="Process name">'+
+    '<span class="bsep"></span>'+
+    '<button class="ib" data-act="undo" aria-label="Undo" data-tip="Undo" data-k="Mod+Z">'+ico('undo')+'</button>'+
+    '<button class="ib" data-act="redo" aria-label="Redo" data-tip="Redo" data-k="Mod+Shift+Z">'+ico('redo')+'</button>'+
+    '<button class="tb q" data-act="layout" aria-label="Auto-layout" data-tip="Auto-layout & route" data-k="Mod+L">'+ico('layout')+'<span class="lbl">Layout</span></button>'+
+    '<span class="sp"></span>'+
+    '<button id="vpill" class="vpill ok" data-act="verify" aria-label="Soundness verification status"></button>'+
+    '<button id="bplay" class="tb bplay" data-act="sim" aria-label="Simulate tokens" data-tip="Play token simulator" data-k="Space">'+ico('play')+'<span class="lbl">Simulate</span></button>'+
+    '<span class="bsep"></span>'+
+    '<button class="tb q" data-act="open" aria-label="Open file" data-tip="Open .bpmn, .json, .svg, .png, .mmd" data-k="Mod+O">'+ico('open')+'<span class="lbl">Open</span></button>'+
+    '<button class="tb q" data-act="saveXml" aria-label="Export BPMN XML" data-tip="Save OMG BPMN 2.0 XML" data-k="Mod+S">'+ico('down')+'<span class="lbl">.bpmn</span></button>'+
+    '<button class="ib" data-act="share" aria-label="Copy share link" data-tip="Copy #d= share link">'+ico('link')+'</button>'+
+    '<button class="ib" data-act="cmdk" aria-label="Command palette" data-tip="Command palette" data-k="Mod+K">'+ico('cmd')+'</button>'+
+    '<button class="ib" id="schBtn" data-act="scheme" aria-label="Toggle color scheme" data-tip="Light / Dark mode">'+ico('moon')+'</button>'+
+    '<button class="ib" data-act="keys" aria-label="Keyboard shortcuts" data-tip="Shortcuts" data-k="?">'+ico('keys')+'</button>'+
+    '<button class="ib" data-act="side" aria-label="Toggle side panel" data-tip="Inspector & Soundness">'+ico('side')+'</button>';
+
+  $('#rail').innerHTML=RAIL_ITEMS.map(it=>it.sep?'<span class="sep"></span>':
+    '<button class="ib" data-tool="'+it.id+'" data-k="'+it.k+'" aria-label="'+esc(it.t)+'" data-tip="'+esc(it.t)+'">'+ico(it.ic)+'</button>').join('');
+
+  $('#vslot').innerHTML=
+    '<button class="ib" data-act="zout" aria-label="Zoom out" data-tip="Zoom out" data-k="-">'+ico('zout')+'</button>'+
+    '<span id="zk">100%</span>'+
+    '<button class="ib" data-act="zin" aria-label="Zoom in" data-tip="Zoom in" data-k="=">'+ico('zin')+'</button>'+
+    '<button class="ib" data-act="fit" aria-label="Fit to view" data-tip="Fit diagram" data-k="0">'+ico('fit')+'</button><span class="sep"></span>';
+
+  $('.stabs').innerHTML=[['inspect','Inspect'],['verify','Verify'],['templates','Templates'],['files','Files']].map(([id,lb])=>
+    '<button role="tab" data-tab="'+id+'" aria-selected="'+(tab===id)+'" class="'+(tab===id?'on':'')+'">'+lb+'</button>').join('');
+
+  $('#cpad').innerHTML=
+    '<button data-qa="task:task" aria-label="Append Task" data-tip="Append Task (Tab)">'+ico('task')+'</button>'+
+    '<button data-qa="task:agent" aria-label="Append AI Agent" data-tip="Append AI Agent Task">'+ico('agent')+'</button>'+
+    '<button data-qa="gateway:xor" aria-label="Append XOR Gateway" data-tip="Append XOR Gateway">'+ico('xor')+'</button>'+
+    '<button data-qa="end:none" aria-label="Append End Event" data-tip="Append End Event">'+ico('end')+'</button>'+
+    '<span class="csep"></span>'+
+    '<button data-qa="connect" aria-label="Connect to another node" data-tip="Connect flow (C)">'+ico('conn')+'</button>'+
+    '<button data-qa="del" aria-label="Delete selected" data-tip="Delete (Backspace)">'+ico('del')+'</button>';
+
+  // Build peek & keys sheet once
+  $('#peek').innerHTML='<h4>BPMN Shortcuts <span>release Alt to close</span></h4><div class="pk">'+KEYS.map(x=>'<div class="pr"><kbd>'+esc(kfmt(x.k))+'</kbd><span>'+esc(x.d)+'</span></div>').join('')+'</div>';
+  const groups={};for(const k of KEYS){if(!groups[k.g])groups[k.g]=[];groups[k.g].push(k);}
+  $('#keys .pop').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>Keyboard shortcuts</h2><button class="ib" data-close="keys" aria-label="Close">✕</button></div><p>Hold Alt/Option on the canvas for a quick overlay.</p><div class="kc">'+
+    Object.entries(groups).map(([g,arr])=>'<div class="kg"><h3>'+esc(g)+'</h3>'+arr.map(x=>'<div class="kr"><span>'+esc(x.d)+'</span><kbd>'+esc(kfmt(x.k))+'</kbd></div>').join('')+'</div>').join('')+'</div>';
+
+  // Wire pname input (guard activeElement)
+  $('#pname').addEventListener('input',e=>{M.name=e.target.value;dirty=true;try{localStorage.setItem(LS_CUR,JSON.stringify(M));}catch{}});
+}
+
+function positionCpad(){
+  const cp=$('#cpad');if(!cp)return;
+  if(selKind!=='node'||!sel||sim.on||editTarget){cp.hidden=true;return;}
+  const n=N(sel);if(!n){cp.hidden=true;return;}
+  const pt=worldToScreen(n.x+n.w/2,n.y);
+  const st=$('#stage').getBoundingClientRect();
+  cp.hidden=false;
+  const cw=cp.offsetWidth||190;
+  cp.style.left=R1(clamp(pt.x-cw/2,8,Math.max(8,st.width-cw-8)))+'px';
+  cp.style.top=R1(Math.max(8,pt.y-42))+'px';
+}
+
+function renderHint(){
+  const h=$('#hint');if(!h)return;
+  if(connFrom){
+    h.innerHTML='<span class="hc">Connecting from '+esc(N(connFrom)?.name||connFrom)+'</span><span class="hk">Click target node</span><button class="hk" data-act="cancelConn"><kbd>Esc</kbd> Cancel</button>';
+    return;
+  }
+  if(sim.on){
+    h.innerHTML='<span class="hc">Simulator · Step '+sim.step+'</span><button class="hk" data-act="simStep"><kbd>S</kbd> Step</button><button class="hk" data-act="flip"><kbd>F</kbd> Flip gate</button><button class="hk" data-act="simStop"><kbd>Esc</kbd> Stop</button>';
+    return;
+  }
+  if(selKind==='node'&&N(sel)){
+    const n=N(sel);
+    h.innerHTML='<span class="hc">'+esc(n.name||n.kind)+'</span><button class="hk" data-act="qaTask"><kbd>Tab</kbd> Append task</button><button class="hk" data-act="rename"><kbd>Enter</kbd> Rename</button><button class="hk" data-act="startConn"><kbd>C</kbd> Connect</button><button class="hk" data-act="del"><kbd>Del</kbd> Delete</button>';
+  }else if(selKind==='flow'&&FL(sel)){
+    h.innerHTML='<span class="hc">Flow</span><button class="hk" data-act="rename"><kbd>Enter</kbd> Label</button><button class="hk" data-act="del"><kbd>Del</kbd> Delete</button>';
+  }else if(selKind==='lane'&&findLane(sel)){
+    h.innerHTML='<span class="hc">Lane: '+esc(findLane(sel).lane.name)+'</span><button class="hk" data-act="rename"><kbd>Enter</kbd> Rename</button><button class="hk" data-act="del"><kbd>Del</kbd> Delete</button>';
+  }else{
+    h.innerHTML='<span class="hc">Canvas</span><button class="hk" data-act="cmdk"><kbd>'+esc(kfmt('Mod+K'))+'</kbd> Commands</button><button class="hk" data-act="layout"><kbd>'+esc(kfmt('Mod+L'))+'</kbd> Auto-layout</button><button class="hk" data-act="verify">Verify soundness</button><button class="hk" data-act="keys"><kbd>?</kbd> Keys</button>';
+  }
+}
+
+function renderSide(){
+  $$('.stabs button').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));});
+  const sp=$('#spanel');if(!sp)return;
+  if(tab==='inspect'){
+    if(selKind==='node'&&N(sel)){
+      const n=N(sel);
+      let subRow='';
+      if(n.kind==='task')subRow='<div class="frow"><label for="p_sub">Task type</label><select id="p_sub">'+TASK_SUBS.map(([v,l])=>'<option value="'+v+'"'+(n.subtype===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>';
+      else if(n.kind==='gateway')subRow='<div class="frow"><label for="p_sub">Gateway</label><select id="p_sub">'+GW_SUBS.map(([v,l])=>'<option value="'+v+'"'+(n.subtype===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>';
+      else if(n.kind==='start'||n.kind==='intermediate'||n.kind==='boundary'||n.kind==='end')subRow='<div class="frow"><label for="p_sub">Trigger</label><select id="p_sub">'+EV_SUBS.map(([v,l])=>'<option value="'+v+'"'+(n.subtype===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>';
+      sp.innerHTML=
+        '<div class="fsec"><h3>Element ('+esc(n.kind)+')</h3>'+
+          '<div class="frow"><label for="p_name">Label</label><input id="p_name" type="text" value="'+esc(n.name)+'"></div>'+
+          subRow+
+          '<div class="frow"><label for="p_actor">Actor</label><input id="p_actor" type="text" placeholder="e.g. InvoiceAgent, SRE, ERP Bot" value="'+esc(n.actor||'')+'"></div>'+
+          '<div class="frow"><label>ID</label><span class="mut" style="font-family:var(--mono);font-size:11.5px">'+esc(n.id)+'</span></div>'+
+        '</div>'+
+        '<div class="fsec"><h3>Documentation / Prompt / Spec</h3><textarea id="p_notes" placeholder="Notes, prompt, API contract, or SLA...">'+esc(n.notes||'')+'</textarea></div>'+
+        '<div class="fsec"><h3>Quick Actions</h3><div class="fbtns"><button data-qa="task:task">+ Task</button><button data-qa="task:agent">+ AI Agent</button><button data-qa="gateway:xor">+ XOR</button><button data-qa="connect">Connect</button><button data-act="del">Delete</button></div></div>';
+    }else if(selKind==='flow'&&FL(sel)){
+      const f=FL(sel);
+      sp.innerHTML=
+        '<div class="fsec"><h3>Flow ('+esc(f.kind)+')</h3>'+
+          '<div class="frow"><label for="f_name">Label</label><input id="f_name" type="text" value="'+esc(f.name||'')+'"></div>'+
+          '<div class="frow"><label for="f_kind">Kind</label><select id="f_kind"><option value="sequence"'+(f.kind==='sequence'?' selected':'')+'>Sequence Flow</option><option value="message"'+(f.kind==='message'?' selected':'')+'>Message Flow</option><option value="association"'+(f.kind==='association'?' selected':'')+'>Association</option></select></div>'+
+          '<div class="frow"><label for="f_cond">Condition</label><input id="f_cond" type="text" placeholder="e.g. amount > 5000" value="'+esc(f.condition||'')+'"></div>'+
+          '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input id="f_def" type="checkbox"'+(f.isDefault?' checked':'')+'> Default branch (gateway slash)</label>'+
+          '<div class="fbtns"><button data-act="del">Delete Flow</button></div>'+
+        '</div>';
+    }else if(selKind==='pool'&&PL(sel)){
+      const p=PL(sel);
+      sp.innerHTML=
+        '<div class="fsec"><h3>Pool</h3>'+
+          '<div class="frow"><label for="pl_name">Name</label><input id="pl_name" type="text" value="'+esc(p.name)+'"></div>'+
+          '<div class="fbtns"><button data-act="addLane">+ Add Swimlane</button><button data-act="del">Delete Pool</button></div>'+
+        '</div>'+
+        '<div class="fsec"><h3>Swimlanes ('+(p.lanes||[]).length+')</h3>'+
+          (p.lanes||[]).map((l,i)=>'<div class="frow"><label>Lane '+(i+1)+'</label><input data-lane-name="'+esc(l.id)+'" type="text" value="'+esc(l.name)+'"></div>').join('')+
+        '</div>';
+    }else if(selKind==='lane'&&findLane(sel)){
+      const {pool:p,lane:l}=findLane(sel);
+      sp.innerHTML=
+        '<div class="fsec"><h3>Swimlane</h3>'+
+          '<div class="frow"><label for="ln_name">Name</label><input id="ln_name" type="text" value="'+esc(l.name)+'"></div>'+
+          '<div class="frow"><label>Pool</label><span class="mut">'+esc(p.name)+'</span></div>'+
+          '<div class="fbtns"><button data-act="del">Delete Swimlane</button></div>'+
+        '</div>';
+    }else{
+      sp.innerHTML=
+        '<div class="fsec"><h3>Process Overview</h3>'+
+          '<div class="meta-bar"><span class="badge">'+M.nodes.length+' elements</span><span class="badge">'+M.flows.length+' flows</span><span class="badge">'+M.pools.length+' pools</span></div>'+
+          '<p class="mut" style="margin:4px 0 0;font-size:12px;line-height:1.45">Select any BPMN element, gateway, flow, or pool to inspect properties, or pick a tool on the left rail to place on the canvas.</p>'+
+        '</div>'+
+        '<div class="fsec"><h3>Soundness Summary</h3>'+
+          '<div class="vcard '+(proof.sound?(proof.warns?'wrn':'ok'):'err')+'">'+
+            '<div class="vh"><span>'+(proof.sound?'Formally Sound':'Soundness Violation')+'</span><span class="vc">'+proof.statesExplored+' states</span></div>'+
+            '<p>'+(proof.sound?(proof.warns?proof.warns+' warning(s), 0 deadlocks.':'Zero deadlocks, zero lack-of-sync races, every path terminates cleanly.'):proof.errors+' error(s) found. Open the Verify tab to trace counterexamples.')+'</p>'+
+            '<div class="vact"><button data-tab-go="verify">Open Soundness Prover</button></div>'+
+          '</div>'+
+        '</div>';
+    }
+  }else if(tab==='verify'){
+    const hdr='<div class="fsec"><h3>Formal Soundness Prover</h3>'+
+      '<div class="meta-bar"><span class="badge">'+(proof.sound?'SOUND':'UNSOUND')+'</span><span class="badge">'+proof.statesExplored+' reachable states</span><span class="badge">'+proof.errors+' errors · '+proof.warns+' warnings</span></div>'+
+      (traceHL?'<div class="fbtns"><button data-act="clearTrace">Clear counterexample highlight</button></div>':'')+
+    '</div>';
+    if(!proof.issues.length){
+      sp.innerHTML=hdr+'<div class="vcard ok"><div class="vh"><span>All Checks Passed</span><span class="vc">SOUND</span></div><p>Bounded Petri-net reachability explored '+proof.statesExplored+' state(s) with 0 deadlocks, 0 lack-of-synchronization races, 0 livelocks, and 0 unreachable nodes.</p></div>';
+    }else{
+      sp.innerHTML=hdr+proof.issues.map((it,idx)=>
+        '<div class="vcard '+(it.severity==='error'?'err':'wrn')+'">'+
+          '<div class="vh"><span>'+esc(it.code.replace(/_/g,' '))+'</span><span class="vc">'+it.severity.toUpperCase()+'</span></div>'+
+          '<p>'+esc(it.message)+'</p>'+
+          '<div class="vact"><button data-trace="'+idx+'">Trace counterexample</button>'+(it.nodeId?'<button data-focus-node="'+esc(it.nodeId)+'">Select node</button>':'')+'</div>'+
+        '</div>').join('');
+    }
+  }else if(tab==='templates'){
+    sp.innerHTML='<div class="fsec"><h3>BPMN 2.0 &amp; Agentic Templates</h3>'+
+      TEMPLATES.map(t=>'<button class="tpl" data-tpl="'+t.id+'"><b>'+esc(t.title)+'</b><span>'+esc(t.desc)+'</span></button>').join('')+
+    '</div>';
+  }else if(tab==='files'){
+    const lib=loadLib();
+    sp.innerHTML=
+      '<div class="fsec"><h3>OMG BPMN 2.0 &amp; Open Formats</h3><div class="fbtns">'+
+        '<button class="pri" data-act="saveXml">Export .bpmn XML</button>'+
+        '<button data-act="open">Open File</button>'+
+        '<button data-act="saveJson">.bpmn.json</button>'+
+        '<button data-act="saveSvg">SVG (reopenable)</button>'+
+        '<button data-act="savePng">PNG (reopenable)</button>'+
+        '<button data-act="share">Copy #d= Link</button>'+
+      '</div><p class="mut" style="margin:4px 0 0;font-size:11.5px">Drop any .bpmn, .bpmn.json, .svg, .png, or Mermaid .mmd onto the canvas. Zero bytes leave your browser.</p></div>'+
+      '<div class="fsec"><h3>Browser Library</h3><div class="fbtns"><button data-act="saveLib">Save current to library</button><button data-act="clear">New blank canvas</button></div>'+
+        (lib.length?lib.map((item,i)=>'<div class="li"><button class="nm" data-lib-load="'+i+'">'+esc(item.name)+'</button><button class="ib" data-lib-del="'+i+'" aria-label="Delete '+esc(item.name)+'">✕</button></div>').join(''):'<p class="mut" style="margin:4px 0;font-size:12px">No saved processes yet.</p>')+
+      '</div>';
+  }
+}
+
+function render(opts){
+  if(!proof)proof=verifyModel(M);
+  const P=palette();
+  if(!opts||!opts.skipDefs)$('#defs').innerHTML=buildDefs(P);
+  $('#world').innerHTML=renderScene(P,false);
+  applyTransform(false);
+
+  // Header state
+  const pn=$('#pname');if(pn&&document.activeElement!==pn)pn.value=M.name||'';
+  const vp=$('#vpill');
+  if(vp){
+    vp.className='vpill '+(proof.sound?(proof.warns?'wrn':'ok'):'err');
+    vp.innerHTML='<span class="vdot"></span><span class="vlbl">'+(proof.sound?(proof.warns?proof.warns+' Warn':'Sound'):proof.errors+' Issue'+(proof.errors===1?'':'s'))+'</span>';
+  }
+  const bp=$('#bplay');
+  if(bp){
+    bp.classList.toggle('on',sim.on);
+    bp.innerHTML=(sim.on?ico('stop'):ico('play'))+'<span class="lbl">'+(sim.on?'Stop':'Simulate')+'</span>';
+  }
+  const uBtn=$('[data-act=undo]'),rBtn=$('[data-act=redo]');
+  if(uBtn)uBtn.disabled=!undoStack.length;
+  if(rBtn)rBtn.disabled=!redoStack.length;
+
+  // Rail active state
+  $$('#rail [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool));
+  const st=$('#stage');
+  st.classList.toggle('hand',tool==='hand');
+  st.classList.toggle('conn',tool==='connect'||!!connFrom);
+
+  // Simulator bar
+  const sb=$('#sbar');
+  if(sim.on){
+    sb.hidden=false;
+    sb.innerHTML=
+      '<button class="tb q" data-act="simToggle">'+(sim.playing?ico('stop')+'Pause':ico('play')+'Resume')+'</button>'+
+      '<button class="tb q" data-act="simStep">'+ico('step')+'Step</button>'+
+      '<button class="tb q" data-act="flip">'+ico('flip')+'Flip Gate</button>'+
+      '<span class="sm">'+esc(sim.finished?'Completed ('+sim.step+' steps)':sim.log[sim.log.length-1]||'Ready')+'</span>'+
+      '<button class="ib" data-act="simStop" aria-label="Stop simulator">✕</button>';
+  }else sb.hidden=true;
+
+  positionCpad();
+  renderHint();
+  const sp=$('#spanel');
+  if((!opts||!opts.skipSide)&&!(sp&&sp.contains(document.activeElement)))renderSide();
+}
+
+/* Command palette */
+const COMMANDS=()=>[
+  {n:'Export OMG BPMN 2.0 XML (.bpmn)',g:'Files',k:'Mod+S',fn:saveXml},
+  {n:'Open file (.bpmn, .json, .svg, .png, .mmd)',g:'Files',k:'Mod+O',fn:()=>$('#fileIn').click()},
+  {n:'Save .bpmn.json',g:'Files',fn:saveJson},
+  {n:'Export reopenable SVG',g:'Files',fn:saveSvg},
+  {n:'Export reopenable PNG',g:'Files',fn:savePng},
+  {n:'Copy #d= share link',g:'Files',fn:()=>shareLink(true)},
+  {n:'Run Formal Soundness Prover',g:'Verify',k:'Mod+Shift+V',fn:()=>{tab='verify';$('#app').classList.remove('noside');proof=verifyModel(M);render();toast(proof.sound?'Process is formally sound':'Found '+proof.errors+' soundness issue(s)');}},
+  {n:'Start / Stop Token Simulator',g:'Verify',k:'Space',fn:()=>sim.on?simStop():simStart()},
+  {n:'Auto-layout & orthogonal route',g:'Layout',k:'Mod+L',fn:()=>{snapshot();runAutoLayoutOn(M);commit('Auto-laid out');fit();}},
+  {n:'Fit diagram to screen',g:'View',k:'0',fn:fit},
+  {n:'Toggle Light / Dark scheme',g:'View',fn:cycleScheme},
+  {n:'New blank canvas',g:'Edit',fn:clearCanvas},
+  ...TEMPLATES.map(t=>({n:'Template: '+t.title,g:'Templates',fn:()=>loadTemplate(t.id)}))
+];
+let cmdIdx=0;
+function openCmdk(){$('#cmdk').hidden=false;$('#cmdq').value='';cmdIdx=0;renderCmdList();$('#cmdq').focus();}
+function renderCmdList(){
+  const q=($('#cmdq').value||'').trim().toLowerCase();
+  const list=COMMANDS().filter(c=>!q||c.n.toLowerCase().includes(q)||c.g.toLowerCase().includes(q));
+  cmdIdx=clamp(cmdIdx,0,Math.max(0,list.length-1));
+  $('#cmdl').innerHTML=list.length?list.map((c,i)=>'<div class="ci'+(i===cmdIdx?' on':'')+'" role="option" data-cidx="'+i+'"><span>'+esc(c.n)+'</span><span class="sp"></span><span class="g">'+esc(c.g)+'</span>'+(c.k?'<kbd>'+esc(kfmt(c.k))+'</kbd>':'')+'</div>').join(''):'<div class="cn">No matching commands</div>';
+  $('#cmdl')._list=list;
+}
+function loadTemplate(id){
+  const t=TEMPLATES.find(x=>x.id===id);if(!t)return;
+  simStop();snapshot();M=ensureValidModel(clone(t.model));sel=null;selKind=null;commit('Loaded '+t.title);fit();
+}
+function clearCanvas(){
+  simStop();snapshot();M=ensureValidModel({name:'Untitled Process',pools:[],nodes:[{id:'Start_1',kind:'start',subtype:'none',name:'Start',x:120,y:160,w:36,h:36}],flows:[]});sel='Start_1';selKind='node';commit('New blank process');fit();
+}
+function setScheme(mode){
+  if(mode!=='light'&&mode!=='dark'&&mode!=='auto')throw new Error('bpmn: scheme must be light, dark, or auto');
+  scheme=mode;
+  if(mode==='auto'){document.documentElement.removeAttribute('data-scheme');try{localStorage.removeItem(LS_SCH);}catch{}}
+  else{document.documentElement.setAttribute('data-scheme',mode);try{localStorage.setItem(LS_SCH,mode);}catch{}}
+  const isDark=mode==='dark'||(mode==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+  const b=$('#schBtn');if(b)b.innerHTML=ico(isDark?'sun':'moon');
+  render();
+  return isDark?'dark':'light';
+}
+function cycleScheme(){
+  const isDark=document.documentElement.getAttribute('data-scheme')==='dark'||(!document.documentElement.getAttribute('data-scheme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+  setScheme(isDark?'light':'dark');
+}
+
+/* =========================================================================
+   EVENT WIRING (Emil Kowalski Pointer Capture, Keyboard, Drag/Drop, Tooltips)
+   ========================================================================= */
+function wireEvents(){
+  // Click delegation
+  document.addEventListener('click',e=>{
+    const closeEl=e.target.closest('[data-close]');
+    if(closeEl){$('#'+closeEl.dataset.close).hidden=true;return;}
+    const tBtn=e.target.closest('[data-tab]');
+    if(tBtn){tab=tBtn.dataset.tab;renderSide();return;}
+    const tGo=e.target.closest('[data-tab-go]');
+    if(tGo){tab=tGo.dataset.tabGo;$('#app').classList.remove('noside');renderSide();return;}
+    const tplBtn=e.target.closest('[data-tpl]');
+    if(tplBtn){loadTemplate(tplBtn.dataset.tpl);return;}
+    const trBtn=e.target.closest('[data-trace]');
+    if(trBtn){
+      const it=proof&&proof.issues[+trBtn.dataset.trace];
+      if(it){traceHL=it.trace;sel=it.nodeId||null;selKind=it.nodeId?'node':null;render();toast('Highlighted counterexample: '+it.code);}
+      return;
+    }
+    const fnBtn=e.target.closest('[data-focus-node]');
+    if(fnBtn){sel=fnBtn.dataset.focusNode;selKind='node';render();return;}
+    const libL=e.target.closest('[data-lib-load]');
+    if(libL){const item=loadLib()[+libL.dataset.libLoad];if(item){snapshot();M=ensureValidModel(item.data);sel=null;selKind=null;commit('Opened '+item.name);fit();}return;}
+    const libD=e.target.closest('[data-lib-del]');
+    if(libD){const list=loadLib();list.splice(+libD.dataset.libDel,1);localStorage.setItem(LS_LIB,JSON.stringify(list));renderSide();return;}
+    const ci=e.target.closest('.ci');
+    if(ci&&$('#cmdl')._list){const c=$('#cmdl')._list[+ci.dataset.cidx];$('#cmdk').hidden=true;if(c)c.fn();return;}
+    const tl=e.target.closest('[data-tool]');
+    if(tl){tool=tl.dataset.tool;connFrom=null;render();return;}
+    const qa=e.target.closest('[data-qa]');
+    if(qa){
+      const v=qa.dataset.qa;
+      if(v==='del')deleteSelected();
+      else if(v==='connect'){if(selKind==='node'){connFrom=sel;tool='connect';render();}}
+      else{const [k,s]=v.split(':');quickAppend(k,s);}
+      return;
+    }
+    const act=e.target.closest('[data-act]');
+    if(!act)return;
+    const a=act.dataset.act;
+    if(a==='undo')undo();
+    else if(a==='redo')redo();
+    else if(a==='layout'){snapshot();runAutoLayoutOn(M);commit('Auto-laid out & routed');fit();}
+    else if(a==='verify'){tab='verify';$('#app').classList.remove('noside');proof=verifyModel(M);render();}
+    else if(a==='sim'){if(sim.on)simStop();else simStart();}
+    else if(a==='simStop')simStop();
+    else if(a==='simStep')simStep();
+    else if(a==='simToggle'){sim.playing=!sim.playing;if(sim.playing){if(!sim.timer)sim.timer=setInterval(()=>{if(sim.on&&sim.playing)simStep();},850);}else if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();}
+    else if(a==='flip')simFlip();
+    else if(a==='open')$('#fileIn').click();
+    else if(a==='saveXml')saveXml();
+    else if(a==='saveJson')saveJson();
+    else if(a==='saveSvg')saveSvg();
+    else if(a==='savePng')savePng();
+    else if(a==='share')shareLink(true);
+    else if(a==='cmdk')openCmdk();
+    else if(a==='scheme')cycleScheme();
+    else if(a==='keys')$('#keys').hidden=!$('#keys').hidden;
+    else if(a==='side'){$('#app').classList.toggle('noside');setTimeout(positionCpad,20);}
+    else if(a==='zout')zoomBy(0.85);
+    else if(a==='zin')zoomBy(1.18);
+    else if(a==='fit')fit();
+    else if(a==='del')deleteSelected();
+    else if(a==='rename'){if(sel)startEdit(sel,selKind);}
+    else if(a==='qaTask')quickAppend('task','task');
+    else if(a==='startConn'){if(selKind==='node'){connFrom=sel;tool='connect';render();}}
+    else if(a==='cancelConn'){connFrom=null;tool='select';render();}
+    else if(a==='clearTrace'){traceHL=null;render();}
+    else if(a==='saveLib')saveToLib();
+    else if(a==='clear')clearCanvas();
+    else if(a==='addLane'&&selKind==='pool'&&PL(sel)){snapshot();const p=PL(sel);p.lanes.push({id:uid('Lane'),name:'Lane '+(p.lanes.length+1),h:140});p.h=p.lanes.reduce((acc,l)=>acc+l.h,0);commit('Added swimlane');}
+  });
+
+  // Side panel live input bindings (preserve focus + undo snapshot on first edit)
+  let inspSnap=false;
+  $('#spanel').addEventListener('focusin',()=>{inspSnap=false;});
+  $('#spanel').addEventListener('input',e=>{
+    const t=e.target;
+    const snap=()=>{if(!inspSnap){snapshot();inspSnap=true;}};
+    if(selKind==='node'&&N(sel)){
+      const n=N(sel);
+      if(t.id==='p_name'){snap();n.name=t.value;commit(null,{skipSide:true});}
+      else if(t.id==='p_actor'){snap();n.actor=t.value;commit(null,{skipSide:true});}
+      else if(t.id==='p_notes'){snap();n.notes=t.value;commit(null,{skipSide:true});}
+    }else if(selKind==='flow'&&FL(sel)){
+      const f=FL(sel);
+      if(t.id==='f_name'){snap();f.name=t.value;commit(null,{skipSide:true});}
+      else if(t.id==='f_cond'){snap();f.condition=t.value;commit(null,{skipSide:true});}
+    }else if(selKind==='pool'&&PL(sel)){
+      const p=PL(sel);
+      if(t.id==='pl_name'){snap();p.name=t.value;commit(null,{skipSide:true});}
+      else if(t.dataset.laneName){const l=p.lanes.find(x=>x.id===t.dataset.laneName);if(l){snap();l.name=t.value;commit(null,{skipSide:true});}}
+    }else if(selKind==='lane'&&findLane(sel)&&t.id==='ln_name'){
+      snap();findLane(sel).lane.name=t.value;commit(null,{skipSide:true});
+    }
+  });
+  $('#spanel').addEventListener('change',e=>{
+    const t=e.target;
+    if(selKind==='node'&&N(sel)&&t.id==='p_sub'){snapshot();N(sel).subtype=t.value;commit('Updated type');}
+    else if(selKind==='flow'&&FL(sel)){
+      const f=FL(sel);
+      if(t.id==='f_kind'){snapshot();f.kind=t.value;delete f.waypoints;commit('Updated flow kind');}
+      else if(t.id==='f_def'){snapshot();if(t.checked)M.flows.forEach(x=>{if(x.from===f.from)x.isDefault=false;});f.isDefault=t.checked;commit();}
+    }
+  });
+
+  // Pointer gestures on #stage with strict setPointerCapture + single active pointerId
+  const stage=$('#stage');
+  stage.addEventListener('pointerdown',e=>{
+    if(e.target.closest('#cpad,#sbar,#ed,#peek'))return;
+    if(e.button!==0&&e.button!==1)return;
+    endEdit(true);
+    if(drag)return; // ignore second finger
+    const ndEl=e.target.closest('[data-node]'),flEl=e.target.closest('[data-flow]'),plEl=e.target.closest('[data-pool-hd]'),lnEl=e.target.closest('[data-lane-hd]');
+    const wp=screenToWorld(e.clientX,e.clientY);
+
+    if(tool.startsWith('add:')){
+      const [,k,s]=tool.split(':');
+      if(k==='pool')addPoolAt(wp.x,wp.y);
+      else addNodeAt(k,s,wp.x,wp.y);
+      return;
+    }
+    if(tool==='connect'||connFrom){
+      if(ndEl){
+        const nid=ndEl.dataset.node;
+        if(!connFrom){connFrom=nid;render();}
+        else{connectNodes(connFrom,nid);connFrom=null;tool='select';render();}
+      }else{connFrom=null;tool='select';render();}
+      return;
+    }
+    if(tool==='hand'||e.button===1||(!ndEl&&!flEl&&!plEl&&!lnEl)){
+      if(!ndEl&&!flEl&&!plEl&&!lnEl){sel=null;selKind=null;render();}
+      drag={type:'pan',pid:e.pointerId,sx:e.clientX,sy:e.clientY,vx:V.x,vy:V.y};
+      stage.classList.add('pan');
+      try{stage.setPointerCapture(e.pointerId);}catch{}
+      return;
+    }
+    if(ndEl){
+      const nid=ndEl.dataset.node,n=N(nid);if(!n)return;
+      if(sel!==nid||selKind!=='node'){sel=nid;selKind='node';render();}
+      const attached=M.nodes.filter(b=>b.kind==='boundary'&&b.attachedTo===nid).map(b=>({id:b.id,x:b.x,y:b.y}));
+      drag={type:'node',pid:e.pointerId,id:nid,sx:wp.x,sy:wp.y,ox:n.x,oy:n.y,moved:false,attached};
+      try{stage.setPointerCapture(e.pointerId);}catch{}
+      return;
+    }
+    if(flEl){
+      const fid=flEl.dataset.flow;
+      const changed=sel!==fid||selKind!=='flow';
+      sel=fid;selKind='flow';
+      if(sim.on){const f=FL(fid);if(f){sim.choices[f.from]=f.id;}render();}
+      else if(changed)render();
+      return;
+    }
+    if(plEl){
+      const pid=plEl.dataset.poolHd,p=PL(pid);if(!p)return;
+      if(sel!==pid||selKind!=='pool'){sel=pid;selKind='pool';render();}
+      drag={type:'pool',pid:e.pointerId,id:pid,sx:wp.x,sy:wp.y,ox:p.x,oy:p.y,moved:false,kids:M.nodes.filter(n=>n.pool===pid).map(n=>({id:n.id,x:n.x,y:n.y}))};
+      try{stage.setPointerCapture(e.pointerId);}catch{}
+      return;
+    }
+    if(lnEl){
+      const lid=lnEl.dataset.laneHd;
+      if(sel!==lid||selKind!=='lane'){sel=lid;selKind='lane';render();}
+    }
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    if(drag.type==='pan'){
+      V.x=drag.vx+(e.clientX-drag.sx);V.y=drag.vy+(e.clientY-drag.sy);applyTransform(false);return;
+    }
+    const wp=screenToWorld(e.clientX,e.clientY);
+    const dx=wp.x-drag.sx,dy=wp.y-drag.sy;
+    if(!drag.moved&&Math.hypot(dx,dy)>3){snapshot();drag.moved=true;}
+    if(!drag.moved)return;
+    if(drag.type==='node'){
+      const n=N(drag.id);if(!n)return;
+      const nx=Math.round((drag.ox+dx)/5)*5,ny=Math.round((drag.oy+dy)/5)*5;
+      const ddx=nx-drag.ox,ddy=ny-drag.oy;
+      n.x=nx;n.y=ny;
+      syncNodeContainment(n);
+      const movedIds=new Set([n.id]);
+      for(const a of (drag.attached||[])){const b=N(a.id);if(b){b.x=a.x+ddx;b.y=a.y+ddy;b.pool=n.pool;b.lane=n.lane;movedIds.add(b.id);}}
+      for(const f of M.flows)if(movedIds.has(f.from)||movedIds.has(f.to))delete f.waypoints;
+      render({skipSide:true,skipDefs:true});
+    }else if(drag.type==='pool'){
+      const p=PL(drag.id);if(!p)return;
+      const ndx=Math.round(dx/5)*5,ndy=Math.round(dy/5)*5;
+      p.x=drag.ox+ndx;p.y=drag.oy+ndy;
+      const movedIds=new Set([p.id]);
+      for(const k of drag.kids){const n=N(k.id);if(n){n.x=k.x+ndx;n.y=k.y+ndy;movedIds.add(n.id);}}
+      for(const f of M.flows)if(movedIds.has(f.from)||movedIds.has(f.to))delete f.waypoints;
+      render({skipSide:true,skipDefs:true});
+    }
+  });
+  const endDrag=e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    const wasMoved=drag.moved;drag=null;stage.classList.remove('pan');
+    try{stage.releasePointerCapture(e.pointerId);}catch{}
+    if(wasMoved)commit();
+  };
+  stage.addEventListener('pointerup',endDrag);
+  stage.addEventListener('pointercancel',endDrag);
+  stage.addEventListener('dblclick',e=>{
+    const hit=sel=>{
+      const direct=e.target.closest&&e.target.closest(sel);if(direct)return direct;
+      if(document.elementsFromPoint){for(const el of document.elementsFromPoint(e.clientX,e.clientY)){const m=el.closest&&el.closest(sel);if(m)return m;}}
+      return null;
+    };
+    const ndEl=hit('[data-node]'),flEl=hit('[data-flow]'),plEl=hit('[data-pool-hd]'),lnEl=hit('[data-lane-hd]');
+    if(ndEl)startEdit(ndEl.dataset.node,'node');
+    else if(flEl)startEdit(flEl.dataset.flow,'flow');
+    else if(plEl)startEdit(plEl.dataset.poolHd,'pool');
+    else if(lnEl)startEdit(lnEl.dataset.laneHd,'lane');
+  });
+  stage.addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(e.ctrlKey||e.metaKey)zoomBy(e.deltaY<0?1.1:0.9,e.clientX,e.clientY);
+    else{V.x-=e.deltaX;V.y-=e.deltaY;applyTransform(false);}
+  },{passive:false});
+
+  // Inline label editor
+  $('#ed').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();endEdit(true);}
+    else if(e.key==='Escape'){e.preventDefault();endEdit(false);}
+  });
+  $('#ed').addEventListener('blur',()=>endEdit(true));
+
+  // Command palette input
+  $('#cmdq').addEventListener('input',()=>{cmdIdx=0;renderCmdList();});
+  $('#cmdq').addEventListener('keydown',e=>{
+    const list=$('#cmdl')._list||[];
+    if(e.key==='Escape'){$('#cmdk').hidden=true;return;}
+    if(e.key==='ArrowDown'){e.preventDefault();cmdIdx=Math.min(list.length-1,cmdIdx+1);renderCmdList();}
+    else if(e.key==='ArrowUp'){e.preventDefault();cmdIdx=Math.max(0,cmdIdx-1);renderCmdList();}
+    else if(e.key==='Enter'){e.preventDefault();const c=list[cmdIdx];$('#cmdk').hidden=true;if(c)c.fn();}
+  });
+  $('#cmdk').addEventListener('click',e=>{if(e.target===$('#cmdk'))$('#cmdk').hidden=true;});
+  $('#keys').addEventListener('click',e=>{if(e.target===$('#keys'))$('#keys').hidden=true;});
+
+  // Global keyboard shortcuts + Hold-Alt peek
+  let altTimer=null;
+  document.addEventListener('keydown',e=>{
+    const mod=e.metaKey||e.ctrlKey;
+    if(e.key==='Alt'&&!e.repeat&&!mod&&$('#cmdk').hidden&&$('#keys').hidden){
+      clearTimeout(altTimer);altTimer=setTimeout(()=>{$('#peek').hidden=false;},180);return;
+    }
+    if(mod&&e.key.toLowerCase()==='k'){e.preventDefault();if($('#cmdk').hidden)openCmdk();else $('#cmdk').hidden=true;return;}
+    if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveXml();return;}
+    if(mod&&e.key.toLowerCase()==='o'){e.preventDefault();$('#fileIn').click();return;}
+
+    if(e.target.matches('input,textarea,select'))return;
+    if(mod&&e.key.toLowerCase()==='l'){e.preventDefault();snapshot();runAutoLayoutOn(M);commit('Auto-laid out');fit();return;}
+    if(mod&&e.shiftKey&&e.key.toLowerCase()==='v'){e.preventDefault();tab='verify';$('#app').classList.remove('noside');proof=verifyModel(M);render();return;}
+    if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();return;}
+    if(e.key==='Escape'){
+      if(!$('#cmdk').hidden){$('#cmdk').hidden=true;return;}
+      if(!$('#keys').hidden){$('#keys').hidden=true;return;}
+      if(sim.on){simStop();return;}
+      if(connFrom){connFrom=null;tool='select';render();return;}
+      sel=null;selKind=null;tool='select';traceHL=null;render();return;
+    }
+    if(!$('#cmdk').hidden||!$('#keys').hidden)return;
+    if(e.key==='?'){e.preventDefault();$('#keys').hidden=!$('#keys').hidden;return;}
+    const onBtn=!!e.target.closest('button,a,[role=tab]');
+    const k=e.key.toLowerCase();
+    if(e.key===' '&&!onBtn){e.preventDefault();if(sim.on)simStop();else simStart();return;}
+    if(k==='f'){simFlip();return;}
+    if(sim.on){if(k==='s'){simStep();}return;}
+    if(e.key==='Tab'&&selKind==='node'){e.preventDefault();quickAppend('task','task');return;}
+    if(e.key==='Enter'&&sel&&!onBtn){e.preventDefault();startEdit(sel,selKind);return;}
+    if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();deleteSelected();return;}
+    if(k==='v'){tool='select';connFrom=null;render();}
+    else if(k==='h'){tool='hand';connFrom=null;render();}
+    else if(k==='c'){tool='connect';if(selKind==='node')connFrom=sel;render();}
+    else if(k==='0'){fit();}
+    else if(e.key==='+'){tool='add:gateway:and';render();}
+    else if(e.key==='='){zoomBy(1.15);}
+    else if(e.key==='-'){zoomBy(0.85);}
+    else if(k==='t'){if(selKind==='node')quickAppend('task','task');else{tool='add:task:task';render();}}
+    else if(k==='a'){if(selKind==='node')quickAppend('task','agent');else{tool='add:task:agent';render();}}
+    else if(k==='u'){tool='add:task:user';render();}
+    else if(k==='b'){tool='add:task:bot';render();}
+    else if(k==='p'){tool='add:subprocess:none';render();}
+    else if(k==='g'){if(selKind==='node')quickAppend('gateway','xor');else{tool='add:gateway:xor';render();}}
+    else if(k==='o'){tool='add:gateway:or';render();}
+    else if(k==='l'){tool='add:pool:none';render();}
+    else if(k==='d'){tool='add:dataObject:none';render();}
+    else if(k==='n'){tool='add:annotation:none';render();}
+    else if(k==='1'){tool='add:start:none';render();}
+    else if(k==='2'){tool='add:intermediate:timer';render();}
+    else if(k==='3'){if(selKind==='node')quickAppend('end','none');else{tool='add:end:none';render();}}
+  });
+  document.addEventListener('keyup',e=>{if(e.key==='Alt'){clearTimeout(altTimer);$('#peek').hidden=true;}});
+  window.addEventListener('blur',()=>{clearTimeout(altTimer);$('#peek').hidden=true;});
+
+  // File open + Drag & Drop
+  $('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f);});
+  let dragN=0;
+  document.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dragN++;$('#drop').hidden=false;}});
+  document.addEventListener('dragleave',()=>{dragN=Math.max(0,dragN-1);if(!dragN)$('#drop').hidden=true;});
+  document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault();});
+  document.addEventListener('drop',e=>{dragN=0;$('#drop').hidden=true;if(e.dataTransfer&&e.dataTransfer.files[0]){e.preventDefault();openFile(e.dataTransfer.files[0]);}});
+
+  // Hover tooltips (fine pointer only)
+  const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+    document.addEventListener('pointerover',e=>{
+      const el=e.target.closest('[data-tip]');
+      if(!el){tip.hidden=true;return;}
+      const k=el.dataset.k?'<kbd>'+esc(kfmt(el.dataset.k))+'</kbd>':'';
+      tip.innerHTML='<b>'+esc(el.dataset.tip)+'</b>'+k;
+      tip.hidden=false;
+      const r=el.getBoundingClientRect();
+      tip.style.left=R1(clamp(r.left,8,innerWidth-tip.offsetWidth-8))+'px';
+      tip.style.top=R1(r.bottom+8+tip.offsetHeight<innerHeight?r.bottom+8:r.top-tip.offsetHeight-8)+'px';
+    });
+    document.addEventListener('pointerout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('[data-tip]'))tip.hidden=true;});
+  }
+  window.addEventListener('resize',positionCpad);
+}
+
+/* =========================================================================
+   PUBLIC AI & AUTOMATION API: window.bpmn
+   ========================================================================= */
+function loadAny(input){
+  let next;
+  if(typeof input==='string'){
+    const t=input.trim();
+    if(/<\s*(?:[a-z0-9_-]+:)?definitions\b/i.test(t))next=parseBpmnXml(t);
+    else if(/^\s*(?:```[a-z]*\s*)?(?:flowchart|graph)\b/im.test(t))next=parseMermaidToBpmn(t);
+    else next=ensureValidModel(JSON.parse(t));
+  }else{
+    next=ensureValidModel(input);
+  }
+  simStop();snapshot();M=next;sel=null;selKind=null;commit();fit();
+  return clone(M);
+}
+window.bpmn={
+  load:loadAny,
+  export:()=>clone({name:M.name,pools:M.pools,nodes:M.nodes,flows:M.flows}),
+  xml:()=>toBpmnXml(M),
+  file:()=>fileBody(),
+  svg:(embed)=>standaloneSvg(!!embed),
+  link:()=>shareLink(false),
+  verify:()=>{proof=verifyModel(M);render();return clone(proof);},
+  autoLayout:()=>{snapshot();runAutoLayoutOn(M);commit();fit();return window.bpmn.export();},
+  fit,
+  scheme:(m)=>m==null?(document.documentElement.getAttribute('data-scheme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')):setScheme(m),
+  simStart:()=>{simStart();return simState();},
+  simStep,
+  simFlip,
+  simStop:()=>{simStop();return simState();},
+  simState,
+  template:(id)=>{loadTemplate(id);return window.bpmn.export();},
+  templates:()=>TEMPLATES.map(t=>({id:t.id,title:t.title,desc:t.desc})),
+  clear:()=>{clearCanvas();return window.bpmn.export();},
+  undo:()=>{undo();return window.bpmn.export();},
+  redo:()=>{redo();return window.bpmn.export();},
+  select:(id)=>{if(N(id)){sel=id;selKind='node';}else if(FL(id)){sel=id;selKind='flow';}else if(PL(id)){sel=id;selKind='pool';}else if(findLane(id)){sel=id;selKind='lane';}else{sel=null;selKind=null;}render();return sel;},
+  keys:()=>({context:sim.on?'simulator':selKind||'canvas',actions:KEYS.map(x=>({id:x.id,group:x.g,key:x.k,does:x.d}))}),
+  openFile:(name,data,type)=>openFile(new File([data],String(name),{type:type||''})),
+  get docs(){return location.origin+location.pathname.replace(/[^/]*$/,'')+'llms.txt';}
+};
+
+/* Bootstrap */
+function loadFromHash(){
+  const h=location.hash||'';
+  if(!h.startsWith('#d='))return false;
+  try{
+    const o=JSON.parse(b64d(h.slice(3)));
+    M=ensureValidModel(o);
+    return true;
+  }catch{
+    toast('That share link could not be read');
+    history.replaceState(null,'',location.pathname+location.search);
+    return false;
+  }
+}
+(function boot(){
+  initChrome();
+  const savedSch=(()=>{try{return localStorage.getItem(LS_SCH);}catch{return null;}})();
+  if(savedSch==='light'||savedSch==='dark')scheme=savedSch;
+  if(!loadFromHash()){
+    let restored=null;
+    try{const s=localStorage.getItem(LS_CUR);if(s)restored=ensureValidModel(JSON.parse(s));}catch{}
+    M=restored||ensureValidModel(clone(TEMPLATES[0].model));
+  }
+  proof=verifyModel(M);
+  wireEvents();
+  const isDark=scheme==='dark'||(scheme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+  const b=$('#schBtn');if(b)b.innerHTML=ico(isDark?'sun':'moon');
+  if(innerWidth<920)$('#app').classList.add('noside');
+  render();
+  requestAnimationFrame(fit);
+  window.addEventListener('hashchange',()=>{if(loadFromHash()){proof=verifyModel(M);render();fit();toast('Loaded from share link');}});
+})();
+</script></body></html>

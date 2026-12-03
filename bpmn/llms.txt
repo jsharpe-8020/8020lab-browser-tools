@@ -1,0 +1,77 @@
+# BPMN 2.0 & Agentic Process Modeler
+
+A zero-network, single-file BPMN 2.0 and agentic process workbench with live token simulation, a bounded Petri-net soundness prover (deadlock & lack-of-synchronization detection), and real OMG BPMN 2.0 XML import/export. Nothing is sent to a server, there is no sign-in, and processes stay in the visitor's own browser or local files.
+
+An AI tool can drive it in two ways.
+
+## 1. With a browser: one call loads, verifies, or exports a process
+
+Open https://bpmn.8020lab.com/ and wait for `window.bpmn`. Then, in the page:
+
+    bpmn.load({
+      name: "Agentic Support Triage",
+      pools: [
+        { id: "Pool_1", name: "Support Orchestration", x: 40, y: 40, w: 920, h: 300,
+          lanes: [
+            { id: "Lane_AI", name: "AI Agent", h: 150 },
+            { id: "Lane_Human", name: "Specialist", h: 150 }
+          ] }
+      ],
+      nodes: [
+        { id: "Start_1", kind: "start", subtype: "message", name: "Ticket Opened", x: 130, y: 97, w: 36, h: 36, pool: "Pool_1", lane: "Lane_AI" },
+        { id: "Task_AI", kind: "task", subtype: "agent", name: "Draft Resolution", x: 220, y: 81, w: 136, h: 68, pool: "Pool_1", lane: "Lane_AI", actor: "SupportAgent" },
+        { id: "Gw_1", kind: "gateway", subtype: "xor", name: "Confidence >= 90%?", x: 410, y: 90, w: 50, h: 50, pool: "Pool_1", lane: "Lane_AI" },
+        { id: "Task_H", kind: "task", subtype: "user", name: "Human Review", x: 520, y: 231, w: 136, h: 68, pool: "Pool_1", lane: "Lane_Human", actor: "Support Lead" },
+        { id: "Gw_Join", kind: "gateway", subtype: "xor", name: "", x: 700, y: 90, w: 50, h: 50, pool: "Pool_1", lane: "Lane_AI" },
+        { id: "End_1", kind: "end", subtype: "none", name: "Reply Sent", x: 810, y: 97, w: 36, h: 36, pool: "Pool_1", lane: "Lane_AI" }
+      ],
+      flows: [
+        { id: "F_1", kind: "sequence", from: "Start_1", to: "Task_AI" },
+        { id: "F_2", kind: "sequence", from: "Task_AI", to: "Gw_1" },
+        { id: "F_3", kind: "sequence", from: "Gw_1", to: "Gw_Join", name: "Yes", condition: "confidence >= 0.9", isDefault: true },
+        { id: "F_4", kind: "sequence", from: "Gw_1", to: "Task_H", name: "Escalate", condition: "confidence < 0.9" },
+        { id: "F_5", kind: "sequence", from: "Task_H", to: "Gw_Join" },
+        { id: "F_6", kind: "sequence", from: "Gw_Join", to: "End_1" }
+      ]
+    })
+
+`bpmn.load(input)` also accepts:
+- A raw **OMG BPMN 2.0 XML** string (`<bpmn:definitions ...>`)
+- A **Mermaid flowchart** string (`flowchart LR\n A --> B`)
+
+Other calls on `window.bpmn`:
+- `bpmn.export()`: returns the current process as JSON (`{ name, pools, nodes, flows }`).
+- `bpmn.xml()`: returns standard OMG BPMN 2.0 XML with full `bpmndi:BPMNDiagram` geometry, ready for Camunda, bpmn.io, or UiPath Maestro.
+- `bpmn.verify()`: runs the bounded Petri-net soundness prover and returns `{ sound, errors, warns, statesExplored, issues: [{ code, severity, nodeId, message, trace }] }`.
+- `bpmn.autoLayout()`: runs lane-aware layered layout and orthogonal routing, then returns `bpmn.export()`.
+- `bpmn.simStart()`, `bpmn.simStep()`, `bpmn.simFlip(gatewayId)`, `bpmn.simStop()`, `bpmn.simState()`: control the live BPMN 2.0 token simulator.
+- `bpmn.link()`: returns a stateless `#d=` share link encoding the entire process.
+- `bpmn.svg(embed)`: standalone SVG string; `bpmn.svg(true)` embeds `<metadata id="bpmn-data">` so the SVG reopens as an editable process.
+- `bpmn.file()`: returns `{ app: "bpmn", v: 1, name, saved, pools, nodes, flows }`.
+- `bpmn.openFile(name, data, type)`: opens `.bpmn`, `.bpmn.json`, `.svg`, `.png` (`iTXt`), or `.mmd` content.
+- `bpmn.template(id)` / `bpmn.templates()`: load or list built-in templates (`agentic-invoice`, `incident-triage`, `order-collab`, `deadlock-demo`).
+- `bpmn.scheme("light" | "dark" | "auto")`, `bpmn.fit()`, `bpmn.select(id)`, `bpmn.undo()`, `bpmn.redo()`, `bpmn.clear()`, `bpmn.keys()`, `bpmn.docs`.
+
+## 2. Without a browser: a stateless share link
+
+Encode the JSON `{ name, pools, nodes, flows }` as UTF-8 base64url (`-` and `_`, no `=` padding) and share:
+
+    https://bpmn.8020lab.com/#d=<base64url>
+
+Nothing is uploaded; URL fragments never leave the browser in HTTP requests.
+
+## Element kinds & subtypes
+
+- **Events** (`kind: "start" | "intermediate" | "boundary" | "end"`): `subtype` is `"none" | "message" | "timer" | "signal" | "error" | "terminate"`. Boundary events carry `attachedTo` and `interrupting`.
+- **Activities** (`kind: "task" | "subprocess" | "call"`): for `"task"`, `subtype` is `"task" | "agent" | "bot" | "user" | "service" | "script" | "rule" | "send" | "receive" | "manual"`. Optional `actor` and `notes`.
+- **Gateways** (`kind: "gateway"`): `subtype` is `"xor" | "and" | "or" | "event"`.
+- **Artifacts** (`kind: "dataObject" | "dataStore" | "annotation"`).
+- **Flows** (`kind: "sequence" | "message" | "association"`): `{ id, kind, from, to, name?, condition?, isDefault?, waypoints? }`.
+
+## Formal Soundness Prover codes
+
+- `DEADLOCK`: reachable non-terminal marking with active tokens and zero enabled transitions (e.g., XOR-split feeding an AND-join).
+- `LACK_OF_SYNC`: multiple concurrent tokens arrive on the same flow or XOR-join (e.g., AND-split merged with an XOR-join).
+- `LIVELOCK_UNBOUNDED`: coverability check found unbounded token growth along a cycle.
+- `DEAD_NODE`: flow node connected in the graph that can never fire in any reachable state.
+- `UNREACHABLE` / `NO_PATH_TO_END` / `NO_START` / `NO_END` / `CROSS_POOL_SEQ` / `SAME_POOL_MSG` / `START_HAS_IN` / `END_HAS_OUT` / `DETACHED_BOUNDARY` / `UNLABELED_SPLIT`.
