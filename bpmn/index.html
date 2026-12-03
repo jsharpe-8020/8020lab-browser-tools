@@ -152,8 +152,10 @@ button.bplay.on{background:var(--bad);border-color:var(--bad);color:var(--card)}
 }
 @media(max-width:1399px){#head .lbl{display:none}#head .tb kbd{display:none}#head .tb{padding:0 8px}#head button.bplay{padding:0 10px}}
 @media(min-width:960px){#head button.bplay .lbl{display:inline}#head button.bplay{padding:0 12px 0 9px}}
+@media(max-width:820px){#head{gap:2px;padding:0 8px}#head .tb{padding:0 6px}#head .bsep{margin:0 2px}}
 @media(max-width:760px){#head [data-act=open],#head [data-act=saveXml],#head [data-act=layout]{display:none}}
-@media(max-width:560px){#head [data-act=keys],#head [data-act=share],#head .bsep,#saved,#head .brand b,.vpill .vlbl{display:none}#pname{width:96px;flex:1 1 80px;min-width:56px}#head{padding:0 8px;gap:2px}}
+@media(max-width:640px){#head [data-act=keys],#head [data-act=share],#head .bsep,#saved,#head .brand b,.vpill .vlbl{display:none}#pname{width:96px;flex:1 1 72px;min-width:52px}}
+@media(max-width:440px){#head .brand .m80,#head [data-act=redo]{display:none}#head .ib{width:30px}#head .vpill{padding:0 6px}#head button.bplay{padding:0 7px}}
 @media(pointer:coarse){.ib{width:38px;height:38px}.tb{height:38px}#hint{height:32px}#hint .hk kbd{display:none}}
 @media(prefers-reduced-motion:reduce){button,#world.an,#cpad{transition:none}.ib:active,.tb:active{transform:none}}
 </style></head><body>
@@ -234,6 +236,7 @@ const IC={
   stop:'<rect class="f" x="5" y="5" width="10" height="10" rx="1.8"/>',
   step:'<path class="f" d="M5 4.5v11l7.5-5.5z"/><path d="M14.5 5v10" stroke-width="2"/>',
   flip:'<path d="M4 10h5l5-5M9 10l5 5M12 5h2v2M12 15h2v-2"/>',
+  newdoc:'<path d="M5 3h6.5L15 6.5V17H5z"/><path d="M11.5 3v3.5H15M10 9.5v4.5M7.75 11.75h4.5"/>',
   open:'<path d="M10 12V3M6.5 6.5L10 3l3.5 3.5M4 16h12"/>',
   down:'<path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M4 16h12"/>',
   link:'<path d="M8.5 11.5a3 3 0 0 0 4.2 0l3-3a3 3 0 0 0-4.2-4.2l-1 1M11.5 8.5a3 3 0 0 0-4.2 0l-3 3a3 3 0 0 0 4.2 4.2l1-1"/>',
@@ -1970,6 +1973,7 @@ function initChrome(){
     '<button id="vpill" class="vpill ok" data-act="verify" aria-label="Soundness verification status"></button>'+
     '<button id="bplay" class="tb bplay" data-act="sim" aria-label="Simulate tokens" data-tip="Play token simulator" data-k="Space">'+ico('play')+'<span class="lbl">Simulate</span></button>'+
     '<span class="bsep"></span>'+
+    '<button class="tb q" data-act="clear" aria-label="New blank process" data-tip="New blank process">'+ico('newdoc')+'<span class="lbl">New</span></button>'+
     '<button class="tb q" data-act="open" aria-label="Open file" data-tip="Open .bpmn, .json, .svg, .png, .mmd" data-k="Mod+O">'+ico('open')+'<span class="lbl">Open</span></button>'+
     '<button class="tb q" data-act="saveXml" aria-label="Export BPMN XML" data-tip="Save OMG BPMN 2.0 XML" data-k="Mod+S">'+ico('down')+'<span class="lbl">.bpmn</span></button>'+
     '<button class="ib" data-act="share" aria-label="Copy share link" data-tip="Copy #d= share link">'+ico('link')+'</button>'+
@@ -2217,7 +2221,18 @@ function loadTemplate(id){
   simStop();snapshot();M=ensureValidModel(clone(t.model));sel=null;selKind=null;commit('Loaded '+t.title);fit();
 }
 function clearCanvas(){
-  simStop();snapshot();M=ensureValidModel({name:'Untitled Process',pools:[],nodes:[{id:'Start_1',kind:'start',subtype:'none',name:'Start',x:120,y:160,w:36,h:36}],flows:[]});sel='Start_1';selKind='node';commit('New blank process');fit();
+  simStop();endEdit(true);connFrom=null;traceHL=null;tool='select';
+  const pn=$('#pname');if(pn&&document.activeElement===pn)pn.blur();
+  const alreadyBlank=!M.pools.length&&!M.flows.length&&M.nodes.length===1&&M.nodes[0].id==='Start_1'&&M.nodes[0].kind==='start'&&M.nodes[0].subtype==='none'&&M.nodes[0].name==='Start'&&M.name==='Untitled Process';
+  if(!alreadyBlank){
+    snapshot();
+    M=ensureValidModel({name:'Untitled Process',pools:[],nodes:[{id:'Start_1',kind:'start',subtype:'none',name:'Start',x:120,y:160,w:36,h:36}],flows:[]});
+  }
+  sel='Start_1';selKind='node';
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#head'))document.activeElement.blur();
+  $('#stage')?.focus({preventScroll:true});
+  if(alreadyBlank){render();fit();toast('Already on a blank process');}
+  else{commit('New blank process (Undo brings back the previous one)');fit();}
 }
 function setScheme(mode){
   if(mode!=='light'&&mode!=='dark'&&mode!=='auto')throw new Error('bpmn: scheme must be light, dark, or auto');
