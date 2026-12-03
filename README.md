@@ -2,9 +2,9 @@
 
 **Zero-network, single-file browser workspaces your team, customers, and AI tools can run on your own subdomain in 5 minutes.**
 
-UiPath gave the web `bpmn.uipath.com`. Every SaaS, data, fintech, or engineering company can ship:
+Popular free web diagrammers download 30 MB across 150+ requests before a single box hits the canvas. Every SaaS, data, fintech, or engineering company can ship:
 
-- **`bpmn.<yourdomain>.com`**: BPMN 2.0 & agentic process modeler with live token simulation, OMG `.bpmn` XML round-trip, and a built-in formal deadlock & soundness prover
+- **`bpmn.<yourdomain>.com`**: BPMN 2.0 & agentic process modeler with live token simulation, standard `.bpmn` XML round-trip, and a built-in formal deadlock & soundness prover
 - **`texteditor.<yourdomain>.com`**: Large-file, CSV, regex, diff, and column-edit workbench
 - **`sketch.<yourdomain>.com`**: Keyboard-driven flow diagram board
 - **`mindmap.<yourdomain>.com`**: Mind map & flowchart studio with custom brand-color theming
@@ -20,7 +20,7 @@ Each tool is **one static HTML file** with **zero backend**, **zero sign-in**, *
 
 | Tool | Live Demo | What It Does | AI Interface |
 |---|---|---|---|
-| **BPMN** | [bpmn.8020lab.com](https://bpmn.8020lab.com/) | BPMN 2.0 & agentic process canvas (AI Agent, RPA Bot, User, Service, Sub-Process, Pools & Swimlanes, XOR/AND/OR/Event gateways), real OMG `.bpmn` XML export & import, live token simulator, formal Petri-net soundness prover (deadlock & lack-of-sync counterexamples), reopenable PNG & SVG exports, Mermaid import | [`/llms.txt`](https://bpmn.8020lab.com/llms.txt) · `window.bpmn` · `#d=` |
+| **BPMN** | [bpmn.8020lab.com](https://bpmn.8020lab.com/) | BPMN 2.0 & agentic process canvas (AI Agent, RPA Bot, User, Service, Sub-Process, Pools & Swimlanes, XOR/AND/OR/Event gateways), standard `.bpmn` XML export & import, live token simulator, formal Petri-net soundness prover (deadlock & lack-of-sync counterexamples), reopenable PNG & SVG exports, Mermaid import | [`/llms.txt`](https://bpmn.8020lab.com/llms.txt) · `window.bpmn` · `#d=` |
 | **TextEditor** | [texteditor.8020lab.com](https://texteditor.8020lab.com/) | Virtualized 100k+ line editor, RFC-4180 CSV cell mode, regex/batch replace, box/column edit, side-by-side diff, JSON macro recorder, a workspace file that saves every tab and reopens it later | [`/llms.txt`](https://texteditor.8020lab.com/llms.txt) · `window.textEditor` · `#d=` |
 | **Sketch** | [sketch.8020lab.com](https://sketch.8020lab.com/) | Flowcharts, decision diamonds, right-angle auto-routing, animated path playback, Save as file and Open a file, PNG and SVG exports that reopen as the drawing, Mermaid flowcharts out and in | [`/llms.txt`](https://sketch.8020lab.com/llms.txt) · `window.sketch` · `#d=` |
 | **Mindmap** | [mindmap.8020lab.com](https://mindmap.8020lab.com/) | Radial, tree, org, and flowchart layouts, outline paste, `#brand=` palette extraction, Save as file and Open a file, OPML and Markdown out and in, Mermaid flowcharts in, PNG and SVG exports that reopen as the map | [`/llms.txt`](https://mindmap.8020lab.com/llms.txt) · `window.mindmap` · `#d=` |
@@ -96,7 +96,7 @@ Having **no login and no server database** makes cross-user privacy strictly str
 Every tool serves a plain-text specification at `/llms.txt`:
 - **With browser automation:** call `window.bpmn.load(...)`, `window.sketch.load(...)`, `window.mindmap.load(...)`, or `window.textEditor` to render a full process/diagram/map/document in one call.
 - **Without a browser:** encode the JSON payload as UTF-8 base64url and hand the user `https://<subdomain>/#d=<payload>`.
-- **As files:** each tool saves and reopens its own JSON file (`.bpmn.json`, `.sketch.json`, `.mindmap.json`, `.texteditor.json`); BPMN also exports and imports OMG BPMN 2.0 XML (`.bpmn`); BPMN, Sketch, and Mindmap also open a Mermaid flowchart (`.mmd`). The formats are in each `/llms.txt`.
+- **As files:** each tool saves and reopens its own JSON file (`.bpmn.json`, `.sketch.json`, `.mindmap.json`, `.texteditor.json`); BPMN also exports and imports standard BPMN 2.0 XML (`.bpmn`); BPMN, Sketch, and Mindmap also open a Mermaid flowchart (`.mmd`). The formats are in each `/llms.txt`.
 
 ---
 

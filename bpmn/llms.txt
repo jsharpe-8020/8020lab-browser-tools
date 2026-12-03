@@ -1,6 +1,6 @@
 # BPMN 2.0 & Agentic Process Modeler
 
-A zero-network, single-file BPMN 2.0 and agentic process workbench with live token simulation, a bounded Petri-net soundness prover (deadlock & lack-of-synchronization detection), and real OMG BPMN 2.0 XML import/export. Nothing is sent to a server, there is no sign-in, and processes stay in the visitor's own browser or local files.
+A zero-network, single-file BPMN 2.0 and agentic process workbench with live token simulation, a bounded Petri-net soundness prover (deadlock & lack-of-synchronization detection), and standard BPMN 2.0 XML import/export. Nothing is sent to a server, there is no sign-in, and processes stay in the visitor's own browser or local files.
 
 An AI tool can drive it in two ways.
 
@@ -36,12 +36,12 @@ Open https://bpmn.8020lab.com/ and wait for `window.bpmn`. Then, in the page:
     })
 
 `bpmn.load(input)` also accepts:
-- A raw **OMG BPMN 2.0 XML** string (`<bpmn:definitions ...>`)
+- A raw **standard BPMN 2.0 XML** string (`<bpmn:definitions ...>`)
 - A **Mermaid flowchart** string (`flowchart LR\n A --> B`)
 
 Other calls on `window.bpmn`:
 - `bpmn.export()`: returns the current process as JSON (`{ name, pools, nodes, flows }`).
-- `bpmn.xml()`: returns standard OMG BPMN 2.0 XML with full `bpmndi:BPMNDiagram` geometry, ready for Camunda, bpmn.io, or UiPath Maestro.
+- `bpmn.xml()`: returns standard BPMN 2.0 XML with full `bpmndi:BPMNDiagram` geometry, ready for Camunda, bpmn.io, and other BPMN 2.0 engines.
 - `bpmn.verify()`: runs the bounded Petri-net soundness prover and returns `{ sound, errors, warns, statesExplored, issues: [{ code, severity, nodeId, message, trace }] }`.
 - `bpmn.autoLayout()`: runs lane-aware layered layout and orthogonal routing, then returns `bpmn.export()`.
 - `bpmn.simStart()`, `bpmn.simStep()`, `bpmn.simFlip(gatewayId)`, `bpmn.simStop()`, `bpmn.simState()`: control the live BPMN 2.0 token simulator.

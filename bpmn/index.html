@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- AI tools: /llms.txt describes window.bpmn (load a BPMN process, verify soundness, or export OMG BPMN 2.0 XML) and the #d= share link. -->
+<!-- AI tools: /llms.txt describes window.bpmn (load a BPMN process, verify soundness, or export standard BPMN 2.0 XML) and the #d= share link. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BPMN</title>
 <script>(function(){try{var s=localStorage.getItem('bpmn8020.scheme');if(s==='light'||s==='dark')document.documentElement.setAttribute('data-scheme',s);}catch(e){}})();</script>
 <style>
@@ -66,7 +66,7 @@ kbd{font:500 11px var(--mono);padding:1px 5px;border-radius:5px;border:1px solid
 #pname{flex:0 1 210px;min-width:72px;width:180px;height:32px;font:inherit;font-weight:600;padding:0 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--fg);text-overflow:ellipsis}
 #pname:focus{border-color:var(--a2);background:var(--bg)}
 button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-weight:600;padding:0 12px 0 9px}
-button.bplay.on{background:var(--bad);border-color:var(--bad);color:#fff}
+button.bplay.on{background:var(--bad);border-color:var(--bad);color:var(--card)}
 .vpill{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;flex:none;font-variant-numeric:tabular-nums}
 .vpill.ok{background:var(--good-bg);color:var(--good);border-color:transparent}
 .vpill.err{background:var(--bad-bg);color:var(--bad);border-color:transparent}
@@ -122,8 +122,8 @@ button.bplay.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .vcard .vh{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:600;font-size:12.5px}
 .vcard .vc{font:600 10.5px var(--mono);opacity:.85}
 .vcard p{margin:0;font-size:12px;line-height:1.4;color:var(--fg)}
-.vcard .vact{display:flex;gap:6px;margin-top:2px}
-.vcard .vact button{height:26px;padding:0 8px;font-size:11.5px}
+.vcard .vact{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+#app .vcard .vact button{height:auto;min-height:26px;padding:4px 8px;font-size:11.5px;line-height:1.25}
 .tpl{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;width:100%}
 .tpl b{font-size:13px}.tpl span{font-size:11.5px;color:var(--mut);line-height:1.35}
 .li{display:flex;align-items:center;gap:4px;padding:2px 0}.li .nm{flex:1;min-width:0;height:30px;padding:0 8px;border-color:transparent;background:none;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -730,14 +730,16 @@ function verifyModel(m){
         if(!reportedUnbounded&&rec.depth>2){
           let anc=rec.parent;
           while(anc){
-            let ge=true,gt=false;
-            for(let i=0;i<FCOUNT;i++){if(mark[i]<anc.m[i]){ge=false;break;}if(mark[i]>anc.m[i])gt=true;}
-            if(ge&&gt){
-              reportedUnbounded=true;
-              issues.push({code:'LIVELOCK_UNBOUNDED',severity:'error',nodeId:rec.node,
-                message:'Unbounded loop / livelock detected near "'+(nMap.get(rec.node)?.name||rec.node)+'": tokens accumulate infinitely along a cycle.',
-                trace:traceOf(rec)});
-              break;
+            if(anc.nb===rec.nb){
+              let ge=true,gt=false;
+              for(let i=0;i<FCOUNT;i++){if(mark[i]<anc.m[i]){ge=false;break;}if(mark[i]>anc.m[i])gt=true;}
+              if(ge&&gt){
+                reportedUnbounded=true;
+                issues.push({code:'LIVELOCK_UNBOUNDED',severity:'error',nodeId:rec.node,
+                  message:'Unbounded loop / livelock detected near "'+(nMap.get(rec.node)?.name||rec.node)+'": tokens accumulate infinitely along a cycle.',
+                  trace:traceOf(rec)});
+                break;
+              }
             }
             anc=anc.parent;
           }
@@ -930,10 +932,14 @@ function toBpmnXml(m){
   const evDefTag=sub=>({timer:'bpmn:timerEventDefinition',message:'bpmn:messageEventDefinition',signal:'bpmn:signalEventDefinition',error:'bpmn:errorEventDefinition',terminate:'bpmn:terminateEventDefinition'}[sub]||null);
 
   let xml='<?xml version="1.0" encoding="UTF-8"?>\n';
-  xml+='<bpmn:definitions xmlns:bpmn="'+NS_BPMN+'" xmlns:bpmndi="'+NS_BPMNDI+'" xmlns:dc="'+NS_DC+'" xmlns:di="'+NS_DI+'" xmlns:xsi="'+NS_XSI+'" id="Definitions_1" targetNamespace="'+NS_TARGET+'" exporter="8020lab BPMN" exporterVersion="1.0">\n';
+  xml+='<bpmn:definitions xmlns:bpmn="'+NS_BPMN+'" xmlns:bpmndi="'+NS_BPMNDI+'" xmlns:dc="'+NS_DC+'" xmlns:di="'+NS_DI+'" xmlns:xsi="'+NS_XSI+'" id="Definitions_1"'+(m.name?' name="'+xesc(m.name)+'"':'')+' targetNamespace="'+NS_TARGET+'" exporter="8020lab BPMN" exporterVersion="1.0">\n';
 
   const emittedNodes=new Set(),emittedFlows=new Set();
   const orphanNodes=hasPools?m.nodes.filter(n=>!n.pool||!m.pools.some(p=>p.id===n.pool)):[];
+  const orphanAnns=orphanNodes.filter(n=>n.kind==='annotation');
+  const orphanNonAnn=orphanNodes.filter(n=>n.kind!=='annotation');
+  const orphanAnnIds=new Set(orphanAnns.map(n=>n.id));
+  const collabAssocs=hasPools?m.flows.filter(f=>f.kind==='association'&&(orphanAnnIds.has(f.from)||orphanAnnIds.has(f.to))):[];
   const unassPartId='Participant_Unassigned';
   // Collaboration if pools exist
   if(hasPools){
@@ -941,12 +947,20 @@ function toBpmnXml(m){
     for(const p of m.pools){
       xml+='    <bpmn:participant id="'+xesc(p.id)+'" name="'+xesc(p.name)+'" processRef="'+procForPool.get(p.id)+'" />\n';
     }
-    if(orphanNodes.length){
+    if(orphanNonAnn.length){
       xml+='    <bpmn:participant id="'+unassPartId+'" name="Unassigned" processRef="Process_Unassigned" />\n';
     }
     for(const f of m.flows.filter(x=>x.kind==='message')){
       emittedFlows.add(f.id);
       xml+='    <bpmn:messageFlow id="'+xesc(f.id)+'"'+(f.name?' name="'+xesc(f.name)+'"':'')+' sourceRef="'+xesc(f.from)+'" targetRef="'+xesc(f.to)+'" />\n';
+    }
+    for(const n of orphanAnns){
+      emittedNodes.add(n.id);
+      xml+='    <bpmn:textAnnotation id="'+xesc(n.id)+'">\n      <bpmn:text>'+xesc(n.name||'')+'</bpmn:text>\n    </bpmn:textAnnotation>\n';
+    }
+    for(const f of collabAssocs){
+      emittedFlows.add(f.id);
+      xml+='    <bpmn:association id="'+xesc(f.id)+'" sourceRef="'+xesc(f.from)+'" targetRef="'+xesc(f.to)+'" />\n';
     }
     xml+='  </bpmn:collaboration>\n';
   }
@@ -1021,10 +1035,10 @@ function toBpmnXml(m){
       const pFlows=m.flows.filter(f=>f.kind!=='message'&&pSet.has(f.from)&&pSet.has(f.to));
       emitProcess(procForPool.get(p.id),p,pNodes,pFlows);
     }
-    if(orphanNodes.length){
-      const oSet=new Set(orphanNodes.map(n=>n.id));
+    if(orphanNonAnn.length){
+      const oSet=new Set(orphanNonAnn.map(n=>n.id));
       const oFlows=m.flows.filter(f=>f.kind!=='message'&&oSet.has(f.from)&&oSet.has(f.to));
-      emitProcess('Process_Unassigned',null,orphanNodes,oFlows);
+      emitProcess('Process_Unassigned',null,orphanNonAnn,oFlows);
     }
   }else{
     emitProcess('Process_1',null,m.nodes,m.flows.filter(f=>f.kind!=='message'));
@@ -1090,7 +1104,7 @@ function parseBpmnXml(xmlText){
   const pools=[],nodes=[],flows=[];
   const procToPool=new Map(),nodeToLane=new Map();
   const collab=allBy('collaboration')[0];
-  let modelName=(collab&&collab.getAttribute('name'))||'';
+  let modelName=(root.getAttribute('name'))||(collab&&collab.getAttribute('name'))||'';
 
   if(collab){
     for(const part of kidsOf(collab,'participant')){
@@ -1103,6 +1117,15 @@ function parseBpmnXml(xmlText){
     }
     for(const mf of kidsOf(collab,'messageFlow')){
       flows.push({id:mf.getAttribute('id')||uid('MF'),kind:'message',from:mf.getAttribute('sourceRef'),to:mf.getAttribute('targetRef'),name:mf.getAttribute('name')||'',waypoints:edges.get(mf.getAttribute('id'))});
+    }
+    for(const ta of kidsOf(collab,'textAnnotation')){
+      const nid=ta.getAttribute('id')||uid('Ann');
+      const b=bounds.get(nid);
+      const [dw,dh]=DEF_SIZE.annotation;
+      nodes.push({id:nid,kind:'annotation',subtype:'none',name:kidsOf(ta,'text')[0]?.textContent||'',x:b?b.x:100,y:b?b.y:100,w:b?b.w:dw,h:b?b.h:dh,pool:null,lane:null});
+    }
+    for(const as of kidsOf(collab,'association')){
+      flows.push({id:as.getAttribute('id')||uid('A'),kind:'association',from:as.getAttribute('sourceRef'),to:as.getAttribute('targetRef'),waypoints:edges.get(as.getAttribute('id'))});
     }
   }
 
@@ -1234,7 +1257,8 @@ function parseMermaidToBpmn(txt){
     return null;
   };
   for(const rawLine of lines){
-    const line=rawLine.replace(/%%.*$/,'').trim();
+    const line=rawLine.replace(/%%.*$/,'').trim().replace(/;+\s*$/,'')
+      .replace(/\s+--\s+([^->|][^->]*?)\s+(-->|==>|-.->|---)\s*/g,' $2|$1| ');
     if(!line||/^(flowchart|graph|subgraph|end|classDef|class|style|linkStyle|click)\b/i.test(line))continue;
     // Split chained edges: A --> B -->|yes| C
     const segs=line.split(/\s*(?:-->|==>|-.->|---)\s*/);
@@ -1580,7 +1604,7 @@ function standaloneSvg(embed){
    ========================================================================= */
 function simStop(){
   if(sim.timer){clearInterval(sim.timer);sim.timer=null;}
-  sim={on:false,playing:false,timer:null,tokens:[],choices:{},step:0,log:[],finished:false};
+  sim={on:false,playing:false,timer:null,tokens:[],choices:{},step:0,log:[],finished:false,stuck:false};
   render();
 }
 function simStart(){
@@ -1601,16 +1625,16 @@ function simStart(){
 }
 function simStep(){
   if(!sim.on){simStart();sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();return simState();}
-  if(!sim.tokens.length){sim.playing=false;sim.finished=true;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();return simState();}
+  if(!sim.tokens.length){sim.playing=false;if(!sim.stuck)sim.finished=true;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();return simState();}
   const next=[];
   const waitAtJoin=new Map();
-  let advanced=0;
+  let advanced=0,terminated=false,stuckSink=null;
   for(const tk of sim.tokens){
     const nd=N(tk.nodeId);if(!nd)continue;
     if(nd.kind==='end'){
       advanced++;
       sim.log.push('Completed at '+(nd.name||nd.id));
-      if(nd.subtype==='terminate'){next.length=0;break;}
+      if(nd.subtype==='terminate'){next.length=0;waitAtJoin.clear();terminated=true;break;}
       continue;
     }
     const outs=M.flows.filter(f=>f.kind==='sequence'&&f.from===nd.id);
@@ -1623,9 +1647,10 @@ function simStep(){
     if(nd.kind==='gateway'&&(nd.subtype==='xor'||nd.subtype==='event'||nd.subtype==='or')){
       const chosen=outs.find(f=>f.id===sim.choices[nd.id])||outs[0];
       if(chosen){advanced++;next.push({id:tk.id,nodeId:chosen.to,arrivedFlow:chosen.id});sim.log.push((nd.name||nd.id)+' -> '+(N(chosen.to)?.name||chosen.to));}
+      else{stuckSink=nd;sim.log.push('Stuck at '+(nd.name||nd.id)+' (no outgoing flow)');}
       continue;
     }
-    if(!outs.length)continue;
+    if(!outs.length){stuckSink=nd;sim.log.push('Stuck at '+(nd.name||nd.id)+' (no outgoing flow)');continue;}
     advanced++;
     outs.forEach((f,i)=>next.push({id:i?sim.step*100+i:tk.id,nodeId:f.to,arrivedFlow:f.id}));
     sim.log.push((nd.name||nd.id)+' -> '+outs.map(f=>N(f.to)?.name||f.to).join(' + '));
@@ -1648,7 +1673,7 @@ function simStep(){
   }
   if(advanced===0&&next.length){sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}}
   sim.step++;sim.tokens=next;
-  if(!next.length){sim.finished=true;sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}}
+  if(!next.length){sim.stuck=!!stuckSink&&!terminated;sim.finished=!sim.stuck;sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}}
   render();
   return simState();
 }
