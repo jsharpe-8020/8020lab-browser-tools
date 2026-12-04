@@ -1619,6 +1619,27 @@ function simStop(){
   sim={on:false,playing:false,timer:null,tokens:[],choices:{},step:0,log:[],finished:false,stuck:false};
   render();
 }
+// Simulator auto-follow: when the action leaves the visible canvas, pan (never zoom) page-turn style so the leading token lands about a third of the way across. Computed from V, not from mid-animation DOM boxes. A user pan or wheel during the run pauses following until Follow, Resume or a restart.
+function simFollow(){
+  if(!sim.on||!sim.follow||!sim.tokens.length||drag)return;
+  const st=$('#stage');if(!st)return;const r=st.getBoundingClientRect();if(!r.width||!r.height)return;
+  const boxes=sim.tokens.map(t=>N(t.nodeId)).filter(Boolean).map(n=>({x0:n.x,y0:n.y,x1:n.x+n.w,y1:n.y+n.h}));if(!boxes.length)return;
+  const k=V.k,sb=$('#sbar'),sbH=sb&&!sb.hidden?sb.offsetHeight+24:24;
+  let sL=(M.pools.length?64*k:0)+24,sR=r.width-40,sT=24,sB=r.height-sbH;
+  if(sR-sL<0.4*r.width){sL=Math.max(0,sR-0.4*r.width);}
+  if(sB-sT<0.4*r.height){sT=Math.max(0,sB-0.4*r.height);}
+  const W=sR-sL,un=b=>b.reduce((a,c)=>({x0:Math.min(a.x0,c.x0),y0:Math.min(a.y0,c.y0),x1:Math.max(a.x1,c.x1),y1:Math.max(a.y1,c.y1)}));
+  let f=un(boxes);
+  if((f.x1-f.x0)*k>W){const lead=Math.max(...boxes.map(b=>b.x1));f=un(boxes.filter(b=>b.x1===lead));}
+  const bx0=f.x0*k+V.x,bx1=f.x1*k+V.x,by0=f.y0*k+V.y,by1=f.y1*k+V.y;
+  let dx=0,dy=0;
+  if(bx1>sR)dx=Math.min(sL+W/3-bx0,sR-bx1);
+  else if(bx0<sL)dx=Math.max(sL+W*2/3-bx1,sL-bx0);
+  if(by1>sB)dy=sB-by1;
+  if(by0+dy<sT)dy=sT-by0;
+  if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+  V.x+=dx;V.y+=dy;applyTransform(true);
+}
 function simStart(){
   const starts=M.nodes.filter(n=>n.kind==='start');
   if(!starts.length){toast('Add a Start Event to simulate');return;}
@@ -1631,9 +1652,10 @@ function simStart(){
       if(def)choices[n.id]=def.id;
     }
   }
-  sim={on:true,playing:true,timer:null,tokens:starts.map((s,i)=>({id:i+1,nodeId:s.id,arrivedFlow:null})),choices,step:0,log:['Started at '+starts.map(s=>s.name||s.id).join(', ')],finished:false};
+  sim={on:true,playing:true,timer:null,tokens:starts.map((s,i)=>({id:i+1,nodeId:s.id,arrivedFlow:null})),choices,step:0,log:['Started at '+starts.map(s=>s.name||s.id).join(', ')],finished:false,follow:true};
   sim.timer=setInterval(()=>{if(sim.on&&sim.playing)simStep();},850);
   render();
+  simFollow();
 }
 function simStep(){
   if(!sim.on){simStart();sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();return simState();}
@@ -1687,6 +1709,7 @@ function simStep(){
   sim.step++;sim.tokens=next;
   if(!next.length){sim.stuck=!!stuckSink&&!terminated;sim.finished=!sim.stuck;sim.playing=false;if(sim.timer){clearInterval(sim.timer);sim.timer=null;}}
   render();
+  simFollow();
   return simState();
 }
 function simFlip(gid){
@@ -1701,7 +1724,7 @@ function simFlip(gid){
   render();
   return next.id;
 }
-const simState=()=>({on:sim.on,playing:sim.playing,step:sim.step,finished:sim.finished,tokens:sim.tokens.map(t=>t.nodeId),choices:{...sim.choices},last:sim.log[sim.log.length-1]||''});
+const simState=()=>({on:sim.on,playing:sim.playing,follow:!!sim.follow,step:sim.step,finished:sim.finished,tokens:sim.tokens.map(t=>t.nodeId),choices:{...sim.choices},last:sim.log[sim.log.length-1]||''});
 
 /* =========================================================================
    STATE MUTATIONS, UNDO/REDO, STORAGE, FILES
@@ -2201,6 +2224,7 @@ function render(opts){
       '<button class="tb q" data-act="simToggle">'+(sim.playing?ico('stop')+'Pause':ico('play')+'Resume')+'</button>'+
       '<button class="tb q" data-act="simStep">'+ico('step')+'Step</button>'+
       '<button class="tb q" data-act="flip">'+ico('flip')+'Flip Gate</button>'+
+      (sim.follow?'':'<button class="tb q" data-act="simFollow" aria-label="Follow the tokens again">Follow</button>')+
       '<span class="sm">'+esc(sim.finished?'Completed ('+sim.step+' steps)':sim.log[sim.log.length-1]||'Ready')+'</span>'+
       '<button class="ib" data-act="simStop" aria-label="Stop simulator">✕</button>';
   }else sb.hidden=true;
@@ -2317,7 +2341,8 @@ function wireEvents(){
     else if(a==='sim'){if(sim.on)simStop();else simStart();}
     else if(a==='simStop')simStop();
     else if(a==='simStep')simStep();
-    else if(a==='simToggle'){sim.playing=!sim.playing;if(sim.playing){if(!sim.timer)sim.timer=setInterval(()=>{if(sim.on&&sim.playing)simStep();},850);}else if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();}
+    else if(a==='simFollow'){sim.follow=true;render();simFollow();}
+    else if(a==='simToggle'){sim.playing=!sim.playing;if(sim.playing){sim.follow=true;if(!sim.timer)sim.timer=setInterval(()=>{if(sim.on&&sim.playing)simStep();},850);}else if(sim.timer){clearInterval(sim.timer);sim.timer=null;}render();if(sim.playing)simFollow();}
     else if(a==='flip')simFlip();
     else if(a==='open')$('#fileIn').click();
     else if(a==='saveXml')saveXml();
@@ -2438,7 +2463,9 @@ function wireEvents(){
   stage.addEventListener('pointermove',e=>{
     if(!drag||e.pointerId!==drag.pid)return;
     if(drag.type==='pan'){
-      V.x=drag.vx+(e.clientX-drag.sx);V.y=drag.vy+(e.clientY-drag.sy);applyTransform(false);return;
+      V.x=drag.vx+(e.clientX-drag.sx);V.y=drag.vy+(e.clientY-drag.sy);applyTransform(false);
+      if(sim.on&&sim.follow&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4){sim.follow=false;render({skipSide:true,skipDefs:true});}
+      return;
     }
     const wp=screenToWorld(e.clientX,e.clientY);
     const dx=wp.x-drag.sx,dy=wp.y-drag.sy;
@@ -2487,6 +2514,7 @@ function wireEvents(){
     e.preventDefault();
     if(e.ctrlKey||e.metaKey)zoomBy(e.deltaY<0?1.1:0.9,e.clientX,e.clientY);
     else{V.x-=e.deltaX;V.y-=e.deltaY;applyTransform(false);}
+    if(sim.on&&sim.follow){sim.follow=false;render({skipSide:true,skipDefs:true});}
   },{passive:false});
 
   // Inline label editor
