@@ -1624,8 +1624,8 @@ function simFollow(){
   if(!sim.on||!sim.follow||!sim.tokens.length||drag)return;
   const st=$('#stage');if(!st)return;const r=st.getBoundingClientRect();if(!r.width||!r.height)return;
   const boxes=sim.tokens.map(t=>N(t.nodeId)).filter(Boolean).map(n=>({x0:n.x,y0:n.y,x1:n.x+n.w,y1:n.y+n.h}));if(!boxes.length)return;
-  const k=V.k,sb=$('#sbar'),sbH=sb&&!sb.hidden?sb.offsetHeight+24:24;
-  let sL=(M.pools.length?64*k:0)+24,sR=r.width-40,sT=24,sB=r.height-sbH;
+  const k=V.k,sb=$('#sbar'),sbR=sb&&!sb.hidden?sb.getBoundingClientRect():null;
+  let sL=(M.pools.length?64*k:0)+24,sR=r.width-40,sT=24,sB=sbR?Math.min(r.height-24,sbR.top-r.top-12):r.height-24;
   if(sR-sL<0.4*r.width){sL=Math.max(0,sR-0.4*r.width);}
   if(sB-sT<0.4*r.height){sT=Math.max(0,sB-0.4*r.height);}
   const W=sR-sL,un=b=>b.reduce((a,c)=>({x0:Math.min(a.x0,c.x0),y0:Math.min(a.y0,c.y0),x1:Math.max(a.x1,c.x1),y1:Math.max(a.y1,c.y1)}));
