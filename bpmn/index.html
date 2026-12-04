@@ -93,7 +93,7 @@ button.bplay.on{background:var(--bad);border-color:var(--bad);color:var(--card)}
 #sbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh2);max-width:calc(100% - 24px);font-size:12.5px}
 #sbar[hidden]{display:none}
 #sbar .sm{color:var(--mut);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-@media(max-width:480px){#sbar{gap:3px;padding:6px 8px}#sbar .sm{display:none}}
+@media(max-width:480px){#sbar{gap:3px;padding:6px 8px;flex-wrap:wrap;justify-content:center;width:max-content}#sbar .sm,#sbar .lb{display:none}}
 #foot{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 10px;min-width:0;padding:5px 12px;border-top:1px solid var(--line);background:var(--card)}
 #vslot{display:flex;align-items:center;gap:2px;flex:none}#vslot .sep{width:1px;height:18px;margin:0 4px;background:var(--line)}
 #zk{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;font-size:12.5px}
@@ -1693,18 +1693,21 @@ function walkPick(id){
 function walkGo(id,via){sel=id;selKind='node';walk.last=via||null;{const t=$('#toast');if(t){clearTimeout(toastTimer);t.hidden=true;}}render();const n=N(id);if(n)keepInView([nodeBox(n)]);}
 function walkHome(){const s=walkStartNode();if(!s)return;walk={path:[s.id],queued:{},last:null};walkGo(s.id,null);}
 function walkNext(){
+  walk.path=walk.path.filter(id=>N(id));
   if(selKind!=='node'||!N(sel)){walkHome();return;}
   const f=walkPick(sel);if(!f){toast('End of this path');return;}
   if(walk.path[walk.path.length-1]!==sel)walk.path=[sel];
   walk.path.push(f.to);walkGo(f.to,f.id);
 }
 function walkPrev(){
+  walk.path=walk.path.filter(id=>N(id));
   if(selKind!=='node'||!N(sel))return;
   if(walk.path.length>1&&walk.path[walk.path.length-1]===sel){walk.path.pop();walkGo(walk.path[walk.path.length-1],null);return;}
   const ins=seqIn(sel);if(!ins.length){toast('Start of this path');return;}
   walk.path=[ins[0].from];walkGo(ins[0].from,null);
 }
 function walkBranch(dir){
+  walk.path=walk.path.filter(id=>N(id));
   if(selKind!=='node'||!N(sel))return;
   const outs=seqOut(sel);
   if(outs.length>1){
@@ -2321,9 +2324,9 @@ function render(opts){
     sb.hidden=false;
     sb.innerHTML=
       '<button class="tb q" data-act="simToggle">'+(sim.playing?ico('stop')+'Pause':ico('play')+'Resume')+'</button>'+
-      '<button class="tb q" data-act="simStep">'+ico('step')+'Step</button>'+
+      '<button class="tb q" data-act="simStep" aria-label="Step">'+ico('step')+'<span class="lb">Step</span></button>'+
       '<button class="tb q spd" data-act="simSpeed" aria-label="Simulation speed '+simSpeedLabel()+'. Click for faster, Shift-click for slower" data-tip="Speed: [ slower, ] faster">'+simSpeedLabel()+'</button>'+
-      '<button class="tb q" data-act="flip">'+ico('flip')+'Flip Gate</button>'+
+      '<button class="tb q" data-act="flip" aria-label="Flip Gate">'+ico('flip')+'<span class="lb">Flip Gate</span></button>'+
       (sim.follow?'':'<button class="tb q" data-act="simFollow" aria-label="Follow the tokens again">Follow</button>')+
       '<span class="sm">'+esc(sim.finished?'Completed ('+sim.step+' steps)':sim.log[sim.log.length-1]||'Ready')+'</span>'+
       '<button class="ib" data-act="simStop" aria-label="Stop simulator">✕</button>';
@@ -2667,7 +2670,7 @@ function wireEvents(){
     if(!mod&&!e.altKey&&(e.key==='['||e.key===']')){e.preventDefault();stepSimSpeed(e.key===']'?1:-1);return;}
     if(k==='f'){simFlip();return;}
     if(sim.on){if(k==='s'){simStep();}return;}
-    if(!mod&&!e.altKey&&!e.target.closest('[role=tab],[role=tablist]')){
+    if(!mod&&!e.altKey&&!e.target.closest('[role=tab],[role=tablist],#side')){
       if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();walkNext();return;}
       if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();walkPrev();return;}
       if(e.key==='ArrowDown'){e.preventDefault();walkBranch(1);return;}
