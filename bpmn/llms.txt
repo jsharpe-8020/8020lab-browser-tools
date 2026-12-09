@@ -45,6 +45,8 @@ Other calls on `window.bpmn`:
 - `bpmn.verify()`: runs the bounded Petri-net soundness prover and returns `{ sound, errors, warns, statesExplored, issues: [{ code, severity, nodeId, message, trace }] }`.
 - `bpmn.autoLayout()`: runs lane-aware layered layout and orthogonal routing, then returns `bpmn.export()`.
 - `bpmn.simStart()`, `bpmn.simStep()`, `bpmn.simFlip(gatewayId)`, `bpmn.simStop()`, `bpmn.simState()`: control the live BPMN 2.0 token simulator.
+- `bpmn.simSpeed(x)`: read (no argument) or set the simulation speed, snapped to 0.25, 0.5, 1, 2 or 3 times the 850 ms base step and remembered in this browser. Keys `[` and `]` do the same.
+- `bpmn.walk(dir)`: presenter walk along sequence flows; `dir` is `next` (default), `prev`, `up`, `down` or `home`; returns the selected shape id. Keys: Right/PageDown next, Left/PageUp back, Up/Down choose the branch at a gateway, Home back to the Start event. `bpmn.selected()` returns the selected id.
 - `bpmn.link()`: returns a stateless `#d=` share link encoding the entire process.
 - `bpmn.svg(embed)`: standalone SVG string; `bpmn.svg(true)` embeds `<metadata id="bpmn-data">` so the SVG reopens as an editable process.
 - `bpmn.file()`: returns `{ app: "bpmn", v: 1, name, saved, pools, nodes, flows }`.

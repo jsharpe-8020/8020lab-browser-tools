@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- AI tools: /llms.txt describes window.sketch (load a whole drawing in one call) and the #d= share link. -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>try{var s=localStorage.i1scheme;if(s==='light'||s==='dark')document.documentElement.dataset.scheme=s}catch(e){}</script><title>Sketch</title><style>#tally{display:none!important}main .top{display:none}#bhead .bbrand{display:inline-flex}#bhead h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
+<script id="app-tools" type="application/json">[]</script>
 <style>
 :root{--bg:#f5f4f0;--fg:#141413;--mut:#57564f;--card:#fff;--line:#d6d4cc;--acc:#1f5f4a;--a2:#1f3fae;--bad:#a3331f;--good:#1f6f3a;--warn:#fff4c2}
 /* Light or dark: the system decides until one is picked (data-scheme on the root, set by the sun and moon button). */
@@ -53,7 +54,22 @@ main.wide{max-width:1500px}.scr .card:has(#car),.scr #refc,.scr [data-act=bcheck
 .tb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;white-space:nowrap;font-weight:500;flex:none}.tb.q{border-color:transparent;background:none}.tb.q:hover{background:var(--hov);border-color:transparent}
 kbd{font:500 11px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 5px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--mut);white-space:nowrap}
 #bhead{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:36px}#bhead h2{margin:0;font-size:14px;font-weight:600}#bhead .sp{flex:1}#bhead .pri{height:32px;padding:0 12px;font-weight:600}
-.bbrand{display:none;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.01em;margin:0 6px 0 0}.bbrand .ic{width:20px;height:20px;color:var(--a2)}.m80{display:inline-flex;align-items:center;gap:1.5px;width:20px;height:20px;padding:0 3px;border-radius:5px;background:var(--fg);flex:none}.m80 i{display:block;flex:4;height:2.5px;border-radius:2px;background:var(--bg)}.m80 b{display:block;width:2.5px;height:2.5px;border-radius:2px;background:var(--bg)}
+.bbrand{display:none;align-items:center;margin:0 4px 0 0}.brandbtn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 6px 0 4px;border:1px solid transparent;border-radius:8px;background:none;color:var(--fg);font-size:15px;font-weight:700;letter-spacing:-.01em;cursor:pointer;white-space:nowrap}.brandbtn.static{cursor:default;padding-right:4px}button.brandbtn:hover,.brandbtn[aria-expanded=true]{background:var(--hov);border-color:transparent}.brandbtn .ic{width:20px;height:20px;color:var(--a2)}.brandbtn .chev{width:13px;height:13px;color:var(--mut);margin-left:-2px;transition:transform .16s ease-out}.brandbtn[aria-expanded=true] .chev{transform:rotate(180deg)}.m80{display:inline-flex;align-items:center;gap:1.5px;width:20px;height:20px;padding:0 3px;border-radius:5px;background:var(--fg);flex:none}.m80 i{display:block;flex:4;height:2.5px;border-radius:2px;background:var(--bg)}.m80 b{display:block;width:2.5px;height:2.5px;border-radius:2px;background:var(--bg)}
+#appmenup{position:fixed;z-index:68;width:min(304px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow-y:auto;padding:6px;border-radius:12px;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:var(--sh2);display:flex;flex-direction:column;gap:2px}
+#appmenup .am-h{padding:4px 8px 5px;font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#appmenup .am-it{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;color:var(--fg);text-decoration:none}
+#appmenup .am-it:hover,#appmenup .am-it:focus-visible{background:var(--hov);outline:none}
+#appmenup .am-it:focus-visible{box-shadow:inset 0 0 0 1.5px var(--a2)}
+#appmenup .am-it.cur{background:var(--hov)}
+#appmenup .am-ic{width:28px;height:28px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--bg);border:1px solid var(--line);color:var(--fg)}
+#appmenup .am-it.cur .am-ic{color:var(--a2)}
+#appmenup .am-ic .ic{width:17px;height:17px}
+#appmenup .am-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#appmenup .am-tx b{font-size:13.5px;font-weight:600;line-height:1.25}
+#appmenup .am-tx span{font-size:12px;color:var(--mut);line-height:1.3}
+#appmenup .am-tg{flex:none;font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);white-space:nowrap}
+#appmenup .am-it.cur .am-tg{color:var(--a2);font-weight:600}
+@media print{#appmenup,.brandbtn .chev{display:none!important}}
 button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-weight:600;padding:0 14px 0 10px}button.bplay:hover{filter:brightness(1.12);border-color:var(--a2)}
 .bsep,.tg .sep{flex:none;background:var(--line)}.bsep{width:1px;height:20px;margin:0 6px}
 #btools{display:flex;flex-direction:column;gap:6px}
@@ -100,11 +116,11 @@ main.scr{max-width:none;padding:0}.scr .top{padding:8px 16px;border-bottom:1px s
 @container bc (max-width:1460px){main:not(.scr) #bhead .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}main:not(.scr) #bhead .tb kbd{display:none}main:not(.scr) #bhead .tb{padding:0 8px}main:not(.scr) #bhead .bplay{padding:0 12px 0 8px}}
 @container bc (max-width:1260px){#bhead .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#bhead .tb kbd{display:none}#bhead .tb{padding:0 8px}#bhead .bplay{padding:0 12px 0 8px}}
 @container bc (max-width:860px){main:not(.scr) #bhead{gap:2px}main:not(.scr) #bhead h2,main:not(.scr) #bhead .bsep{display:none}main:not(.scr) #bhead .tb{padding:0 6px}main:not(.scr) #bhead .bplay{padding:0 8px}main:not(.scr) #bhead .pri{padding:0 9px}}
-@container bc (max-width:710px){#bhead{gap:2px}#bhead .tb{padding:0 6px}#bhead .bplay{padding:0 8px}#bhead .bsep{margin:0 2px}#bhead .bbrand{margin:0;gap:5px}}
+@container bc (max-width:710px){#bhead{gap:2px}#bhead .tb{padding:0 6px}#bhead .bplay{padding:0 8px}#bhead .bsep{margin:0 2px}#bhead .m80{display:none}#bhead .bbrand{margin:0}#bhead .brandbtn{gap:4px;padding:0 4px 0 2px}}
 @container bc (max-width:640px){main:not(.scr) #bhead [data-act=bkeys],main:not(.scr) #bhead [data-act=bprint],main:not(.scr) #bhead [data-act=hopen],main:not(.scr) #bhead [data-act=hfile]{display:none}}
-@container bc (max-width:599px){#bhead h2,#bhead .m80{display:none}#bhead .bbrand{margin:0;gap:4px;font-size:13px}#bhead [data-act=bkeys],#bhead [data-act=bprint],#bhead [data-act=hopen],#bhead [data-act=hfile]{display:none}#bhead .bsep{display:none}#bsaved{display:none}#bsaved[style*=bad]{display:inline}}
+@container bc (max-width:599px){#bhead h2,#bhead .m80{display:none}#bhead .bbrand{margin:0}#bhead .brandbtn{gap:4px;font-size:13px;padding:0 4px}#bhead [data-act=bkeys],#bhead [data-act=bprint],#bhead [data-act=hopen],#bhead [data-act=hfile]{display:none}#bhead .bsep{display:none}#bsaved{display:none}#bsaved[style*=bad]{display:inline}}
 @container bc (max-width:500px){main:not(.scr) #bhead [data-act=blink],main:not(.scr) #bhead [data-act=bshot],main:not(.scr) #bhead [data-act=bscheme],main:not(.scr) #bhead .bplay span{display:none}main:not(.scr) #bhead .tb{padding:0 5px}main:not(.scr) #bhead .pri{padding:0 6px;font-size:11.5px}}
-@container bc (max-width:420px){#bhead .bbrand .ic,#bhead [data-act=bshot]{display:none}}
+@container bc (max-width:420px){#bhead .bbrand .ic:not(.chev),#bhead [data-act=bshot]{display:none}#bhead .brandbtn{padding:0 3px;gap:2px}}
 @container bc (max-width:340px){main:not(.scr) #bhead [data-act=bcmd]{display:none}}
 main:not(.scr) button.bplay{background:none;color:var(--fg);border-color:var(--line);font-weight:500}main:not(.scr) button.bplay:hover{border-color:var(--a2);filter:none}
 #tip{position:fixed;z-index:60;max-width:300px;padding:6px 9px;border-radius:8px;background:var(--fg);color:var(--bg);font-size:12px;line-height:1.4;box-shadow:var(--sh2);pointer-events:none}#tip b{font-weight:600}#tip kbd{margin-left:8px;background:none;border-color:rgba(127,127,127,.55);color:inherit}#tip span{display:block;opacity:.78;margin-top:2px}
@@ -115,8 +131,8 @@ main:not(.scr) button.bplay{background:none;color:var(--fg);border-color:var(--l
 .cf{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
 #keys .pop{width:min(780px,100%);padding:18px 22px;overflow:auto;outline:none}#keys h2{font-size:16px;margin:0 0 4px}#keys h3{font-size:11.5px;font-weight:500;color:var(--mut);margin:14px 0 4px}.kc{columns:2 300px;column-gap:32px}.kg{break-inside:avoid}.kr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;font-size:13px}
 #bapp:not(.noside) [data-act=bside]{background:var(--hov)}
-@media(pointer:coarse){.ib{width:40px;height:40px}.tb,#bhead .pri,#lname{height:40px}}
-@media(prefers-reduced-motion:reduce){button{transition:none}.ib:active,.tb:active{transform:none}}
+@media(pointer:coarse){.ib{width:40px;height:40px}.tb,.brandbtn,#bhead .pri,#lname{height:40px}}
+@media(prefers-reduced-motion:reduce){button,.brandbtn .chev{transition:none}.ib:active,.tb:active{transform:none}}
 </style></head><body><main>
 <div class="top"><h1>Sketch</h1><span class="mut" id="tally"></span><span class="sp"></span></div>
 <div id="main"><p class="mut">Loading…</p></div>
@@ -321,7 +337,7 @@ document.addEventListener('keydown',e=>{const any=e.metaKey||e.ctrlKey,k=e.key.t
 const TOOLS=[['box','Box (B)','click to drop a box, or Shift+drag one of any size; click a box to select it, drag it to move it, double click it to write its detail (F2 or Name renames it). A drag on empty board moves the view. Ctrl+plus adds another box to the right with an arrow to it from the box in hand; Ctrl+minus adds it below instead. Tab and Shift+Tab step from box to box, opening each name. "Title: detail" makes two lines'],['dec','Decision (D)','click to drop a decision diamond, or Shift+drag one; click a box or a diamond to select it, drag it to move it, double click it to write in it. A click never changes the shape: Box ⇄ Decision, or Make it a decision beside a selected box, turns a box into a diamond and back. Arrows join a diamond at its points: the right point for a shape to its right, the bottom point for one below. A diamond is a box in every other way: name it, give it labels, join it with arrows, move and resize it. Write yes and no beside the arrows that leave it with Label'],['arrow','Arrow (A)','drag from one box to the next; arrows between boxes run in right angles. Click an arrow to write a label on it, or to edit the label it has. Without the mouse: Alt+an arrow key draws an arrow from the box being named to its neighbor that way and moves there, and when no box is that way it adds one; add Shift for an arrow coming in. Alt+a box number (shown in each box corner) draws an arrow to any box, going over the top when boxes are in the way, like the return arrow; Shift+drag forces that route'],['text','Label (T)','click an arrow to write its label, or to edit the label it has; click empty space to write beside a box; click inside a box to write its smaller detail lines, which wrap to the box; click the box again to add another label on its own line (labels are kept apart by ";")'],['pan','Pan (H)','drag the board to move the view; nothing in the drawing moves. A drag that starts on empty board does the same in Box, Decision, Label, Move and Star; in Arrow and Pen, hold Space and drag, or drag with the middle button. Ctrl+wheel or a pinch zooms where the pointer is; the + and − keys zoom, and Fit all puts the whole drawing on the screen'],['move','Move (M)','click a box, a label, an arrow or a pen line to select it: buttons for what it can do appear beside it (in the other tools too, when a shape that is already there is clicked). Press Delete to remove it (Ctrl+Z brings it back, Ctrl+Y removes it again); with an arrow selected, R turns it round, R again makes it point both ways, and R once more puts it back; drag it to a new place; arrows that touch a box follow it. Drag the bottom right corner of a box to resize it; on the selected box the square grip works in every tool. Pen lines drawn in a box are part of it: they move and stretch with it. A dragged box or label snaps into line with the others when it comes close (a dashed guide shows where); hold Alt to place it freely. Click anything to select it; F2 then opens a box or label for editing, or the label of an arrow, and Delete, Backspace or the Delete button removes it, and with a box the arrows that touch it'],['pen','Pen (P)','freehand; lines drawn in a box become part of it and move, stretch and go with it'],['star','Star (S)','click the box the answer turns on'],['num','Number (N)','click the boxes in the order of the path: each click gives the box the next number, 1 then 2 then 3. Click a box that already has a number set this way and it moves to the end of the count. Boxes not clicked keep the automatic numbering and follow after. Ctrl+Z takes back one click; Auto numbers puts the automatic numbering back']];
 function draw(it,lvl){cur=it;st={step:'draw',lvl,t0:Date.now(),t1:0,miss:0,blank:false};const H=+((it.svg.match(/viewBox="0 0 760 (\d+)"/)||[])[1]||400);
  $('#main').innerHTML='<div class="duo">'
-  +'<div class="card" id="boardc"><div id="bapp"><div id="bhead"><h1 class="bbrand"><span class="m80" aria-hidden="true"><i></i><b></b></span>'+ico('brand')+'Sketch</h1><h2>Your drawing</h2><span class="sp"></span><span id="bpslot"></span><span class="bsep"></span><button data-act="hnew" class="tb q" data-tip="hnew" aria-label="New drawing">'+ico('newdoc')+'<span class="lbl">New</span></button><button data-act="hopen" class="tb q" data-tip="lopen">'+ico('open')+'<span class="lbl">Open</span></button><button data-act="hfile" class="tb q" data-tip="lfile">'+ico('down')+'<span class="lbl">Save as file</span></button><button data-act="blink" class="tb q" data-tip="blink">'+ico('link')+'<span class="lbl">Share link</span></button><button data-act="bshot" class="tb q" data-tip="bshot">'+ico('shot')+'<span class="lbl">Screenshot</span></button><button data-act="bprint" class="tb q" data-tip="bprint">'+ico('print')+'<span class="lbl">Print</span></button><span class="bsep"></span><button data-act="bcmd" class="tb" data-tip="bcmd">'+ico('find')+'<span class="lbl">Commands</span><kbd>'+kfmt('Mod+K')+'</kbd></button>'+ib('bscheme')+ib('bkeys')+ib('bside')+'</div><div class="tools" id="btools"></div><div id="bstage"><div id="bwrap"><svg id="board" viewBox="0 0 760 '+H+'" font-size="11.5"></svg></div></div><div id="bfoot"><div id="bvslot"></div><div id="bkb" role="group" aria-label="Keys for what is selected"></div><p id="bhint" role="status"></p><span class="mut" id="bsaved">Saved in this browser as it is drawn.</span><div id="xgs" class="xgs" hidden></div><div id="bpeek" hidden aria-hidden="true"></div></div><div id="blibw"><div id="blib"></div></div></div><div id="bai"></div><div id="bres"></div></div></div><p class="mut" id="agents" style="font-size:12px;margin:10px 0 0">AI agents: instructions for drawing here are at <a href="/llms.txt">/llms.txt</a></p><div id="after"></div>';
+  +'<div class="card" id="boardc"><div id="bapp"><div id="bhead"><h1 class="bbrand">'+brandHtml()+'</h1><h2>Your drawing</h2><span class="sp"></span><span id="bpslot"></span><span class="bsep"></span><button data-act="hnew" class="tb q" data-tip="hnew" aria-label="New drawing">'+ico('newdoc')+'<span class="lbl">New</span></button><button data-act="hopen" class="tb q" data-tip="lopen">'+ico('open')+'<span class="lbl">Open</span></button><button data-act="hfile" class="tb q" data-tip="lfile">'+ico('down')+'<span class="lbl">Save as file</span></button><button data-act="blink" class="tb q" data-tip="blink">'+ico('link')+'<span class="lbl">Share link</span></button><button data-act="bshot" class="tb q" data-tip="bshot">'+ico('shot')+'<span class="lbl">Screenshot</span></button><button data-act="bprint" class="tb q" data-tip="bprint">'+ico('print')+'<span class="lbl">Print</span></button><span class="bsep"></span><button data-act="bcmd" class="tb" data-tip="bcmd">'+ico('find')+'<span class="lbl">Commands</span><kbd>'+kfmt('Mod+K')+'</kbd></button>'+ib('bscheme')+ib('bkeys')+ib('bside')+'</div><div class="tools" id="btools"></div><div id="bstage"><div id="bwrap"><svg id="board" viewBox="0 0 760 '+H+'" font-size="11.5"></svg></div></div><div id="bfoot"><div id="bvslot"></div><div id="bkb" role="group" aria-label="Keys for what is selected"></div><p id="bhint" role="status"></p><span class="mut" id="bsaved">Saved in this browser as it is drawn.</span><div id="xgs" class="xgs" hidden></div><div id="bpeek" hidden aria-hidden="true"></div></div><div id="blibw"><div id="blib"></div></div></div><div id="bai"></div><div id="bres"></div></div></div><p class="mut" id="agents" style="font-size:12px;margin:10px 0 0">AI agents: instructions for drawing here are at <a href="/llms.txt">/llms.txt</a></p><div id="after"></div>';
  kact=it===SCRATCH;$('#boardc').style.setProperty('--bh',H);$('#bapp').classList.toggle('noside',!bsideon());bschemesync();bhintwire();if(bvo){bvo.disconnect();bvo.observe($('#bhead'));bvo.observe($('#bfoot'));bvo.observe($('#bai'));}if(lvl<3){prep();if(lvl===1)$('#canvas').classList.remove('drill');}
  let saved=[];try{saved=(JSON.parse(localStorage.i1board||'{}')[it.id+':'+lvl])||[];}catch(e){}/* each lvl has its own board: a higher lvl starts empty */bd={els:saved,tool:'box',H,drag:null,hist:[]};brefit(battach());bcan();
  const b=$('#board');b.onpointerdown=bdown;b.onpointermove=bmove;b.onpointerup=bup;b.onmousedown=e=>{if(e.button===1)e.preventDefault();};b.onwheel=e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const p=bpt(e);bzoom(e.deltaY<0?1.1:1/1.1,p.x,p.y);}};b.onpointercancel=()=>{bd.drag=null;bpaint();};btools();bpaint();blib();bai();clearInterval(clock);clock=setInterval(meta,500);meta();xgw=null;xgsoon(1);}
@@ -763,7 +779,7 @@ let ai={busy:false,err:'',read:''};
 function bai(){}
 function aigo(){}
 const blay=f=>{if(!bd)throw new Error('sketch: no board is open');bstop();if($('#blab'))$('#blab').blur();const ink=bink();f();if(bride(ink))bsave();return sexport();};
-window.sketch={version:1,get docs(){return location.origin+'/llms.txt';},load:sload,export:sexport,file:()=>{if(!bd)throw new Error('sketch: no board is open');return sfile();},mermaid:smermaid,link:slink,svg:()=>bd&&bd.els.length?bsvg().src:'',clear(){if(!bd)throw new Error('sketch: no board is open');bstop();bkeep();bd.els=[];bd.sel=null;bsave();bz100();},
+window.sketch={version:1,get docs(){return (location.origin&&location.origin!=='null'?location.origin+location.pathname.replace(/[^/]*$/,''):'')+'llms.txt';},load:sload,export:sexport,file:()=>{if(!bd)throw new Error('sketch: no board is open');return sfile();},mermaid:smermaid,link:slink,svg:()=>bd&&bd.els.length?bsvg().src:'',clear(){if(!bd)throw new Error('sketch: no board is open');bstop();bkeep();bd.els=[];bd.sel=null;bsave();bz100();},
  /* the Layout buttons, called as the click handler calls them (pen lines carried with their boxes); a scripted click on the button does nothing, because the handler re-clicks inside its own click */
  tidy(){return blay(btidy);},autoSpace(){return blay(bauto);},autoSize(){return blay(bfit);},center(){return blay(bcentre);},fit(){bzfit();},
  path(){const p=bpath();return p.steps.filter(x=>x.b).map(x=>p.nm.lab.get(x.b)+' '+x.b.t.split(':')[0]);},flip(id){const nm=bnum(),b=nm.order.find(x=>nm.lab.get(x)===String(id)),n=b?(bpath().out.get(b)||[]).length:0;if(n<2)throw new Error('sketch.flip: box '+id+' is not a gate (it needs two or more arrows leaving it)');bstop();bkeep();b.g=((b.g|0)+1)%n;if(!b.g)delete b.g;bsave();return this.path();},play(){bplay();},stop(){bstop();},
@@ -779,6 +795,97 @@ function glog(){}
 function gask(){}
 function gsend(){}
 function grec(){}
+const APP_MENU_ID='sketch';
+const APP_MENU_ICONS={
+ sketch:'<rect x="2.5" y="3" width="7" height="5.5" rx="1.5"/><rect x="10.5" y="11.5" width="7" height="5.5" rx="1.5"/><path d="M6 8.5V12a2 2 0 0 0 2 2h2.5"/>',
+ mindmap:'<circle cx="10" cy="10" r="2.6"/><path d="M7.6 8.6L4.5 6M12.4 8.6l3.1-2.6M10 12.6V16"/><circle cx="3.6" cy="5.3" r="1.5"/><circle cx="16.4" cy="5.3" r="1.5"/><circle cx="10" cy="17" r="1.5"/>',
+ bpmn:'<circle cx="4.5" cy="10" r="2.5"/><path d="M7 10h2.5"/><path d="M12 7l3 3-3 3-3-3z"/><path d="M15 10h2"/><circle cx="17.5" cy="10" r="1.4" stroke-width="2.2"/>',
+ texteditor:'<rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="M7 7h6M7 10.5h6M7 14h4"/>',
+ _:'<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>'
+};
+function escAppMenu(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function readAppMenuCfg(){
+ try{if(window.top!==window)return null;}catch(e){return null;}
+ const el=document.getElementById('app-tools');if(!el)return null;
+ let raw;try{raw=JSON.parse(el.textContent||'');}catch(e){return null;}
+ const list=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.tools)?raw.tools:null);
+ if(!list||list.length<2)return null;
+ const hosts=!Array.isArray(raw)&&raw&&Array.isArray(raw.hosts)&&raw.hosts.length?raw.hosts:null;
+ if(hosts){
+  const h=(location.hostname||'').toLowerCase();
+  const isLocal=!h||h==='127.0.0.1'||h==='::1'||h==='[::1]'||h.endsWith('.local');
+  const ok=isLocal||hosts.some(p=>{if(typeof p!=='string')return false;const s=p.trim().toLowerCase();return s&&(s.startsWith('.')?(h===s.slice(1)||h.endsWith(s)):h===s);});
+  if(!ok)return null;
+ }
+ const seen=new Set(),tools=[];
+ for(const x of list){
+  if(!x||typeof x!=='object')continue;
+  const id=typeof x.id==='string'?x.id.trim():'',name=typeof x.name==='string'?x.name.trim():'';
+  const desc=typeof x.desc==='string'?x.desc.trim():'',url=typeof x.url==='string'?x.url.trim():'';
+  if(!id||!name||seen.has(id))continue;
+  if(id!==APP_MENU_ID&&!/^(https?:\/\/|\/(?!\/))/i.test(url))continue;
+  seen.add(id);tools.push({id,name,desc,url});
+ }
+ if(tools.length<2||!tools.some(t=>t.id!==APP_MENU_ID))return null;
+ const label=!Array.isArray(raw)&&raw&&typeof raw.label==='string'&&raw.label.trim()?raw.label.trim():'Diagram Tools';
+ return {label,tools};
+}
+const APP_MENU_CFG=readAppMenuCfg();
+function brandHtml(){
+ const inner='<span class="m80" aria-hidden="true"><i></i><b></b></span>'+ico('brand')+'<span>Sketch</span>';
+ return APP_MENU_CFG
+  ? '<button type="button" id="appmenub" class="brandbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="appmenup" aria-label="Sketch — switch diagram tool" title="Switch diagram tool">'+inner+'<svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>'
+  : '<span class="brandbtn static">'+inner+'</span>';
+}
+function placeAppMenu(){const b=$('#appmenub'),p=$('#appmenup');if(!b||!p)return;
+ const r=b.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,pw=Math.min(304,Math.max(200,vw-16));
+ p.style.width=pw+'px';const ph=Math.min(p.getBoundingClientRect().height||240,vh-16);
+ p.style.left=Math.round(Math.max(8,Math.min(r.left,vw-pw-8)))+'px';p.style.top=Math.round(Math.max(8,Math.min(r.bottom+6,Math.max(8,vh-ph-8))))+'px';}
+function closeAppMenu(refocus){const p=$('#appmenup'),b=$('#appmenub');if(p)p.remove();if(b){b.setAttribute('aria-expanded','false');if(refocus)b.focus();}}
+function openAppMenu(focusIdx){if(!APP_MENU_CFG)return;const b=$('#appmenub');if(!b)return;if($('#appmenup'))return closeAppMenu(false);
+ const p=document.createElement('div');p.id='appmenup';p.setAttribute('role','menu');p.setAttribute('aria-label',APP_MENU_CFG.label);
+ p.innerHTML='<div class="am-h">'+escAppMenu(APP_MENU_CFG.label)+'</div>'+APP_MENU_CFG.tools.map(({id,name,desc,url})=>{const cur=id===APP_MENU_ID,svg=APP_MENU_ICONS[id]||APP_MENU_ICONS._;
+  return '<a role="menuitem" class="am-it'+(cur?' cur':'')+'" href="'+(cur?'#':escAppMenu(url))+'"'+(cur?' aria-current="page"':' target="_blank" rel="noopener"')+'>'
+   +'<span class="am-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 20 20">'+svg+'</svg></span>'
+   +'<span class="am-tx"><b>'+escAppMenu(name)+'</b><span>'+escAppMenu(desc)+'</span></span>'
+   +'<span class="am-tg">'+(cur?'Current':escAppMenu(id)+' &#8599;')+'</span></a>';}).join('');
+ document.body.appendChild(p);b.setAttribute('aria-expanded','true');placeAppMenu();
+ if(focusIdx!=null){const its=[...p.querySelectorAll('[role=menuitem]')];if(its.length)its[(focusIdx+its.length)%its.length].focus();}}
+function wireAppMenu(){
+ if(!APP_MENU_CFG)return;
+ let eatClick=false;
+ window.addEventListener('pointerdown',e=>{
+  if(!$('#appmenup'))return;
+  if(e.target.closest&&e.target.closest('#appmenup,#appmenub'))return;
+  e.preventDefault();e.stopPropagation();eatClick=true;closeAppMenu(false);setTimeout(()=>{eatClick=false;},0);
+ },true);
+ window.addEventListener('click',e=>{
+  if(eatClick){eatClick=false;e.preventDefault();e.stopPropagation();return;}
+  if(e.target.closest&&e.target.closest('#appmenub')){e.preventDefault();e.stopPropagation();openAppMenu();return;}
+  const a=e.target.closest&&e.target.closest('#appmenup a');
+  if(a){if(a.classList.contains('cur')){e.preventDefault();closeAppMenu(true);}else closeAppMenu(false);return;}
+  if($('#appmenup')&&!(e.target.closest&&e.target.closest('#appmenup')))closeAppMenu(false);
+ },true);
+ window.addEventListener('keydown',e=>{
+  const p=$('#appmenup');
+  if(p){
+   if(/^(Shift|Control|Alt|Meta)$/.test(e.key))return;
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeAppMenu(true);return;}
+   const its=[...p.querySelectorAll('[role=menuitem]')];
+   if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&its.length){e.preventDefault();e.stopPropagation();
+    const i=its.indexOf(document.activeElement),n=e.key==='Home'?0:e.key==='End'?its.length-1:i<0?(e.key==='ArrowUp'?its.length-1:0):(i+(e.key==='ArrowDown'?1:-1)+its.length)%its.length;
+    its[n].focus();return;}
+   if(e.key==='Tab'){e.stopPropagation();closeAppMenu(false);return;}
+   if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.closest&&e.target.closest('#appmenup [role=menuitem]')){
+    e.stopPropagation();if(e.key===' '){e.preventDefault();e.target.closest('[role=menuitem]').click();}return;}
+   if(e.metaKey||e.ctrlKey||e.altKey){closeAppMenu(false);return;}
+   e.preventDefault();e.stopPropagation();return;
+  }
+  if(e.target&&e.target.id==='appmenub'&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();e.stopPropagation();openAppMenu(e.key==='ArrowUp'?-1:0);}
+ },true);
+ window.addEventListener('resize',placeAppMenu);
+ window.addEventListener('blur',()=>closeAppMenu(false));}
+wireAppMenu();
 boot();
 </script>
 </body></html>
