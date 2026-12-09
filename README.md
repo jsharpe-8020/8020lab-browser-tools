@@ -71,14 +71,14 @@ Mindmap includes built-in brand color extraction and contrast-safe palette gener
 
 ---
 
-## Optional Cross-Tool Switcher Menu (BPMN, Sketch & Mindmap)
+## Optional Cross-Tool Switcher Menu (BPMN, Sketch, Mindmap & TextEditor)
 
-Each diagram tool ships standalone (`<script id="app-tools" type="application/json">[]</script>` in `<head>`), so single-tool deployments show a plain static brand label with zero outbound links.
+Each tool ships standalone (`<script id="app-tools" type="application/json">[]</script>` in `<head>`), so single-tool deployments show a plain static brand label with zero outbound links.
 
 If you host two or more tools on your own subdomains, replace `[]` inside `<script id="app-tools" type="application/json">` near the top of each `index.html` with your deployed tools:
 
 ```html
-<script id="app-tools" type="application/json">{"label":"Acme Tools","hosts":[".acme.com"],"tools":[{"id":"sketch","name":"Sketch","desc":"Flow diagrams","url":"https://sketch.acme.com/"},{"id":"mindmap","name":"Mindmap","desc":"Mind maps & outlines","url":"https://mindmap.acme.com/"},{"id":"bpmn","name":"BPMN","desc":"BPMN 2.0 processes","url":"https://bpmn.acme.com/"}]}</script>
+<script id="app-tools" type="application/json">{"label":"Acme Tools","hosts":[".acme.com"],"tools":[{"id":"sketch","name":"Sketch","desc":"Flow diagrams","url":"https://sketch.acme.com/"},{"id":"mindmap","name":"Mindmap","desc":"Mind maps & outlines","url":"https://mindmap.acme.com/"},{"id":"bpmn","name":"BPMN","desc":"BPMN 2.0 processes","url":"https://bpmn.acme.com/"},{"id":"texteditor","name":"TextEditor","desc":"Large files, CSV & regex","url":"https://texteditor.acme.com/"}]}</script>
 ```
 
 - **Auto-hide:** fewer than 2 valid tools, a non-matching host, or an embedded `<iframe>` automatically degrades the switcher back to a static label.

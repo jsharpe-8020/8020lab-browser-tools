@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TextEditor — EmEditor-Grade Large-File, CSV &amp; Regex Web Editor</title>
+<script id="app-tools" type="application/json">[]</script>
 <style>
 :root {
   --bg: #f5f4f0;
@@ -298,14 +299,39 @@ textarea { font-family: var(--mono); resize: vertical; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
+  height: 32px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
   font-size: 14.5px;
   font-weight: 700;
   letter-spacing: -0.015em;
-  margin-right: 4px;
+  margin-right: 0;
   flex: none;
 }
+.brand.static { cursor: default; padding-right: 4px; }
+button.brand:hover, .brand[aria-expanded="true"] { background: var(--hov); border-color: transparent; }
 .brand .ic { width: 20px; height: 20px; color: var(--a2); }
+.brand .chev { width: 13px; height: 13px; color: var(--mut); margin-left: -2px; transition: transform 0.16s ease-out; }
+.brand[aria-expanded="true"] .chev { transform: rotate(180deg); }
+#appmenup { position: fixed; z-index: 68; width: min(304px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; padding: 6px; border-radius: 12px; background: var(--card); color: var(--fg); border: 1px solid var(--line); box-shadow: var(--sh2); display: flex; flex-direction: column; gap: 2px; }
+#appmenup .am-h { padding: 4px 8px 5px; font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--mut); }
+#appmenup .am-it { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; color: var(--fg); text-decoration: none; }
+#appmenup .am-it:hover, #appmenup .am-it:focus-visible { background: var(--hov); outline: none; }
+#appmenup .am-it:focus-visible { box-shadow: inset 0 0 0 1.5px var(--a2); }
+#appmenup .am-it.cur { background: var(--hov); }
+#appmenup .am-ic { width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--bg); border: 1px solid var(--line); color: var(--fg); }
+#appmenup .am-it.cur .am-ic { color: var(--a2); }
+#appmenup .am-ic .ic { width: 17px; height: 17px; }
+#appmenup .am-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#appmenup .am-tx b { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+#appmenup .am-tx span { font-size: 12px; color: var(--mut); line-height: 1.3; }
+#appmenup .am-tg { flex: none; font: 500 11px/1 var(--mono); color: var(--mut); white-space: nowrap; }
+#appmenup .am-it.cur .am-tg { color: var(--a2); font-weight: 600; }
+@media print { #appmenup, .brand .chev { display: none !important; } }
 #doc-name {
   width: min(176px, 24vw);
   height: 30px;
@@ -1467,6 +1493,8 @@ textarea { font-family: var(--mono); resize: vertical; }
     border-top: 1px solid var(--line);
   }
   .vgutter { flex: 0 0 58px; }
+  #head { padding: 6px 8px; gap: 3px; }
+  #head .brand { margin-right: 0; padding: 0 4px; gap: 4px; }
   #head .lbl, #head kbd, #preset-select, #head .bsep { display: none; }
   #head .tb { padding: 0 8px; }
   #doc-name { width: min(110px, 24vw); }
@@ -1479,13 +1507,19 @@ textarea { font-family: var(--mono); resize: vertical; }
 @media (max-width: 720px), (min-width: 920px) and (max-width: 959px) {
   #btn-save-ws { display: none; }
 }
+@media (min-width: 920px) and (max-width: 1040px) {
+  #head { padding: 6px 8px; gap: 3px; }
+}
 @media (max-width: 1099px) {
   #head .m80 { display: none; }
 }
 @media (max-width: 560px) {
-  #head { padding: 4px 8px; gap: 2px; }
+  #head { padding: 4px 6px; gap: 1px; }
+  #head .sp { min-width: 0; }
+  #head .brand { padding: 0 2px; gap: 1px; margin-right: 0; }
+  #head .brand .chev { width: 11px; height: 11px; margin-left: -1px; }
   #head .brand b, #doc-name, #btn-keys, #btn-share, #btn-open-file, #btn-download { display: none; }
-  .seg button { padding: 0 7px; font-size: 11.5px; }
+  .seg button { padding: 0 6px; font-size: 11.5px; }
   #foot { padding: 0 8px; gap: 6px; }
   .foot-stats .st-dot, #st-bytes, #st-enc { display: none; }
   /* a phone-wide foot has room for the notice or for the link, the hint strip and the line count; the notice matters more (the link is also in the panel) */
@@ -1493,7 +1527,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   #saved.note ~ .foot-llms, #foot:has(#saved.note) #hint { display: none; }   /* the words, whole, in place of a hint cut mid-word */
 }
 @media (prefers-reduced-motion: reduce) {
-  button, #toast { transition: none; }
+  button, #toast, .brand .chev { transition: none; }
   button:active { transform: none; }
 }
 </style>
@@ -1502,11 +1536,11 @@ textarea { font-family: var(--mono); resize: vertical; }
 <div id="app">
   <!-- Zone 1: Crisp Single-Row Header -->
   <header id="head" role="banner">
-    <b class="brand">
+    <span id="appbrand" class="brand static">
       <span class="m80" aria-hidden="true"><i></i><b></b></span>
       <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="M6.5 7h7M6.5 10.5h7M6.5 14h4"/></svg>
       <b>TextEditor</b>
-    </b>
+    </span>
     <input id="doc-name" type="text" placeholder="untitled.txt" aria-label="Document name" maxlength="120" spellcheck="false">
     <span class="bsep" aria-hidden="true"></span>
 
@@ -1991,7 +2025,7 @@ textarea { font-family: var(--mono); resize: vertical; }
       </div>
     </div>
 
-    <p class="mut" id="agents">AI agents: <a href="./llms.txt">texteditor.8020lab.com/llms.txt</a></p>
+    <p class="mut" id="agents">AI agents: <a href="./llms.txt">llms.txt</a></p>
   </aside>
 </div>
 
@@ -3954,7 +3988,7 @@ textarea { font-family: var(--mono); resize: vertical; }
   function getMcpSource() {
     const lines = [
       '#!/usr/bin/env node',
-      '// Zero-dependency local stdio MCP server for TextEditor Studio (texteditor.8020lab.com)',
+      '// Zero-dependency local stdio MCP server for TextEditor Studio (self-hosted)',
       '// Usage: node ./texteditor-mcp.mjs',
       'import readline from "node:readline";',
       '',
@@ -6001,6 +6035,163 @@ textarea { font-family: var(--mono); resize: vertical; }
     setTheme(mode) { setTheme(mode); return state.theme; },
     getMcpSource() { return getMcpSource(); }
   };
+
+  /* ==================== Configurable Cross-Tool Switcher ==================== */
+  const APP_MENU_ID = 'texteditor';
+  const APP_MENU_ICONS = Object.assign(Object.create(null), {
+    sketch: '<rect x="2.5" y="3" width="7" height="5.5" rx="1.5"/><rect x="10.5" y="11.5" width="7" height="5.5" rx="1.5"/><path d="M6 8.5V12a2 2 0 0 0 2 2h2.5"/>',
+    mindmap: '<circle cx="10" cy="10" r="2.6"/><path d="M7.6 8.6L4.5 6M12.4 8.6l3.1-2.6M10 12.6V16"/><circle cx="3.6" cy="5.3" r="1.5"/><circle cx="16.4" cy="5.3" r="1.5"/><circle cx="10" cy="17" r="1.5"/>',
+    bpmn: '<circle cx="4.5" cy="10" r="2.5"/><path d="M7 10h2.5"/><path d="M12 7l3 3-3 3-3-3z"/><path d="M15 10h2"/><circle cx="17.5" cy="10" r="1.4" stroke-width="2.2"/>',
+    texteditor: '<rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="M6.5 7h7M6.5 10.5h7M6.5 14h4"/>',
+    _: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>'
+  });
+  function escAppMenu(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function safeAppUrl(u) {
+    if (!u || /[\x00-\x1f\x7f]/.test(u)) return false;
+    if (/^https?:\/\//i.test(u)) {
+      try { const p = new URL(u); return p.protocol === 'https:' || p.protocol === 'http:'; } catch { return false; }
+    }
+    if (u[0] === '/' && u[1] !== '/' && u[1] !== '\\' && !u.includes('\\')) {
+      if (!location.origin || location.origin === 'null') return true;
+      try { return new URL(u, location.origin).origin === location.origin; } catch { return false; }
+    }
+    return false;
+  }
+  function readAppMenuCfg() {
+    try { if (window.top !== window) return null; } catch { return null; }
+    const el = document.getElementById('app-tools');
+    if (!el) return null;
+    let raw;
+    try { raw = JSON.parse(el.textContent || ''); } catch { return null; }
+    const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.tools) ? raw.tools : null);
+    if (!list || list.length < 2) return null;
+    const hosts = !Array.isArray(raw) && raw && Array.isArray(raw.hosts) && raw.hosts.length ? raw.hosts : null;
+    if (hosts) {
+      const h = (location.hostname || '').toLowerCase();
+      const isLocal = !h || h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]' || h.endsWith('.local');
+      const ok = isLocal || hosts.some(p => {
+        if (typeof p !== 'string') return false;
+        const s = p.trim().toLowerCase();
+        return s && (s.startsWith('.') ? (h === s.slice(1) || h.endsWith(s)) : h === s);
+      });
+      if (!ok) return null;
+    }
+    const seen = new Set(), tools = [];
+    for (const x of list) {
+      if (!x || typeof x !== 'object') continue;
+      const id = typeof x.id === 'string' ? x.id.trim() : '';
+      const name = typeof x.name === 'string' ? x.name.trim() : '';
+      const desc = typeof x.desc === 'string' ? x.desc.trim() : '';
+      const url = typeof x.url === 'string' ? x.url.trim() : '';
+      if (!id || !name || seen.has(id)) continue;
+      if (id !== APP_MENU_ID && !safeAppUrl(url)) continue;
+      seen.add(id);
+      tools.push({ id, name, desc, url });
+    }
+    if (tools.length < 2 || !tools.some(t => t.id !== APP_MENU_ID)) return null;
+    const label = !Array.isArray(raw) && raw && typeof raw.label === 'string' && raw.label.trim() ? raw.label.trim() : 'Browser Tools';
+    return { label, tools };
+  }
+  const APP_MENU_CFG = readAppMenuCfg();
+  function placeAppMenu() {
+    const b = document.getElementById('appmenub'), p = document.getElementById('appmenup');
+    if (!b || !p) return;
+    const r = b.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, pw = Math.min(304, Math.max(200, vw - 16));
+    p.style.width = pw + 'px';
+    const ph = Math.min(p.getBoundingClientRect().height || 260, vh - 16);
+    p.style.left = Math.round(Math.max(8, Math.min(r.left, vw - pw - 8))) + 'px';
+    p.style.top = Math.round(Math.max(8, Math.min(r.bottom + 6, Math.max(8, vh - ph - 8)))) + 'px';
+  }
+  function closeAppMenu(refocus) {
+    const p = document.getElementById('appmenup'), b = document.getElementById('appmenub');
+    if (p) p.remove();
+    if (b) { b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus(); }
+  }
+  function openAppMenu(focusIdx) {
+    if (!APP_MENU_CFG) return;
+    const b = document.getElementById('appmenub');
+    if (!b) return;
+    if (document.getElementById('appmenup')) return closeAppMenu(false);
+    const p = document.createElement('div');
+    p.id = 'appmenup';
+    p.setAttribute('role', 'menu');
+    p.setAttribute('aria-label', APP_MENU_CFG.label);
+    p.innerHTML = '<div class="am-h">' + escAppMenu(APP_MENU_CFG.label) + '</div>' + APP_MENU_CFG.tools.map(({ id, name, desc, url }) => {
+      const cur = id === APP_MENU_ID, svg = APP_MENU_ICONS[id] || APP_MENU_ICONS._;
+      return '<a role="menuitem" class="am-it' + (cur ? ' cur' : '') + '" href="' + (cur ? '#' : escAppMenu(url)) + '"' + (cur ? ' aria-current="page"' : ' target="_blank" rel="noopener"') + '>'
+        + '<span class="am-ic" aria-hidden="true"><svg class="ic" viewBox="0 0 20 20">' + svg + '</svg></span>'
+        + '<span class="am-tx"><b>' + escAppMenu(name) + '</b><span>' + escAppMenu(desc) + '</span></span>'
+        + '<span class="am-tg">' + (cur ? 'Current' : escAppMenu(id) + ' &#8599;') + '</span></a>';
+    }).join('');
+    document.body.appendChild(p);
+    b.setAttribute('aria-expanded', 'true');
+    placeAppMenu();
+    if (focusIdx != null) {
+      const its = [...p.querySelectorAll('[role=menuitem]')];
+      if (its.length) its[(focusIdx + its.length) % its.length].focus();
+    }
+  }
+  function wireAppMenu() {
+    if (!APP_MENU_CFG) return;
+    const brand = document.getElementById('appbrand');
+    if (brand) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'appmenub';
+      btn.className = 'brand';
+      btn.setAttribute('aria-haspopup', 'menu');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', 'appmenup');
+      btn.setAttribute('aria-label', 'TextEditor — switch tool');
+      btn.setAttribute('title', 'Switch tool');
+      btn.innerHTML = brand.innerHTML + '<svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>';
+      brand.replaceWith(btn);
+    }
+    let eatClick = false;
+    window.addEventListener('pointerdown', e => {
+      if (!document.getElementById('appmenup')) return;
+      if (e.target.closest && e.target.closest('#appmenup,#appmenub')) return;
+      e.preventDefault(); e.stopPropagation(); eatClick = true; closeAppMenu(false);
+      setTimeout(() => { eatClick = false; }, 0);
+    }, true);
+    window.addEventListener('click', e => {
+      if (eatClick) { eatClick = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (e.target.closest && e.target.closest('#appmenub')) { e.preventDefault(); e.stopPropagation(); openAppMenu(); return; }
+      const a = e.target.closest && e.target.closest('#appmenup a');
+      if (a) { if (a.classList.contains('cur')) { e.preventDefault(); closeAppMenu(true); } else closeAppMenu(false); return; }
+      if (document.getElementById('appmenup') && !(e.target.closest && e.target.closest('#appmenup'))) closeAppMenu(false);
+    }, true);
+    window.addEventListener('keydown', e => {
+      const p = document.getElementById('appmenup');
+      if (p) {
+        if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAppMenu(true); return; }
+        const its = [...p.querySelectorAll('[role=menuitem]')];
+        if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) && its.length) {
+          e.preventDefault(); e.stopPropagation();
+          const i = its.indexOf(document.activeElement);
+          const n = e.key === 'Home' ? 0 : e.key === 'End' ? its.length - 1 : i < 0 ? (e.key === 'ArrowUp' ? its.length - 1 : 0) : (i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
+          its[n].focus(); return;
+        }
+        if (e.key === 'Tab') { e.stopPropagation(); closeAppMenu(false); return; }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest && e.target.closest('#appmenup [role=menuitem]')) {
+          e.stopPropagation();
+          if (e.key === ' ') { e.preventDefault(); e.target.closest('[role=menuitem]').click(); }
+          return;
+        }
+        if (e.metaKey || e.ctrlKey || e.altKey) { closeAppMenu(false); return; }
+        e.preventDefault(); e.stopPropagation(); return;
+      }
+      if (e.target && e.target.id === 'appmenub' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault(); e.stopPropagation(); openAppMenu(e.key === 'ArrowUp' ? -1 : 0);
+      }
+    }, true);
+    window.addEventListener('resize', placeAppMenu);
+    window.addEventListener('blur', () => closeAppMenu(false));
+  }
+  wireAppMenu();
 
   /* ==================== Boot Hydration ==================== */
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;

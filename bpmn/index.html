@@ -2836,14 +2836,14 @@ function readAppMenuCfg(){
     seen.add(id);tools.push({id,name,desc,url});
   }
   if(tools.length<2||!tools.some(t=>t.id!==APP_MENU_ID))return null;
-  const label=!Array.isArray(raw)&&raw&&typeof raw.label==='string'&&raw.label.trim()?raw.label.trim():'Diagram Tools';
+  const label=!Array.isArray(raw)&&raw&&typeof raw.label==='string'&&raw.label.trim()?raw.label.trim():'Browser Tools';
   return {label,tools};
 }
 const APP_MENU_CFG=readAppMenuCfg();
 function brandHtml(){
   const inner='<span class="m80" aria-hidden="true"><i></i><b></b></span>'+ico('brand')+'<b>BPMN</b>';
   return APP_MENU_CFG
-    ? '<button type="button" id="appmenub" class="brand" aria-haspopup="menu" aria-expanded="false" aria-controls="appmenup" aria-label="BPMN — switch diagram tool" title="Switch diagram tool">'+inner+'<svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>'
+    ? '<button type="button" id="appmenub" class="brand" aria-haspopup="menu" aria-expanded="false" aria-controls="appmenup" aria-label="BPMN — switch tool" title="Switch tool">'+inner+'<svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button>'
     : '<span class="brand static">'+inner+'</span>';
 }
 function placeAppMenu(){

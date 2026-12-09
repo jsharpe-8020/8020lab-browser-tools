@@ -1,13 +1,13 @@
 # TextEditor Studio — EmEditor-Grade Large-File, CSV & Regex Web Editor
 
-A local-first browser text, log, and CSV workbench at https://texteditor.8020lab.com/.
+A local-first browser text, log, and CSV workbench at https://<your-host>/.
 It runs 100% client-side with zero outbound network requests, zero sign-in, virtualized 100,000+ line rendering, RFC-4180 CSV/TSV cell-selection mode, live regex filtering, batch replace pipelines, side-by-side LCS diff compare, and safe JSON macros.
 
 An AI agent or developer can drive TextEditor Studio in five ways.
 
 ## 1. Browser Automation API (`window.textEditor`)
 
-Open https://texteditor.8020lab.com/ and wait for `window.textEditor`.
+Open https://<your-host>/ and wait for `window.textEditor`.
 
 ```js
 // Load text into the active tab (or a new tab)
@@ -59,7 +59,7 @@ Available methods and properties:
 
 Encode a JSON payload `{ name, text, mode, syntax, delimiter, eol, filterQuery, filterCase, filterRegex, filterInvert }` as UTF-8, convert to URL-safe base64 (`-` and `_`, no `=` padding), and open:
 
-    https://texteditor.8020lab.com/#d=<base64url>
+    https://<your-host>/#d=<base64url>
 
 Opening the link hydrates the document locally in the browser with full HTML escaping and zero server storage. `text` holds at most 120,000 characters; the page says so when a link holds less than its tab.
 
