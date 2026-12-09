@@ -1513,6 +1513,9 @@ button.brand:hover, .brand[aria-expanded="true"] { background: var(--hov); borde
 @media (max-width: 1099px) {
   #head .m80 { display: none; }
 }
+@media (max-width: 680px) {
+  #btn-open-file, #btn-download, #btn-keys, #btn-share { display: none; }
+}
 @media (max-width: 560px) {
   #head { padding: 4px 6px; gap: 1px; }
   #head .sp { min-width: 0; }
@@ -1525,6 +1528,9 @@ button.brand:hover, .brand[aria-expanded="true"] { background: var(--hov); borde
   /* a phone-wide foot has room for the notice or for the link, the hint strip and the line count; the notice matters more (the link is also in the panel) */
   #saved.warn ~ .foot-llms, #foot:has(#saved.warn) #hint, #foot:has(#saved.warn) #st-lines { display: none; }
   #saved.note ~ .foot-llms, #foot:has(#saved.note) #hint { display: none; }   /* the words, whole, in place of a hint cut mid-word */
+}
+@media (max-width: 420px) {
+  #head .ib { width: 28px; height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   button, #toast, .brand .chev { transition: none; }
@@ -5270,7 +5276,7 @@ button.brand:hover, .brand[aria-expanded="true"] { background: var(--hov); borde
   document.addEventListener('keydown', e => {
     if (e.key === 'Alt' && !e.repeat && !e.ctrlKey && !e.metaKey) {
       if (isTextInputEl(e.target)) return;
-      if (document.querySelector('#cmd-modal.open, #keys.open, #goto-modal.open, #ws-modal.open')) return;
+      if (document.querySelector('#cmd-modal.open, #keys.open, #goto-modal.open, #ws-modal.open, #appmenup')) return;
       if (!peekTimer && !peekVisible) peekTimer = setTimeout(() => { peekTimer = 0; showPeek(); }, 340);
     } else if (e.key !== 'Alt') {
       hidePeek();
@@ -6149,15 +6155,23 @@ button.brand:hover, .brand[aria-expanded="true"] { background: var(--hov); borde
       btn.innerHTML = brand.innerHTML + '<svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg>';
       brand.replaceWith(btn);
     }
-    let eatClick = false;
+    let eatClick = false, eatTimer = 0;
+    const clearEat = () => { if (eatTimer) { clearTimeout(eatTimer); eatTimer = 0; } eatClick = false; };
     window.addEventListener('pointerdown', e => {
       if (!document.getElementById('appmenup')) return;
       if (e.target.closest && e.target.closest('#appmenup,#appmenub')) return;
-      e.preventDefault(); e.stopPropagation(); eatClick = true; closeAppMenu(false);
-      setTimeout(() => { eatClick = false; }, 0);
+      e.preventDefault(); e.stopPropagation();
+      if (eatTimer) { clearTimeout(eatTimer); eatTimer = 0; }
+      eatClick = true; closeAppMenu(false);
     }, true);
+    window.addEventListener('pointerup', () => {
+      if (!eatClick) return;
+      if (eatTimer) clearTimeout(eatTimer);
+      eatTimer = setTimeout(clearEat, 0);
+    }, true);
+    window.addEventListener('pointercancel', clearEat, true);
     window.addEventListener('click', e => {
-      if (eatClick) { eatClick = false; e.preventDefault(); e.stopPropagation(); return; }
+      if (eatClick) { clearEat(); e.preventDefault(); e.stopPropagation(); return; }
       if (e.target.closest && e.target.closest('#appmenub')) { e.preventDefault(); e.stopPropagation(); openAppMenu(); return; }
       const a = e.target.closest && e.target.closest('#appmenup a');
       if (a) { if (a.classList.contains('cur')) { e.preventDefault(); closeAppMenu(true); } else closeAppMenu(false); return; }
@@ -6168,6 +6182,9 @@ button.brand:hover, .brand[aria-expanded="true"] { background: var(--hov); borde
       if (p) {
         if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return;
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAppMenu(true); return; }
+        if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.id === 'appmenub') {
+          e.preventDefault(); e.stopPropagation(); closeAppMenu(true); return;
+        }
         const its = [...p.querySelectorAll('[role=menuitem]')];
         if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) && its.length) {
           e.preventDefault(); e.stopPropagation();
@@ -6189,7 +6206,7 @@ button.brand:hover, .brand[aria-expanded="true"] { background: var(--hov); borde
       }
     }, true);
     window.addEventListener('resize', placeAppMenu);
-    window.addEventListener('blur', () => closeAppMenu(false));
+    window.addEventListener('blur', () => { clearEat(); closeAppMenu(false); });
   }
   wireAppMenu();
 

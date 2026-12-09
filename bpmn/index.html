@@ -2876,15 +2876,17 @@ function openAppMenu(focusIdx){
 }
 function wireAppMenu(){
   if(!APP_MENU_CFG)return;
-  let eatClick=false;
+  let eatClick=false,eatTimer=0;
+  const clearEat=()=>{if(eatTimer){clearTimeout(eatTimer);eatTimer=0;}eatClick=false;};
   window.addEventListener('pointerdown',e=>{
     if(!$('#appmenup'))return;
     if(e.target.closest&&e.target.closest('#appmenup,#appmenub'))return;
-    e.preventDefault();e.stopPropagation();eatClick=true;closeAppMenu(false);
-    setTimeout(()=>{eatClick=false;},0);
+    e.preventDefault();e.stopPropagation();if(eatTimer){clearTimeout(eatTimer);eatTimer=0;}eatClick=true;closeAppMenu(false);
   },true);
+  window.addEventListener('pointerup',()=>{if(!eatClick)return;if(eatTimer)clearTimeout(eatTimer);eatTimer=setTimeout(clearEat,0);},true);
+  window.addEventListener('pointercancel',clearEat,true);
   window.addEventListener('click',e=>{
-    if(eatClick){eatClick=false;e.preventDefault();e.stopPropagation();return;}
+    if(eatClick){clearEat();e.preventDefault();e.stopPropagation();return;}
     if(e.target.closest&&e.target.closest('#appmenub')){e.preventDefault();e.stopPropagation();openAppMenu();return;}
     const a=e.target.closest&&e.target.closest('#appmenup a');
     if(a){if(a.classList.contains('cur')){e.preventDefault();closeAppMenu(true);}else closeAppMenu(false);return;}
@@ -2895,6 +2897,7 @@ function wireAppMenu(){
     if(p){
       if(/^(Shift|Control|Alt|Meta)$/.test(e.key))return;
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeAppMenu(true);return;}
+      if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.id==='appmenub'){e.preventDefault();e.stopPropagation();closeAppMenu(true);return;}
       const its=[...p.querySelectorAll('[role=menuitem]')];
       if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&its.length){
         e.preventDefault();e.stopPropagation();
@@ -2916,7 +2919,7 @@ function wireAppMenu(){
     }
   },true);
   window.addEventListener('resize',placeAppMenu);
-  window.addEventListener('blur',()=>closeAppMenu(false));
+  window.addEventListener('blur',()=>{clearEat();closeAppMenu(false);});
 }
 wireAppMenu();
 
