@@ -6,7 +6,7 @@ An AI tool can drive it in two ways.
 
 ## 1. With a browser: one call loads, verifies, or exports a process
 
-Open https://bpmn.8020lab.com/ and wait for `window.bpmn`. Then, in the page:
+Open https://<your-host>/ and wait for `window.bpmn`. Then, in the page:
 
     bpmn.load({
       name: "Agentic Support Triage",
@@ -58,7 +58,7 @@ Other calls on `window.bpmn`:
 
 Encode the JSON `{ name, pools, nodes, flows }` as UTF-8 base64url (`-` and `_`, no `=` padding) and share:
 
-    https://bpmn.8020lab.com/#d=<base64url>
+    https://<your-host>/#d=<base64url>
 
 Nothing is uploaded; URL fragments never leave the browser in HTTP requests.
 

@@ -201,7 +201,7 @@ button.bplay.on{background:var(--bad);border-color:var(--bad);color:var(--card)}
   <aside id="side" aria-label="Inspector and soundness panel">
     <div class="stabs" role="tablist" aria-label="Panel tabs"></div>
     <div id="spanel"></div>
-    <p class="mut" id="agents">AI agents: <a href="llms.txt">bpmn.8020lab.com/llms.txt</a></p>
+    <p class="mut" id="agents">AI agents: <a href="llms.txt">llms.txt</a></p>
   </aside>
 </div>
 <div id="cmdk" hidden><div class="pop" role="dialog" aria-label="Command palette"><input id="cmdq" type="text" placeholder="Type a command, BPMN element, or template..." autocomplete="off"><div id="cmdl" role="listbox"></div><div class="cf"><span><kbd>Enter</kbd> run</span><span><kbd>Esc</kbd> close</span></div></div></div>
@@ -2796,14 +2796,23 @@ window.bpmn={
 };
 
 const APP_MENU_ID='bpmn';
-const APP_MENU_ICONS={
+const APP_MENU_ICONS=Object.assign(Object.create(null),{
   sketch:'<rect x="2.5" y="3" width="7" height="5.5" rx="1.5"/><rect x="10.5" y="11.5" width="7" height="5.5" rx="1.5"/><path d="M6 8.5V12a2 2 0 0 0 2 2h2.5"/>',
   mindmap:'<circle cx="10" cy="10" r="2.6"/><path d="M7.6 8.6L4.5 6M12.4 8.6l3.1-2.6M10 12.6V16"/><circle cx="3.6" cy="5.3" r="1.5"/><circle cx="16.4" cy="5.3" r="1.5"/><circle cx="10" cy="17" r="1.5"/>',
   bpmn:'<circle cx="4.5" cy="10" r="2.5"/><path d="M7 10h2.5"/><path d="M12 7l3 3-3 3-3-3z"/><path d="M15 10h2"/><circle cx="17.5" cy="10" r="1.4" stroke-width="2.2"/>',
   texteditor:'<rect x="3.5" y="2.5" width="13" height="15" rx="2"/><path d="M7 7h6M7 10.5h6M7 14h4"/>',
   _:'<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>'
-};
+});
 function escAppMenu(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeAppUrl(u){
+  if(!u||/[\x00-\x1f\x7f]/.test(u))return false;
+  if(/^https?:\/\//i.test(u)){try{const p=new URL(u);return p.protocol==='https:'||p.protocol==='http:';}catch{return false;}}
+  if(u[0]==='/'&&u[1]!=='/'&&u[1]!=='\\'&&!u.includes('\\')){
+    if(!location.origin||location.origin==='null')return true;
+    try{return new URL(u,location.origin).origin===location.origin;}catch{return false;}
+  }
+  return false;
+}
 function readAppMenuCfg(){
   try{if(window.top!==window)return null;}catch{return null;}
   const el=document.getElementById('app-tools');if(!el)return null;
@@ -2813,7 +2822,7 @@ function readAppMenuCfg(){
   const hosts=!Array.isArray(raw)&&raw&&Array.isArray(raw.hosts)&&raw.hosts.length?raw.hosts:null;
   if(hosts){
     const h=(location.hostname||'').toLowerCase();
-    const isLocal=!h||h==='127.0.0.1'||h==='::1'||h==='[::1]'||h.endsWith('.local');
+    const isLocal=!h||h==='localhost'||h==='127.0.0.1'||h==='::1'||h==='[::1]'||h.endsWith('.local');
     const ok=isLocal||hosts.some(p=>{if(typeof p!=='string')return false;const s=p.trim().toLowerCase();return s&&(s.startsWith('.')?(h===s.slice(1)||h.endsWith(s)):h===s);});
     if(!ok)return null;
   }
@@ -2823,7 +2832,7 @@ function readAppMenuCfg(){
     const id=typeof x.id==='string'?x.id.trim():'',name=typeof x.name==='string'?x.name.trim():'';
     const desc=typeof x.desc==='string'?x.desc.trim():'',url=typeof x.url==='string'?x.url.trim():'';
     if(!id||!name||seen.has(id))continue;
-    if(id!==APP_MENU_ID&&!/^(https?:\/\/|\/(?!\/))/i.test(url))continue;
+    if(id!==APP_MENU_ID&&!safeAppUrl(url))continue;
     seen.add(id);tools.push({id,name,desc,url});
   }
   if(tools.length<2||!tools.some(t=>t.id!==APP_MENU_ID))return null;

@@ -8,7 +8,7 @@ An AI tool can use it in two ways.
 
 ## 1. With a browser: one call places the whole map
 
-Open https://mindmap.8020lab.com/ and wait for `window.mindmap`. Then, in the page:
+Open https://<your-host>/ and wait for `window.mindmap`. Then, in the page:
 
     mindmap.load({
       name: "Trip to Lisbon",
@@ -69,7 +69,7 @@ its children and details under them. Keep a topic to a few words; put sentences 
 
 Build the same JSON, encode it as UTF-8, then base64url (`-` and `_`, no `=` padding), and give the person
 
-    https://mindmap.8020lab.com/#d=<base64url of the JSON>
+    https://<your-host>/#d=<base64url of the JSON>
 
 Opening the link puts the map on their page. If their page already holds a map with work in it they are asked first.
 

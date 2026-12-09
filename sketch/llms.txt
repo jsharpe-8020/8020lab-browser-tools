@@ -7,7 +7,7 @@ An AI tool can use it in two ways.
 
 ## 1. With a browser: one call places the whole drawing
 
-Open https://sketch.8020lab.com/ and wait for `window.sketch`. Then, in the page:
+Open https://<your-host>/ and wait for `window.sketch`. Then, in the page:
 
     sketch.load({
       boxes: [
@@ -51,7 +51,7 @@ Every change is one Undo step for the person at the board.
 
 Build the same JSON, encode it as UTF-8, then base64url (`-` and `_`, no `=` padding), and give the person
 
-    https://sketch.8020lab.com/#d=<base64url of the JSON>
+    https://<your-host>/#d=<base64url of the JSON>
 
 Opening the link puts the drawing on their board. If their board already holds a different drawing they are asked first.
 
