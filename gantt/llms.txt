@@ -1,0 +1,48 @@
+# Zero-Network Enterprise Gantt Studio
+
+A single-file, zero-network Gantt scheduling workbench with WBS summary rollups, working-day/holiday/PTO calendars, all four dependency types (`FS`, `SS`, `FF`, `SF`) with working-day lags/leads, task constraints and deadlines, Critical Path Method (CPM) float calculation, baselines and progress lines, resource workload histograms with 1-click leveling, a formal DCMA-style Schedule Verifier, a What-If slip simulator, and MS Project XML (MSPDI) round-tripping. Nothing is sent to a server, there is no sign-in, and schedules stay in the visitor's own browser or local files.
+
+An AI tool can drive it in two ways.
+
+## 1. With a browser: `window.gantt`
+
+Open `https://<your-host>/` and wait for `window.gantt`. Then:
+
+    gantt.load({
+      name: "Release Plan",
+      autoShift: false,
+      calendar: { workdays: [1,2,3,4,5], holidays: [{ date: "2027-01-01", name: "New Year's Day" }] },
+      resources: [{ id: "r_alex", name: "Alex", color: "#9a3b14", workdays: [1,2,3,4,5], daysOff: [], maxUnits: 100, dailyRate: 1000 }],
+      tasks: [
+        { id: "p1", parentId: null, name: "Build", start: "2027-01-04", workdays: 5, progress: 0, resourceId: "", units: 100, fixedCost: 0, milestone: false, deps: [], constraintType: "ASAP", constraintDate: "", deadline: "", notes: "" },
+        { id: "t1", parentId: "p1", name: "API", start: "2027-01-04", workdays: 3, progress: 50, resourceId: "r_alex", units: 100, fixedCost: 0, milestone: false, deps: [], constraintType: "ASAP", constraintDate: "", deadline: "", notes: "" },
+        { id: "t2", parentId: "p1", name: "UI", start: "2027-01-05", workdays: 4, progress: 0, resourceId: "r_alex", units: 100, fixedCost: 0, milestone: false, deps: [{ id: "t1", type: "SS", lag: 1 }], constraintType: "ASAP", constraintDate: "", deadline: "2027-01-12", notes: "" }
+      ]
+    })
+
+`gantt.load(input)` also accepts:
+- An **MS Project XML (MSPDI)** string (`<Project ...>`) — refuses `<!DOCTYPE`/`<!ENTITY`.
+- A **Mermaid Gantt** string (`gantt\n  title ...\n  section ...`).
+
+Key calls:
+- `gantt.export()` — full JSON document (`{ app: "gantt", name, autoShift, calendar, resources, baselineMeta, tasks }`).
+- `gantt.xml()` — MS Project XML (MSPDI) with `Calendars`, `Tasks`, `PredecessorLink` (`0=FF, 1=FS, 2=SF, 3=SS`, `LinkLag` in tenths of a minute), `Baseline`, `Deadline`, `Resources`, `Assignments`.
+- `gantt.verify()` — returns `{ healthy, score, errors, warns, infos, issues }` (codes: `CYCLE`, `DEP_CONFLICT`, `CONSTRAINT_VIOLATION`, `NEGATIVE_FLOAT`, `DEADLINE_MISSED`, `RESOURCE_OVERALLOC`, `OPEN_END`).
+- `gantt.recalculate()` — topologically resolves dependencies and constraints (default `autoShift: false` flags conflicts without silently mutating downstream dates).
+- `gantt.levelResources()` — delays overlapping tasks so resources stay within `maxUnits`.
+- `gantt.saveBaseline(label?)` / `gantt.clearBaseline()`.
+- `gantt.whatIf(taskId, deltaDays)` — previews ghost slip bars without mutating the document.
+- `gantt.criticalPath()`, `gantt.conflicts()`, `gantt.schedule(id?)`, `gantt.utilization()`.
+- `gantt.addTask(obj)`, `gantt.updateTask(id, patch)`, `gantt.deleteTask(id)`, `gantt.indent(id)`, `gantt.outdent(id)`.
+- `gantt.setCalendar(patch)`, `gantt.setAutoShift(bool)`.
+- `gantt.csv()`, `gantt.svg(embed)`, `gantt.pngBytes()` (IEEE CRC32 `iTXt` chunk), `gantt.mermaid()`, `gantt.link()`, `gantt.openFile(name, data)`.
+- `gantt.template(id)` / `gantt.templates()` (`enterprise-migration`, `product-launch`, `holiday-conflict-demo`, `sprint-release`).
+- `gantt.scheme("light"|"dark"|"auto")`, `gantt.zoom("day"|"week"|"month"|"quarter")`, `gantt.fit()`, `gantt.select(id)`, `gantt.undo()`, `gantt.redo()`, `gantt.clear()`, `gantt.keys()`.
+
+## 2. Without a browser: stateless `#d=` share link
+
+UTF-8 base64url-encode the JSON payload and open:
+
+    https://<your-host>/#d=<base64url>
+
+URL fragments never leave the browser in HTTP requests.

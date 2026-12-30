@@ -5,6 +5,7 @@
 Popular free web diagrammers download 30 MB across 150+ requests before a single box hits the canvas. Every SaaS, data, fintech, or engineering company can ship:
 
 - **`bpmn.<yourdomain>.com`**: BPMN 2.0 & agentic process modeler with live token simulation, standard `.bpmn` XML round-trip, and a built-in formal deadlock & soundness prover
+- **`gantt.<yourdomain>.com`**: Enterprise Gantt scheduler with WBS rollups, working-day/holiday/PTO calendars, FS/SS/FF/SF dependencies, CPM critical path and float, baselines, resource leveling, What-If slip simulation, and MS Project XML (MSPDI) round-trip
 - **`texteditor.<yourdomain>.com`**: Large-file, CSV, regex, diff, and column-edit workbench
 - **`sketch.<yourdomain>.com`**: Keyboard-driven flow diagram board
 - **`mindmap.<yourdomain>.com`**: Mind map & flowchart studio with custom brand-color theming
@@ -21,6 +22,7 @@ Each tool is **one static HTML file** with **zero backend**, **zero sign-in**, *
 | Tool | Live Demo | What It Does | AI Interface |
 |---|---|---|---|
 | **BPMN** | [bpmn.8020lab.com](https://bpmn.8020lab.com/) | BPMN 2.0 & agentic process canvas (AI Agent, RPA Bot, User, Service, Sub-Process, Pools & Swimlanes, XOR/AND/OR/Event gateways), standard `.bpmn` XML export & import, live token simulator, formal Petri-net soundness prover (deadlock & lack-of-sync counterexamples), reopenable PNG & SVG exports, Mermaid import | [`/llms.txt`](https://bpmn.8020lab.com/llms.txt) · `window.bpmn` · `#d=` |
+| **Gantt** | [gantt.8020lab.com](https://gantt.8020lab.com/) | WBS summary rollups, integer UTC working-day/holiday/part-time/PTO calendars, FS/SS/FF/SF links with lags/leads, constraints & deadlines, CPM float & critical path, flag-by-default conflict warnings with opt-in auto-shift, baselines, resource workload histogram & leveling, What-If slip simulator, MS Project XML (MSPDI) round-trip, reopenable PNG & SVG exports | [`/llms.txt`](https://gantt.8020lab.com/llms.txt) · `window.gantt` · `#d=` |
 | **TextEditor** | [texteditor.8020lab.com](https://texteditor.8020lab.com/) | Virtualized 100k+ line editor, RFC-4180 CSV cell mode, regex/batch replace, box/column edit, side-by-side diff, JSON macro recorder, a workspace file that saves every tab and reopens it later | [`/llms.txt`](https://texteditor.8020lab.com/llms.txt) · `window.textEditor` · `#d=` |
 | **Sketch** | [sketch.8020lab.com](https://sketch.8020lab.com/) | Flowcharts, decision diamonds, right-angle auto-routing, animated path playback, Save as file and Open a file, PNG and SVG exports that reopen as the drawing, Mermaid flowcharts out and in | [`/llms.txt`](https://sketch.8020lab.com/llms.txt) · `window.sketch` · `#d=` |
 | **Mindmap** | [mindmap.8020lab.com](https://mindmap.8020lab.com/) | Radial, tree, org, and flowchart layouts, outline paste, `#brand=` palette extraction, Save as file and Open a file, OPML and Markdown out and in, Mermaid flowcharts in, PNG and SVG exports that reopen as the map | [`/llms.txt`](https://mindmap.8020lab.com/llms.txt) · `window.mindmap` · `#d=` |
@@ -37,8 +39,9 @@ No database, no build step, no API keys, and **$0/month** on Cloudflare Pages' f
 # 1. Authenticate once with Cloudflare
 npx wrangler login
 
-# 2. Deploy any (or all) of the four folders
+# 2. Deploy any (or all) of the five folders
 npx wrangler pages deploy ./bpmn       --project-name my-bpmn
+npx wrangler pages deploy ./gantt      --project-name my-gantt
 npx wrangler pages deploy ./texteditor --project-name my-texteditor
 npx wrangler pages deploy ./sketch     --project-name my-sketch
 npx wrangler pages deploy ./mindmap    --project-name my-mindmap
@@ -47,9 +50,10 @@ npx wrangler pages deploy ./mindmap    --project-name my-mindmap
 ### Option B: Cloudflare Dashboard (Drag & Drop)
 
 1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Direct Upload**.
-2. Upload the `bpmn/`, `texteditor/`, `sketch/`, or `mindmap/` folder directly (each folder already includes `index.html`, `llms.txt`, `_headers`, and `404.html`).
+2. Upload the `bpmn/`, `gantt/`, `texteditor/`, `sketch/`, or `mindmap/` folder directly (each folder already includes `index.html`, `llms.txt`, `_headers`, and `404.html`).
 3. Open **Custom domains → Set up a custom domain** and add:
    - `bpmn.yourdomain.com`
+   - `gantt.yourdomain.com`
    - `texteditor.yourdomain.com`
    - `sketch.yourdomain.com`
    - `mindmap.yourdomain.com`
@@ -71,18 +75,18 @@ Mindmap includes built-in brand color extraction and contrast-safe palette gener
 
 ---
 
-## Optional Cross-Tool Switcher Menu (BPMN, Sketch, Mindmap & TextEditor)
+## Optional Cross-Tool Switcher Menu (BPMN, Gantt, Sketch, Mindmap & TextEditor)
 
 Each tool ships standalone (`<script id="app-tools" type="application/json">[]</script>` in `<head>`), so single-tool deployments show a plain static brand label with zero outbound links.
 
 If you host two or more tools on your own subdomains, replace `[]` inside `<script id="app-tools" type="application/json">` near the top of each `index.html` with your deployed tools:
 
 ```html
-<script id="app-tools" type="application/json">{"label":"Acme Tools","hosts":[".acme.com"],"tools":[{"id":"sketch","name":"Sketch","desc":"Flow diagrams","url":"https://sketch.acme.com/"},{"id":"mindmap","name":"Mindmap","desc":"Mind maps & outlines","url":"https://mindmap.acme.com/"},{"id":"bpmn","name":"BPMN","desc":"BPMN 2.0 processes","url":"https://bpmn.acme.com/"},{"id":"texteditor","name":"TextEditor","desc":"Large files, CSV & regex","url":"https://texteditor.acme.com/"}]}</script>
+<script id="app-tools" type="application/json">{"label":"Acme Tools","hosts":[".acme.com"],"tools":[{"id":"sketch","name":"Sketch","desc":"Flow diagrams","url":"https://sketch.acme.com/"},{"id":"mindmap","name":"Mindmap","desc":"Mind maps & outlines","url":"https://mindmap.acme.com/"},{"id":"bpmn","name":"BPMN","desc":"BPMN 2.0 processes","url":"https://bpmn.acme.com/"},{"id":"gantt","name":"Gantt","desc":"WBS, CPM & MS Project XML","url":"https://gantt.acme.com/"},{"id":"texteditor","name":"TextEditor","desc":"Large files, CSV & regex","url":"https://texteditor.acme.com/"}]}</script>
 ```
 
 - **Auto-hide:** fewer than 2 valid tools, a non-matching host, or an embedded `<iframe>` automatically degrades the switcher back to a static label.
-- **Built-in icons:** `sketch`, `mindmap`, `bpmn`, and `texteditor` have built-in icons; any custom `id` uses a generic tile icon.
+- **Built-in icons:** `sketch`, `mindmap`, `bpmn`, `gantt`, and `texteditor` have built-in icons; any custom `id` uses a generic tile icon.
 - **Strict CSP safe:** the config is inline JSON (no network `fetch` required), and only `https://`, `http://`, or relative `/` URLs are accepted.
 
 ---
