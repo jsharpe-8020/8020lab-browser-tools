@@ -145,7 +145,7 @@ button.bplay{background:var(--a2);border-color:var(--a2);color:var(--card);font-
 
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R1=n=>Math.round(n*10)/10;
 const A=o=>{let s='';for(const k in o)if(o[k]!=null&&o[k]!==false)s+=' '+k+'="'+esc(o[k])+'"';return s;};
 const E=(t,o,inner)=>'<'+t+A(o||{})+(inner==null?'/>':'>'+inner+'</'+t+'>');
