@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Healthcare Denials, X12 EDI &amp; FHIR Glossary — 8020lab</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --paper: #f5f4f0;
+  --paper-2: #ecebe5;
+  --canvas: #ffffff;
+  --ink: #141413;
+  --ink-2: #57564f;
+  --rule: #d6d4cc;
+  --accent: #1f5f4a;
+  --accent-bg: rgba(31, 95, 74, 0.10);
+  --warn: #8a3d00;
+  --warn-bg: #f8e4d4;
+  --focus: #1f55c4;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+html[data-theme="dark"] {
+  --paper: #0e0e0d;
+  --paper-2: #191917;
+  --canvas: #1c1c19;
+  --ink: #edece7;
+  --ink-2: #a3a199;
+  --rule: #2c2b28;
+  --accent: #6fc3a3;
+  --accent-bg: rgba(111, 195, 163, 0.14);
+  --warn: #f4a460;
+  --warn-bg: #342010;
+  --focus: #7aa2ff;
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0;
+  font: 15px/1.55 var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+button, input { font-family: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible, .term-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 16px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.badge-local {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 600 0.72rem/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  border: 1px solid var(--rule);
+  background: var(--canvas);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease-out, border-color 160ms ease-out;
+}
+.btn:hover { background: var(--paper-2); }
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+.hero {
+  max-width: 72ch;
+  margin-bottom: 20px;
+}
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.hero p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.98rem;
+  text-wrap: pretty;
+}
+.search-panel {
+  background: var(--canvas);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+.search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.search-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.3;
+  transition: border-color 160ms ease-out;
+}
+.search-input::placeholder { color: var(--ink-2); }
+.search-input:focus { border-color: var(--accent); outline: 2px solid var(--focus); outline-offset: 1px; }
+.chips-label {
+  display: block;
+  margin: 12px 0 6px;
+  font: 600 0.72rem/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background 150ms ease-out, border-color 150ms ease-out;
+}
+.chip:hover { border-color: var(--accent); background: var(--accent-bg); }
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tab {
+  border: 1px solid var(--rule);
+  background: var(--canvas);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.1;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.tab[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+html[data-theme="dark"] .tab[aria-pressed="true"] {
+  color: #0e0e0d;
+}
+.count-line {
+  font-size: 0.84rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.term-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--canvas);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  transition: border-color 160ms ease-out;
+}
+.term-card:hover { border-color: var(--accent); }
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.code-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font: 600 0.78rem/1.2 var(--mono);
+  letter-spacing: 0.02em;
+}
+.cat-tag {
+  font: 600 0.72rem/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.term-card h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.plain-def {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.match-note {
+  margin: 0;
+  padding: 6px 9px;
+  border-left: 3px solid var(--accent);
+  background: var(--paper);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+.match-note strong { color: var(--ink); }
+.diagram-box {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 8px 10px;
+}
+.diagram-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 82px;
+}
+.card-meta {
+  font-size: 0.84rem;
+  color: var(--ink-2);
+  margin: 0;
+}
+.card-meta strong { color: var(--ink); font-weight: 600; }
+.symptoms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.symptom-pill {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink-2);
+  padding: 2px 7px;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.copy-btn {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.copy-btn:hover { background: var(--accent-bg); border-color: var(--accent); }
+.empty {
+  grid-column: 1 / -1;
+  padding: 32px 18px;
+  border: 1px dashed var(--rule);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--ink-2);
+  background: var(--canvas);
+}
+.empty h2 { margin: 0 0 6px; font-size: 1.05rem; color: var(--ink); }
+footer {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.84rem;
+  color: var(--ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
+  .badge-local { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="0" y="0" width="24" height="24" rx="5" fill="currentColor"/>
+        <rect x="4" y="8" width="11" height="8" rx="4" fill="#f5f4f0"/>
+        <circle cx="18.2" cy="12" r="2.2" fill="#f5f4f0"/>
+      </svg>
+      <p class="brand-title">Healthcare Denials, X12 EDI &amp; FHIR Glossary</p>
+      <span class="badge-local">Zero-Network · Local</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="theme-toggle" aria-label="Toggle color theme">Dark mode</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Describe the claim problem. Get the exact code.</h1>
+      <p>Type what happened in plain English &mdash; no X12 or FHIR jargon required. Search 45 real CARC/RARC denial codes, X12 transactions, Da Vinci FHIR resources, and payer tactics right in your browser with zero network requests.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Search by symptom">
+      <label class="sr-only" for="q">Describe the claim issue or enter a code</label>
+      <div class="search-row">
+        <input id="q" class="search-input" type="search" autocomplete="off"
+          placeholder="Try: &ldquo;payer clawed back claim&rdquo;, &ldquo;two procedures same day&rdquo;, or &ldquo;CARC 197&rdquo;">
+        <button type="button" class="btn" id="clear-btn">Clear</button>
+      </div>
+      <span class="chips-label">Try a plain-English symptom</span>
+      <div class="chips" id="example-chips"></div>
+    </section>
+
+    <div class="controls-row">
+      <div class="tabs" role="group" aria-label="Filter by category" id="cat-tabs"></div>
+      <div class="count-line" id="result-count" aria-live="polite"></div>
+    </div>
+
+    <section class="grid" id="results" aria-label="Glossary entries"></section>
+
+    <footer>
+      <span>45 curated reference terms (CARC/RARC, Group Codes, X12 5010, FHIR R4 / Da Vinci, Payer Ops). Press <code>/</code> to search, <code>Esc</code> to clear.</span>
+      <span>8020lab · Educational reference only, zero PHI, no network calls.</span>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var EXAMPLES = [
+      "payer clawed back claim",
+      "rejected before payer saw it",
+      "missing prior auth",
+      "two procedures same day",
+      "wrong insurance billed first",
+      "too late to submit",
+      "patient owes deductible",
+      "check if patient is covered",
+      "duplicate claim denied",
+      "doctor peer review call"
+    ];
+
+    var CATEGORIES = [
+      { id: "all", label: "All" },
+      { id: "denial", label: "Denial Codes" },
+      { id: "group", label: "Group Codes" },
+      { id: "x12", label: "X12 EDI" },
+      { id: "fhir", label: "FHIR / Da Vinci" },
+      { id: "ops", label: "Payer Tactics & Ops" }
+    ];
+
+    var SYNONYMS = {
+      "clawback": ["recoup", "takeback", "retract", "reversed", "clawed", "back"],
+      "clawed": ["recoup", "takeback", "clawback", "retract"],
+      "took": ["recoup", "clawback", "offset", "deduct"],
+      "auth": ["authorization", "precert", "preauth", "approval", "pa", "278", "pas"],
+      "precert": ["authorization", "auth", "prior"],
+      "late": ["timely", "deadline", "expired", "window", "limit", "29"],
+      "twice": ["duplicate", "double", "repeat", "18"],
+      "same": ["duplicate", "bundled", "ncci", "modifier", "59", "97"],
+      "bundled": ["inclusive", "ncci", "97", "modifier", "59", "xe", "xs", "together"],
+      "wrong": ["mismatch", "incorrect", "invalid", "primary", "secondary", "cob", "22"],
+      "deductible": ["pr", "patient", "responsibility", "copay", "coinsurance"],
+      "copay": ["pr", "patient", "responsibility", "deductible"],
+      "doctor": ["physician", "medical", "necessity", "peer", "iro", "adverse", "um"],
+      "denied": ["denial", "unpaid", "refused", "rejected", "carc"],
+      "rejected": ["rejection", "277ca", "clearinghouse", "front-end", "bounce", "bounced"],
+      "eligible": ["eligibility", "coverage", "active", "terminated", "270", "271"],
+      "covered": ["eligibility", "coverage", "benefit", "270", "271", "204", "96"],
+      "status": ["pending", "276", "277", "where", "track"],
+      "remit": ["era", "835", "eob", "payment", "explanation"],
+      "surprise": ["nsa", "idr", "out-of-network", "balance", "arbitration"],
+      "audit": ["radv", "upcoding", "clawback", "recoupment", "records"],
+      "npi": ["taxonomy", "provider", "number", "credential", "ma130"]
+    };
+
+    var TERMS = [
+      // Denial Codes (16)
+      {
+        code: "CARC 16", name: "Claim/service lacks information", cat: "denial", diagram: "carc",
+        plain: "The payer paused or denied payment because a required detail is missing or formatted incorrectly.",
+        action: "Always pair CARC 16 with its companion RARC code (like N30 or MA130) to see the exact missing field, then send a corrected claim.",
+        related: ["RARC N30", "RARC MA130", "Clean Claim"],
+        symptoms: ["missing info on claim", "incomplete claim denied", "need more details to pay", "unbillable submission", "blank field rejected", "read remarks code"]
+      },
+      {
+        code: "CARC 18", name: "Exact duplicate claim/service", cat: "denial", diagram: "carc",
+        plain: "The payer believes this exact service, date, patient, and provider was already submitted and processed.",
+        action: "Confirm whether the first claim is still processing or already paid. If it was a valid repeat procedure, resubmit with modifier 76/77 or medical notes.",
+        related: ["Modifier 76/77", "CARC 97", "835 ERA"],
+        symptoms: ["duplicate claim denied", "billed twice", "submitted twice", "same service already paid", "double charge rejection", "repeat visit denied"]
+      },
+      {
+        code: "CARC 22", name: "Care may be covered by another payer", cat: "denial", diagram: "cob",
+        plain: "The payer thinks another insurer (spouse plan, Medicare, auto, or workers' comp) must pay first.",
+        action: "Verify primary vs secondary coverage via 270/271, bill the primary payer first, and attach the primary 835 EOB when billing secondary.",
+        related: ["COB", "270/271", "Crossover Claim"],
+        symptoms: ["wrong insurance billed first", "other payer responsible", "needs primary insurance", "coordination of benefits denial", "spouse insurance primary", "auto accident insurance"]
+      },
+      {
+        code: "CARC 27", name: "Expenses incurred after coverage terminated", cat: "denial", diagram: "elig",
+        plain: "The date of service fell after the patient's insurance policy ended.",
+        action: "Ask the patient for new coverage, check retroactive reinstatement, or bill the patient with updated eligibility proof.",
+        related: ["270/271", "FHIR Coverage", "PR Group Code"],
+        symptoms: ["coverage ended", "policy terminated before visit", "expired insurance plan", "inactive member on date of service", "left job insurance stopped"]
+      },
+      {
+        code: "CARC 29", name: "Time limit for filing has expired", cat: "denial", diagram: "timeline",
+        plain: "The claim arrived past the payer's contractual timely-filing deadline (often 90 to 365 days).",
+        action: "Appeal with clearinghouse acceptance proof (277CA) or original submission date showing the claim was sent on time. Otherwise write off under CO-29.",
+        related: ["Timely Filing", "277CA", "CO Group Code"],
+        symptoms: ["too late to submit", "past deadline", "missed filing window", "expired submission date", "old claim denied", "timely filing denial"]
+      },
+      {
+        code: "CARC 45", name: "Charge exceeds fee schedule / max allowable", cat: "denial", diagram: "carc",
+        plain: "Your billed amount is higher than the contracted rate; this is a normal contractual write-off for in-network providers.",
+        action: "Usually no action needed for in-network claims — post the difference to CO-45. Audit only if payment is below your contracted fee schedule.",
+        related: ["CO Group Code", "835 ERA", "PR Group Code"],
+        symptoms: ["paid less than billed", "contractual adjustment", "allowed amount lower", "fee schedule difference", "normal write off", "underpayment check"]
+      },
+      {
+        code: "CARC 50", name: "Not deemed medically necessary", cat: "denial", diagram: "appeal",
+        plain: "The payer's clinical review says the diagnosis or records do not justify the test, drug, or procedure.",
+        action: "Check the matching LCD/NCD policy, confirm the ICD-10 code supports medical necessity, and file a clinical appeal with chart notes or peer-to-peer review.",
+        related: ["LCD/NCD", "Peer-to-Peer Review", "IRO Appeal"],
+        symptoms: ["payer says not needed", "doesn't meet clinical criteria", "diagnosis doesn't support procedure", "medical necessity denial", "chart notes rejected"]
+      },
+      {
+        code: "CARC 96", name: "Non-covered charge(s)", cat: "denial", diagram: "carc",
+        plain: "The plan contract explicitly excludes this service or item (or lacks a required benefit clause).",
+        action: "Check plan benefits and companion RARC code. Verify whether an ABN (Medicare) was signed before billing the patient.",
+        related: ["CARC 204", "ABN", "PR Group Code"],
+        symptoms: ["not covered by plan", "excluded service", "plan exclusion denial", "benefit not included", "out of scope charge"]
+      },
+      {
+        code: "CARC 97", name: "Benefit included in payment for another service", cat: "denial", diagram: "bundle",
+        plain: "The payer bundled this line item into another procedure performed the same day and will not pay it separately.",
+        action: "Check NCCI PTP edits. If the service was truly separate (different site/session), append modifier 59, XE, XS, XP, or XU and appeal.",
+        related: ["NCCI Edits", "Modifier 59 / XE / XS", "Bundling"],
+        symptoms: ["two procedures same day", "bundled together", "only paid one code", "included in main procedure", "second code zeroed out", "inclusive denial"]
+      },
+      {
+        code: "CARC 109", name: "Claim/service not covered by this payer/contractor", cat: "denial", diagram: "cob",
+        plain: "You sent the claim to the wrong payer, regional Medicare MAC, or carved-out vendor (like dental or behavioral health).",
+        action: "Route the claim to the correct payer ID or carve-out administrator and track timely filing from the misroute.",
+        related: ["CARC 22", "837P/837I", "Crossover Claim"],
+        symptoms: ["sent to wrong insurance", "wrong payer id", "wrong medicare contractor", "carve out vendor", "behavioral health separate payer"]
+      },
+      {
+        code: "CARC 119", name: "Benefit maximum for time period reached", cat: "denial", diagram: "timeline",
+        plain: "The patient used up their annual or lifetime cap for visits, therapy units, or dollars (e.g., PT/OT visits).",
+        action: "Confirm the remaining benefit count via 271. Appeal with medical necessity exception if the plan allows, or notify the patient.",
+        related: ["270/271", "PR Group Code", "CARC 96"],
+        symptoms: ["visit limit reached", "ran out of physical therapy visits", "annual cap exceeded", "max benefits used", "lifetime limit hit"]
+      },
+      {
+        code: "CARC 151", name: "Payment adjusted: payer deems info does not support frequency", cat: "denial", diagram: "timeline",
+        plain: "You billed this service more times than the payer considers standard for that timeframe (e.g., repeated labs or imaging).",
+        action: "Compare against Medicare MUEs/frequency rules and appeal with clinical documentation explaining why repeat frequency was required.",
+        related: ["CARC 50", "LCD/NCD", "NCCI Edits"],
+        symptoms: ["too many visits in a month", "too frequent lab test", "exceeded daily units", "frequency limit denial", "billed too often"]
+      },
+      {
+        code: "CARC 197", name: "Precertification / authorization absent", cat: "denial", diagram: "pa",
+        plain: "The service required prior approval before delivery, and the payer has no matching authorization number on file.",
+        action: "Verify the auth number on the 837 (Loop 2300 REF*G1). If obtained, resubmit with the number. If missed, request retro-auth if urgent.",
+        related: ["X12 278", "Da Vinci PAS", "Peer-to-Peer Review"],
+        symptoms: ["missing prior auth", "forgot preapproval", "no authorization number", "precertification missing", "did not get permission first", "auth denied unpaid"]
+      },
+      {
+        code: "CARC 204", name: "Service/equipment/drug not covered under patient's benefit plan", cat: "denial", diagram: "carc",
+        plain: "The specific drug, DME item, or procedure is not on this patient's benefit plan (often formulary or tier exclusions).",
+        action: "Check formulary alternatives, request a formulary exception, or verify whether the patient received a cost estimate / ABN.",
+        related: ["CARC 96", "PR Group Code", "LCD/NCD"],
+        symptoms: ["drug not on formulary", "equipment not covered", "plan does not cover item", "non formulary denial", "benefit plan exclusion"]
+      },
+      {
+        code: "RARC N30", name: "Patient ineligible for this service", cat: "denial", diagram: "elig",
+        plain: "A remark code clarifying that the patient's plan or demographics (age/gender/benefit tier) don't qualify for this service.",
+        action: "Verify patient date of birth, plan type, and preventive vs diagnostic billing rules before appealing or rebilling.",
+        related: ["CARC 16", "270/271", "RARC MA130"],
+        symptoms: ["patient not eligible for test", "age or sex mismatch", "wrong benefit tier", "screening denied remark"]
+      },
+      {
+        code: "RARC MA130", name: "Claim contains incomplete/invalid info (unappealable)", cat: "denial", diagram: "carc",
+        plain: "Medicare remark meaning the claim is legally 'unprocessable' as submitted — you cannot appeal it; you must fix and refile.",
+        action: "Do NOT waste time filing a redetermination appeal. Correct the missing/invalid field (often NPI, taxonomy, or diagnosis) and send a fresh claim.",
+        related: ["CARC 16", "Clean Claim", "NPI / Taxonomy"],
+        symptoms: ["cannot appeal this claim", "unprocessable medicare claim", "must resubmit not appeal", "missing field medicare return", "fix and refile"]
+      },
+
+      // Group Codes (4)
+      {
+        code: "CO", name: "Contractual Obligation (Group Code)", cat: "group", diagram: "group",
+        plain: "Money the in-network provider agrees to write off under its payer contract; you CANNOT bill the patient for this balance.",
+        action: "Review against expected allowed amount (e.g., CO-45 is normal). Challenge unexpected CO codes like CO-29, CO-50, or CO-197 before writing off.",
+        related: ["CARC 45", "PR", "OA", "PI"],
+        symptoms: ["provider write off", "cannot bill patient", "contract discount", "in network adjustment", "do not balance bill"]
+      },
+      {
+        code: "PR", name: "Patient Responsibility (Group Code)", cat: "group", diagram: "group",
+        plain: "Portion the patient legally owes: deductible, copay, coinsurance, or valid non-covered charges.",
+        action: "Bill the secondary insurer if one exists; otherwise send a patient statement (e.g., PR-1 deductible, PR-2 coinsurance, PR-3 copay).",
+        related: ["CO", "CARC 27", "835 ERA"],
+        symptoms: ["patient owes deductible", "copay balance", "coinsurance due", "bill the patient", "out of pocket amount"]
+      },
+      {
+        code: "OA", name: "Other Adjustments (Group Code)", cat: "group", diagram: "group",
+        plain: "Adjustments that don't fit provider contract or patient responsibility — commonly primary-payer payments or third-party liability.",
+        action: "Often seen on secondary 835s showing what primary paid (OA-23). Verify reconciliation so balances don't double-count.",
+        related: ["CO", "PR", "COB"],
+        symptoms: ["primary already paid offset", "other insurance adjustment", "third party adjustment", "secondary claim math weird"]
+      },
+      {
+        code: "PI", name: "Payer Initiated Reductions (Group Code)", cat: "group", diagram: "group",
+        plain: "Payer-side payment reduction that is not a contract discount and not billable to the patient (e.g., quality penalties or policy edits).",
+        action: "Audit immediately — PI reductions frequently indicate downcoding, bundling, or policy-dispute reductions worth appealing.",
+        related: ["CO", "Bundling / Downcoding", "835 ERA"],
+        symptoms: ["payer cut payment unilaterally", "penalty reduction", "not contract not patient", "payer side reduction"]
+      },
+
+      // X12 EDI (7)
+      {
+        code: "X12 837P / 837I", name: "Electronic Claim Submission (Pro / Institutional)", cat: "x12", diagram: "x12",
+        plain: "The standard EDI file providers send to payers to ask for payment: 837P for doctors/clinics, 837I for hospitals/facilities.",
+        action: "Validate NPI, ICD-10, CPT/HCPCS, place of service, and auth reference (REF*G1) before transmitting to prevent 277CA front-end rejections.",
+        related: ["277CA", "835 ERA", "Clean Claim"],
+        symptoms: ["submit claim electronically", "doctor claim file", "hospital claim file", "professional vs institutional", "edi billing format"]
+      },
+      {
+        code: "X12 835", name: "Electronic Remittance Advice (ERA)", cat: "x12", diagram: "x12",
+        plain: "The payer's itemized payment receipt explaining how much was paid, adjusted, or denied (with Group, CARC, and RARC codes).",
+        action: "Always check BPR/CLP/SVC balancing math first; quarantine unbalanced 835 files instead of silently auto-posting payments.",
+        related: ["CO / PR / OA / PI", "FHIR ExplanationOfBenefit", "Recoupment"],
+        symptoms: ["payment receipt file", "electronic eob", "how payer calculated payment", "denial codes file", "remittance advice", "era check mismatch"]
+      },
+      {
+        code: "X12 270 / 271", name: "Eligibility Inquiry & Response", cat: "x12", diagram: "elig",
+        plain: "Real-time check before the visit: 270 asks 'Is this patient active and covered?'; 271 answers with copay, deductible, and plan status.",
+        action: "Run 270/271 prior to every high-dollar or scheduled visit to prevent CARC 22, 27, and 119 denials upfront.",
+        related: ["FHIR Coverage", "CARC 27", "CARC 119"],
+        symptoms: ["check if patient is covered", "verify insurance active", "look up copay deductible", "real time eligibility", "before visit insurance check"]
+      },
+      {
+        code: "X12 276 / 277", name: "Claim Status Request & Response", cat: "x12", diagram: "x12",
+        plain: "Follow-up ping: 276 asks 'Where is my claim?'; 277 replies whether it is pending, finalized, paid, or never received.",
+        action: "Use automated 276/277 polling (with hard stall deadlines) instead of keeping staff on hold with payer call centers.",
+        related: ["277CA", "835 ERA", "Timely Filing"],
+        symptoms: ["where is my claim", "check claim status", "claim stuck pending", "did payer receive claim", "follow up unpaid claim"]
+      },
+      {
+        code: "X12 277CA", name: "Claim Acknowledgment (Front-End)", cat: "x12", diagram: "reject",
+        plain: "The clearinghouse or payer front-door receipt confirming your 837 was either accepted for adjudication or rejected before review.",
+        action: "Save 277CA acceptances as proof of timely filing. Fix 277CA rejections fast — the payer never adjudicated them, so timely filing clock keeps ticking.",
+        related: ["Rejection vs Denial", "Timely Filing", "837P/837I"],
+        symptoms: ["rejected before payer saw it", "front end bounce", "clearinghouse receipt", "claim never reached adjudication", "proof of timely filing"]
+      },
+      {
+        code: "X12 278", name: "Prior Authorization / Health Care Services Review", cat: "x12", diagram: "pa",
+        plain: "The legacy EDI transaction used to request, renew, or check prior authorization approval before performing a service.",
+        action: "Track pending-info requests and urgent PA clocks (CMS-4201-F mandates 72h urgent / 7d standard turnaround for affected payers).",
+        related: ["CARC 197", "Da Vinci PAS", "FHIR Claim"],
+        symptoms: ["request prior auth edi", "legacy preapproval message", "pending info auth", "approval before surgery"]
+      },
+      {
+        code: "TA1 / 999", name: "EDI Interchange & Implementation Acknowledgment", cat: "x12", diagram: "reject",
+        plain: "Low-level syntax receipts: TA1 checks envelope headers; 999 checks whether your X12 segments follow HIPAA 5010 grammar rules.",
+        action: "If a 999 rejects, fix the syntax/loop error immediately in your billing/EDI mapper; no payer reviewer has looked at the claim yet.",
+        related: ["277CA", "Rejection vs Denial", "837P/837I"],
+        symptoms: ["bad syntax file rejected", "x12 grammar error", "edi envelope broken", "hipaa 5010 validation failed", "dropped before clearinghouse"]
+      },
+
+      // FHIR / Da Vinci (7)
+      {
+        code: "FHIR Claim", name: "HL7 FHIR R4 Claim Resource", cat: "fhir", diagram: "fhir",
+        plain: "Modern JSON/API equivalent of an 837 claim or a prior authorization request payload.",
+        action: "Validate required profiles (patient, provider, coverage, diagnosis, procedure) before sending to avoid immediate OperationOutcome errors.",
+        related: ["FHIR ClaimResponse", "Da Vinci PAS", "837P/837I"],
+        symptoms: ["modern json claim api", "fhir billing request", "rest api prior auth request", "claim resource payload"]
+      },
+      {
+        code: "FHIR ClaimResponse", name: "HL7 FHIR R4 ClaimResponse Resource", cat: "fhir", diagram: "fhir",
+        plain: "The payer's structured JSON answer to a Claim or prior auth request: approved, pended, denied, or queued with reason codes.",
+        action: "Never allow autonomous systems to treat an adverse ClaimResponse as final without mandatory physician HITL review where required (CMS-4201-F / SB 1120).",
+        related: ["FHIR Claim", "Da Vinci PAS", "Peer-to-Peer Review"],
+        symptoms: ["json answer to claim", "api prior auth decision", "approved pended denied json", "payer api response"]
+      },
+      {
+        code: "FHIR ExplanationOfBenefit", name: "HL7 FHIR R4 EOB Resource", cat: "fhir", diagram: "fhir",
+        plain: "Patient- and app-facing JSON combining what was billed (Claim) and how it was paid/adjusted (ClaimResponse / 835).",
+        action: "Use ExplanationOfBenefit in Patient Access APIs and payer transparency workflows while keeping strict HIPAA minimum-necessary redaction.",
+        related: ["835 ERA", "FHIR Coverage", "FHIR ClaimResponse"],
+        symptoms: ["api eob", "patient access api billing", "combined claim and payment json", "digital explanation of benefits"]
+      },
+      {
+        code: "FHIR Coverage", name: "HL7 FHIR R4 Coverage Resource", cat: "fhir", diagram: "elig",
+        plain: "Structured JSON representing an insurance policy: subscriber, payer, member ID, coverage period, and plan class.",
+        action: "Check active period dates and subscriber-to-patient match before submission to prevent CARC 27 and coverage-mismatch quarantines.",
+        related: ["270/271", "CARC 27", "COB"],
+        symptoms: ["json insurance card", "member policy api object", "coverage start end dates", "active plan resource"]
+      },
+      {
+        code: "Da Vinci PAS", name: "Prior Authorization Support (IG)", cat: "fhir", diagram: "pa",
+        plain: "FHIR implementation guide letting EHRs submit prior authorizations over real-time APIs (often bridged to X12 278 behind the scenes).",
+        action: "Inspect ClaimResponse outcome (`queued`, `complete`, `error`) and enforce hard stall detection on long-polling pending responses.",
+        related: ["X12 278", "CARC 197", "Da Vinci CRD / DTR"],
+        symptoms: ["real time fhir prior auth", "ehr api preapproval", "cms 0057 f api", "automated pa submission", "pas bundle"]
+      },
+      {
+        code: "Da Vinci CRD", name: "Coverage Requirements Discovery (IG)", cat: "fhir", diagram: "fhir",
+        plain: "CDS Hooks API that tells a doctor inside the EHR — before ordering — whether a test or drug needs prior auth or documentation.",
+        action: "Trigger CRD at order-select/order-sign so staff catch missing auth requirements days before service instead of getting a CARC 197 denial.",
+        related: ["Da Vinci DTR", "Da Vinci PAS", "CARC 197"],
+        symptoms: ["check if auth needed inside ehr", "cds hooks prior auth warning", "order entry payer rule check", "know before ordering"]
+      },
+      {
+        code: "Da Vinci DTR", name: "Documentation Templates & Rules (IG)", cat: "fhir", diagram: "fhir",
+        plain: "FHIR Questionnaire workflow that pulls clinical notes from the EHR automatically to satisfy a payer's prior-auth checklist.",
+        action: "Review auto-populated CQL answers for completeness before signing and handing off to Da Vinci PAS.",
+        related: ["Da Vinci CRD", "Da Vinci PAS", "CARC 50"],
+        symptoms: ["auto fill prior auth form", "ehr checklist questionnaire", "pull chart notes for payer", "documentation template rules"]
+      },
+
+      // Payer Tactics & Ops (11)
+      {
+        code: "Recoupment", name: "Recoupment / Clawback / Offset", cat: "ops", diagram: "clawback",
+        plain: "The payer takes back money it already paid on a past claim — usually by subtracting it from a future check for a different patient.",
+        action: "Look for negative CLP/PLB lines (WO/CS) on the 835, verify the audit reason and state recoupment time limit, and appeal before offset finalizes.",
+        related: ["835 ERA", "RADV / Upcoding Audit", "PI"],
+        symptoms: ["payer clawed back claim", "insurance took money back", "negative payment on check", "deducted from future check", "retroactive takeback", "plb offset"]
+      },
+      {
+        code: "Timely Filing", name: "Timely Filing Limit", cat: "ops", diagram: "timeline",
+        plain: "Strict contract deadline (typically 90–180 days commercial, 12 months Medicare) to submit an initial claim or appeal.",
+        action: "Keep immutable 277CA acceptance timestamps and automate aging alerts at 30/60/90 days before each payer's deadline.",
+        related: ["CARC 29", "277CA", "276/277"],
+        symptoms: ["filing deadline clock", "how long to submit claim", "90 day commercial limit", "one year medicare window", "claim aging out"]
+      },
+      {
+        code: "COB", name: "Coordination of Benefits", cat: "ops", diagram: "cob",
+        plain: "Rules deciding which insurance pays first (primary), second (secondary), or third when a patient has multiple plans.",
+        action: "Use the birthday rule for dependents, verify Medicare Secondary Payer (MSP) rules, and confirm primary EOB before secondary billing.",
+        related: ["CARC 22", "Crossover Claim", "OA"],
+        symptoms: ["two insurance plans", "which plan pays first", "birthday rule dependents", "medicare secondary payer", "primary and secondary billing"]
+      },
+      {
+        code: "LCD / NCD", name: "Local / National Coverage Determination", cat: "ops", diagram: "appeal",
+        plain: "Official Medicare rules listing which diagnoses, conditions, and chart notes prove a procedure or drug is medically necessary.",
+        action: "Match every billed CPT code against the active LCD/NCD article for your state's MAC before submission or when writing a CARC 50 appeal.",
+        related: ["CARC 50", "CARC 151", "Peer-to-Peer Review"],
+        symptoms: ["medicare coverage policy", "approved diagnosis list", "payer medical policy rules", "covered indications check"]
+      },
+      {
+        code: "NCCI / Mod 59", name: "NCCI Edits & Distinct Service Modifiers (59/XE/XS/XP/XU)", cat: "ops", diagram: "bundle",
+        plain: "CMS code-pair edits preventing double payment for services normally performed together; modifiers prove a service was genuinely separate.",
+        action: "Prefer specific X-modifiers (XE separate encounter, XS separate structure, XP separate practitioner, XU unusual) over generic modifier 59.",
+        related: ["CARC 97", "Bundling / Downcoding", "CARC 18"],
+        symptoms: ["modifier to unbundle", "separate anatomical site", "different session same day", "59 vs xs xe", "code pair edit conflict"]
+      },
+      {
+        code: "Bundling / Downcoding", name: "Automatic Bundling & Level Downcoding", cat: "ops", diagram: "bundle",
+        plain: "Payer tactic collapsing two codes into one (bundling) or lowering an E/M visit level (e.g., 99214 -> 99213) to pay less.",
+        action: "Track downcoding rates by payer & CPT code; submit MDM/time-based chart documentation and contest systematic blanket downcoding.",
+        related: ["CARC 97", "PI", "835 ERA"],
+        symptoms: ["paid lower visit level", "99214 changed to 99213", "collapsed codes", "algorithm lowered my code", "payer downgraded claim"]
+      },
+      {
+        code: "Rejection vs Denial", name: "Clearinghouse Rejection vs Payer Denial", cat: "ops", diagram: "reject",
+        plain: "A rejection bounces at the front door (syntax/missing ID) before review; a denial is an official payer decision after adjudication.",
+        action: "Never mix the two in analytics: fix & resubmit rejections immediately (no appeal); appeal or adjust denials based on CARC/RARC.",
+        related: ["277CA", "TA1 / 999", "835 ERA"],
+        symptoms: ["difference rejection and denial", "bounced vs denied", "should i appeal or resubmit", "clearinghouse bounce"]
+      },
+      {
+        code: "Peer-to-Peer", name: "Peer-to-Peer Review (P2P)", cat: "ops", diagram: "appeal",
+        plain: "Live phone call between the treating physician and the payer's medical director to overturn an adverse prior-auth or inpatient denial.",
+        action: "Schedule inside the payer's narrow P2P window (often 24–72 hours), bring concise criteria bullets, and escalate adverse UM decisions to a licensed physician.",
+        related: ["CARC 50", "CARC 197", "IRO Appeal"],
+        symptoms: ["doctor peer review call", "talk to payer medical director", "overturn prior auth denial", "urgent physician call"]
+      },
+      {
+        code: "IRO Appeal", name: "External Appeal / Independent Review Organization", cat: "ops", diagram: "appeal",
+        plain: "Final escalation to an independent third-party physician outside the insurer whose decision is typically binding on the payer.",
+        action: "Exhaust internal appeal levels within deadlines, then assemble the complete clinical packet citing guidelines and peer-reviewed evidence.",
+        related: ["Peer-to-Peer", "CARC 50", "LCD / NCD"],
+        symptoms: ["third party appeal", "outside independent doctor review", "payer denied internal appeal", "binding external review"]
+      },
+      {
+        code: "NSA / IDR", name: "No Surprises Act Independent Dispute Resolution", cat: "ops", diagram: "appeal",
+        plain: "Federal baseball-style arbitration deciding payment between out-of-network providers and payers for emergency or surprise bills.",
+        action: "Open the 30-business-day negotiation window quickly; if unresolved, submit IDR offer inside the 4-business-day deadline.",
+        related: ["CARC 45", "PR", "IRO Appeal"],
+        symptoms: ["surprise out of network bill", "baseball arbitration payment", "emergency out of network dispute", "qualifying payment amount"]
+      },
+      {
+        code: "RADV / Clean Claim", name: "RADV Audit & Clean Claim Rate", cat: "ops", diagram: "clawback",
+        plain: "RADV audits verify Medicare Advantage risk-adjustment diagnoses match chart records; Clean Claim Rate tracks % accepted & paid first try.",
+        action: "Treat missing codes, bad NPIs, and unsupported HCC diagnoses before submission — prevention beats fighting post-pay audits.",
+        related: ["Recoupment", "RARC MA130", "X12 837P/837I"],
+        symptoms: ["upcoding audit", "risk adjustment chart audit", "first pass yield", "paid first time metric", "medicare advantage audit"]
+      }
+    ];
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function diagSvg(kind) {
+      var box = function (x, label, sub, accent) {
+        var fill = accent ? "var(--accent-bg)" : "var(--canvas)";
+        var stroke = accent ? "var(--accent)" : "var(--rule)";
+        var tc = accent ? "var(--accent)" : "var(--ink)";
+        return '<rect x="' + x + '" y="14" width="96" height="44" rx="7" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4"/>' +
+          '<text x="' + (x + 48) + '" y="33" text-anchor="middle" font-size="11" font-weight="600" fill="' + tc + '">' + label + '</text>' +
+          '<text x="' + (x + 48) + '" y="48" text-anchor="middle" font-size="9.5" fill="var(--ink-2)">' + sub + '</text>';
+      };
+      var arrow = function (x1, x2, dash) {
+        return '<line x1="' + x1 + '" y1="36" x2="' + (x2 - 5) + '" y2="36" stroke="var(--ink-2)" stroke-width="1.4"' + (dash ? ' stroke-dasharray="3 3"' : '') + '/>' +
+          '<polygon points="' + x2 + ',36 ' + (x2 - 6) + ',32.5 ' + (x2 - 6) + ',39.5" fill="var(--ink-2)"/>';
+      };
+      var maps = {
+        carc: [box(4, "837 Claim", "Provider", false), arrow(100, 128), box(128, "Adjudicate", "Payer edit", true), arrow(224, 252), box(252, "835 CARC", "Code + action", false)],
+        pa: [box(4, "Order / Plan", "Before care", false), arrow(100, 128), box(128, "278 / PAS", "Auth check", true), arrow(224, 252), box(252, "Auth # / HITL", "Or CARC 197", false)],
+        elig: [box(4, "270 Inquiry", "Before visit", false), arrow(100, 128), box(128, "Coverage", "FHIR / Payer", true), arrow(224, 252), box(252, "271 Reply", "Active / copay", false)],
+        cob: [box(4, "Primary Plan", "Pays first", true), arrow(100, 128), box(128, "Primary 835", "EOB attached", false), arrow(224, 252), box(252, "Secondary", "Remaining bal", false)],
+        timeline: [box(4, "Service Date", "Day 0", false), arrow(100, 128), box(128, "277CA Proof", "Timely clock", true), arrow(224, 252), box(252, "Deadline", "90-365 days", false)],
+        bundle: [box(4, "CPT A + B", "Same day", false), arrow(100, 128), box(128, "NCCI Edit", "Mod 59/XE/XS", true), arrow(224, 252), box(252, "Paid / 97", "Separate or not", false)],
+        appeal: [box(4, "Denial / UM", "Not final", false), arrow(100, 128), box(128, "P2P / Notes", "MD criteria", true), arrow(224, 252), box(252, "Appeal / IRO", "Final decision", false)],
+        group: [box(4, "Billed $", "Total charge", false), arrow(100, 128), box(128, "CO / PI / OA", "Write-off/adj", true), arrow(224, 252), box(252, "PR Balance", "Patient owes", false)],
+        x12: [box(4, "Provider EHR", "837 / 276", false), arrow(100, 128), box(128, "Clearinghouse", "999 / 277CA", true), arrow(224, 252), box(252, "Payer", "277 / 835 ERA", false)],
+        reject: [box(4, "837 Submit", "Syntax check", false), arrow(100, 128), box(128, "999 / 277CA", "Bounced here", true), arrow(224, 252), box(252, "Fix & Refile", "No appeal", false)],
+        fhir: [box(4, "EHR App", "CRD / DTR", false), arrow(100, 128), box(128, "FHIR Claim", "PAS JSON API", true), arrow(224, 252), box(252, "ClaimResp", "Approved/Pend", false)],
+        clawback: [box(4, "Paid Claim", "Past check", false), arrow(100, 128), box(128, "Post-Pay Audit", "Offset / PLB", true), arrow(224, 252), box(252, "Recouped", "Appeal/rebut", false)]
+      };
+      var parts = maps[kind] || maps.carc;
+      return '<svg viewBox="0 0 352 72" role="img" aria-label="Claim flow diagram">' + parts.join("") + '</svg>';
+    }
+
+    var state = { query: "", cat: "all" };
+    var qEl = document.getElementById("q");
+    var resultsEl = document.getElementById("results");
+    var countEl = document.getElementById("result-count");
+    var tabsEl = document.getElementById("cat-tabs");
+    var chipsEl = document.getElementById("example-chips");
+    var clearBtn = document.getElementById("clear-btn");
+    var themeBtn = document.getElementById("theme-toggle");
+
+    var catLabelMap = {};
+    CATEGORIES.forEach(function (c) { catLabelMap[c.id] = c.label; });
+
+    function tokenize(str) {
+      return str.toLowerCase().replace(/[^a-z0-9/]+/g, " ").trim().split(/\s+/).filter(Boolean);
+    }
+
+    function scoreTerm(t, rawQ) {
+      var q = rawQ.trim().toLowerCase();
+      if (!q) return { score: 1, matchedSymptom: "" };
+      var score = 0;
+      var matchedSymptom = "";
+      var codeLow = t.code.toLowerCase();
+      var nameLow = t.name.toLowerCase();
+      var plainLow = t.plain.toLowerCase();
+      var actionLow = t.action.toLowerCase();
+      var relLow = t.related.join(" ").toLowerCase();
+      var symLows = t.symptoms.map(function (s) { return s.toLowerCase(); });
+
+      if (codeLow === q || codeLow.replace(/\s+/g, "") === q.replace(/\s+/g, "")) score += 120;
+      else if (codeLow.indexOf(q) !== -1) score += 60;
+      if (nameLow.indexOf(q) !== -1) score += 45;
+
+      for (var i = 0; i < symLows.length; i++) {
+        if (symLows[i] === q) { score += 100; matchedSymptom = t.symptoms[i]; }
+        else if (symLows[i].indexOf(q) !== -1) { score += 65; if (!matchedSymptom) matchedSymptom = t.symptoms[i]; }
+      }
+      if (plainLow.indexOf(q) !== -1) score += 30;
+      if (actionLow.indexOf(q) !== -1) score += 18;
+      if (relLow.indexOf(q) !== -1) score += 15;
+
+      var tokens = tokenize(q);
+      var hay = [codeLow, nameLow, plainLow, actionLow, relLow, symLows.join(" ")].join(" ");
+      var tokenHits = 0;
+      tokens.forEach(function (tok) {
+        if (tok.length < 2) return;
+        var hit = false;
+        if (codeLow.indexOf(tok) !== -1) { score += 22; hit = true; }
+        if (nameLow.indexOf(tok) !== -1) { score += 14; hit = true; }
+        for (var j = 0; j < symLows.length; j++) {
+          if (symLows[j].indexOf(tok) !== -1) {
+            score += 18;
+            hit = true;
+            if (!matchedSymptom) matchedSymptom = t.symptoms[j];
+            break;
+          }
+        }
+        if (hay.indexOf(tok) !== -1 && !hit) { score += 8; hit = true; }
+        var syns = SYNONYMS[tok];
+        if (syns) {
+          for (var k = 0; k < syns.length; k++) {
+            if (hay.indexOf(syns[k]) !== -1) {
+              score += 11;
+              hit = true;
+              if (!matchedSymptom) {
+                for (var m = 0; m < symLows.length; m++) {
+                  if (symLows[m].indexOf(syns[k]) !== -1) { matchedSymptom = t.symptoms[m]; break; }
+                }
+              }
+              break;
+            }
+          }
+        }
+        if (hit) tokenHits += 1;
+      });
+      if (tokens.length > 1 && tokenHits === tokens.length) score += 25;
+      return { score: score, matchedSymptom: matchedSymptom };
+    }
+
+    function renderChips() {
+      chipsEl.innerHTML = EXAMPLES.map(function (ex) {
+        return '<button type="button" class="chip" data-example="' + esc(ex) + '">' + esc(ex) + '</button>';
+      }).join("");
+      chipsEl.querySelectorAll(".chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.query = btn.getAttribute("data-example") || "";
+          state.cat = "all";
+          qEl.value = state.query;
+          render();
+        });
+      });
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = CATEGORIES.map(function (c) {
+        var n = c.id === "all" ? TERMS.length : TERMS.filter(function (t) { return t.cat === c.id; }).length;
+        return '<button type="button" class="tab" data-cat="' + c.id + '" aria-pressed="' + (state.cat === c.id ? "true" : "false") + '">' +
+          esc(c.label) + ' (' + n + ')</button>';
+      }).join("");
+      tabsEl.querySelectorAll(".tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.cat = btn.getAttribute("data-cat") || "all";
+          render();
+        });
+      });
+    }
+
+    function render() {
+      renderTabs();
+      var q = state.query.trim();
+      var rows = TERMS.filter(function (t) {
+        return state.cat === "all" || t.cat === state.cat;
+      }).map(function (t) {
+        var sc = scoreTerm(t, q);
+        return { term: t, score: sc.score, matchedSymptom: sc.matchedSymptom };
+      }).filter(function (r) {
+        return !q || r.score > 0;
+      });
+
+      if (q) {
+        rows.sort(function (a, b) { return b.score - a.score || a.term.code.localeCompare(b.term.code); });
+      }
+
+      countEl.textContent = q
+        ? rows.length + " match" + (rows.length === 1 ? "" : "es") + " for \"" + q + "\""
+        : rows.length + " of " + TERMS.length + " terms";
+
+      if (!rows.length) {
+        resultsEl.innerHTML =
+          '<div class="empty"><h2>No matching term found</h2>' +
+          '<p>Try simpler words like <strong>&ldquo;taken back&rdquo;</strong>, <strong>&ldquo;too late&rdquo;</strong>, <strong>&ldquo;prior auth&rdquo;</strong>, or <strong>&ldquo;bundled&rdquo;</strong>.</p>' +
+          '<button type="button" class="btn" id="empty-reset">Show all 45 terms</button></div>';
+        var resetBtn = document.getElementById("empty-reset");
+        if (resetBtn) resetBtn.addEventListener("click", function () {
+          state.query = "";
+          state.cat = "all";
+          qEl.value = "";
+          render();
+          qEl.focus();
+        });
+        return;
+      }
+
+      resultsEl.innerHTML = rows.map(function (r, idx) {
+        var t = r.term;
+        var matchHtml = q && r.matchedSymptom
+          ? '<p class="match-note">Matched description: <strong>&ldquo;' + esc(r.matchedSymptom) + '&rdquo;</strong></p>'
+          : "";
+        var symHtml = t.symptoms.slice(0, 4).map(function (s) {
+          return '<span class="symptom-pill">&ldquo;' + esc(s) + '&rdquo;</span>';
+        }).join("");
+        return (
+          '<article class="term-card">' +
+            '<div class="card-head">' +
+              '<span class="code-pill">' + esc(t.code) + '</span>' +
+              '<span class="cat-tag">' + esc(catLabelMap[t.cat] || t.cat) + '</span>' +
+            '</div>' +
+            '<h2>' + esc(t.name) + '</h2>' +
+            '<p class="plain-def">' + esc(t.plain) + '</p>' +
+            matchHtml +
+            '<div class="diagram-box">' + diagSvg(t.diagram) + '</div>' +
+            '<p class="card-meta"><strong>What to do:</strong> ' + esc(t.action) + '</p>' +
+            '<div class="symptoms" aria-label="Plain-English descriptions">' + symHtml + '</div>' +
+            '<div class="card-foot">' +
+              '<span>Related: ' + esc(t.related.join(" · ")) + '</span>' +
+              '<button type="button" class="copy-btn" data-copy-idx="' + idx + '">Copy</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join("");
+
+      resultsEl.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var i = Number(btn.getAttribute("data-copy-idx"));
+          var row = rows[i];
+          if (!row) return;
+          var t = row.term;
+          var txt = t.code + " — " + t.name + "\n" + t.plain + "\nWhat to do: " + t.action + "\nRelated: " + t.related.join(", ");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              btn.textContent = "Copied";
+              setTimeout(function () { btn.textContent = "Copy"; }, 1200);
+            }).catch(function () { btn.textContent = "Copy failed"; });
+          }
+        });
+      });
+    }
+
+    qEl.addEventListener("input", function () {
+      state.query = qEl.value || "";
+      render();
+    });
+    clearBtn.addEventListener("click", function () {
+      state.query = "";
+      state.cat = "all";
+      qEl.value = "";
+      render();
+      qEl.focus();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && document.activeElement !== qEl && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        qEl.focus();
+      } else if (e.key === "Escape" && (document.activeElement === qEl || state.query)) {
+        state.query = "";
+        qEl.value = "";
+        render();
+      }
+    });
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    }
+    themeBtn.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+    });
+
+    renderChips();
+    render();
+  })();
+  </script>
+</body>
+</html>
