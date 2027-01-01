@@ -1,0 +1,24 @@
+# Healthcare Denials, X12 EDI & FHIR Glossary
+
+Zero-backend, zero-network (`connect-src 'none'`) single-file glossary mapping plain-English claim symptoms to 45 real healthcare revenue-cycle, ANSI X12 5010, and HL7 FHIR R4 / Da Vinci terms.
+
+## Deep Links
+
+- `#q=<url-encoded query>` pre-populates search on load (e.g. `#q=CARC%20197`, `#q=payer%20clawed%20back%20claim`).
+
+## Categories (45 Terms Total)
+
+- `denial` (16): CARC 16, 18, 22, 27, 29, 45, 50, 96, 97, 109, 119, 151, 197, 204; RARC N30, MA130
+- `group` (4): CO, PR, OA, PI
+- `x12` (7): X12 837P/837I, 835, 270/271, 276/277, 277CA, 278, TA1/999
+- `fhir` (7): FHIR Claim, ClaimResponse, ExplanationOfBenefit, Coverage, Da Vinci PAS, CRD, DTR
+- `ops` (11): Recoupment, Timely Filing, COB, LCD/NCD, NCCI/Mod 59, Bundling/Downcoding, Rejection vs Denial, Peer-to-Peer, IRO Appeal, NSA/IDR, RADV/Clean Claim
+
+## JavaScript API
+
+- `window.glossary.terms` — shallow copy of the 45-entry array.
+- `window.glossary.search(query, category?)` — returns matching entries sorted by relevance (`code`, `name`, `cat`, `score`, `matchedSymptom`, `term`).
+
+## Privacy & Regulatory Note
+
+Educational reference only; zero PHI, zero tracking, zero network calls.

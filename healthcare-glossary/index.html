@@ -657,7 +657,7 @@ footer {
       {
         code: "X12 278", name: "Prior Authorization / Health Care Services Review", cat: "x12", diagram: "pa",
         plain: "The legacy EDI transaction used to request, renew, or check prior authorization approval before performing a service.",
-        action: "Track pending-info requests and urgent PA clocks (CMS-4201-F mandates 72h urgent / 7d standard turnaround for affected payers).",
+        action: "Track pending-info requests and urgent PA clocks (CMS-0057-F mandates 72h expedited / 7-day standard turnaround for affected payers).",
         related: ["CARC 197", "Da Vinci PAS", "FHIR Claim"],
         symptoms: ["request prior auth edi", "legacy preapproval message", "pending info auth", "approval before surgery"]
       },
@@ -1012,26 +1012,72 @@ footer {
           if (!row) return;
           var t = row.term;
           var txt = t.code + " — " + t.name + "\n" + t.plain + "\nWhat to do: " + t.action + "\nRelated: " + t.related.join(", ");
+          var done = function (ok) {
+            btn.textContent = ok ? "Copied" : "Copy failed";
+            setTimeout(function () { btn.textContent = "Copy"; }, 1200);
+          };
+          var fallbackCopy = function () {
+            try {
+              var ta = document.createElement("textarea");
+              ta.value = txt;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              var ok = document.execCommand("copy");
+              document.body.removeChild(ta);
+              done(ok);
+            } catch (_) {
+              done(false);
+            }
+          };
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(function () {
-              btn.textContent = "Copied";
-              setTimeout(function () { btn.textContent = "Copy"; }, 1200);
-            }).catch(function () { btn.textContent = "Copy failed"; });
+            navigator.clipboard.writeText(txt).then(function () { done(true); }).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
           }
         });
       });
     }
 
+    function syncHashFromState() {
+      try {
+        var q = state.query.trim();
+        var nextHash = q ? "#q=" + encodeURIComponent(q) : "";
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, "", nextHash || (window.location.pathname + window.location.search));
+        }
+      } catch (_) {}
+    }
+
+    function loadStateFromHash() {
+      try {
+        var h = window.location.hash || "";
+        if (h.indexOf("#q=") === 0) {
+          state.query = decodeURIComponent(h.slice(3).replace(/\+/g, " "));
+          qEl.value = state.query;
+        }
+      } catch (_) {}
+    }
+
     qEl.addEventListener("input", function () {
       state.query = qEl.value || "";
+      syncHashFromState();
       render();
     });
     clearBtn.addEventListener("click", function () {
       state.query = "";
       state.cat = "all";
       qEl.value = "";
+      syncHashFromState();
       render();
       qEl.focus();
+    });
+    window.addEventListener("hashchange", function () {
+      loadStateFromHash();
+      state.cat = "all";
+      render();
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "/" && document.activeElement !== qEl && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -1040,6 +1086,7 @@ footer {
       } else if (e.key === "Escape" && (document.activeElement === qEl || state.query)) {
         state.query = "";
         qEl.value = "";
+        syncHashFromState();
         render();
       }
     });
@@ -1053,6 +1100,24 @@ footer {
       setTheme(next);
     });
 
+    window.glossary = {
+      terms: TERMS.slice(),
+      search: function (query, cat) {
+        var q = String(query || "").trim();
+        return TERMS.filter(function (t) {
+          return !cat || cat === "all" || t.cat === cat;
+        }).map(function (t) {
+          var sc = scoreTerm(t, q);
+          return { code: t.code, name: t.name, cat: t.cat, score: sc.score, matchedSymptom: sc.matchedSymptom, term: t };
+        }).filter(function (r) {
+          return !q || r.score > 0;
+        }).sort(function (a, b) {
+          return b.score - a.score || a.code.localeCompare(b.code);
+        });
+      }
+    };
+
+    loadStateFromHash();
     renderChips();
     render();
   })();
