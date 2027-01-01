@@ -26,6 +26,7 @@ Each tool is **one static HTML file** with **zero backend**, **zero sign-in**, *
 | **TextEditor** | [texteditor.8020lab.com](https://texteditor.8020lab.com/) | Virtualized 100k+ line editor, RFC-4180 CSV cell mode, regex/batch replace, box/column edit, side-by-side diff, JSON macro recorder, a workspace file that saves every tab and reopens it later | [`/llms.txt`](https://texteditor.8020lab.com/llms.txt) · `window.textEditor` · `#d=` |
 | **Sketch** | [sketch.8020lab.com](https://sketch.8020lab.com/) | Flowcharts, decision diamonds, right-angle auto-routing, animated path playback, Save as file and Open a file, PNG and SVG exports that reopen as the drawing, Mermaid flowcharts out and in | [`/llms.txt`](https://sketch.8020lab.com/llms.txt) · `window.sketch` · `#d=` |
 | **Mindmap** | [mindmap.8020lab.com](https://mindmap.8020lab.com/) | Radial, tree, org, and flowchart layouts, outline paste, `#brand=` palette extraction, Save as file and Open a file, OPML and Markdown out and in, Mermaid flowcharts in, PNG and SVG exports that reopen as the map | [`/llms.txt`](https://mindmap.8020lab.com/llms.txt) · `window.mindmap` · `#d=` |
+| **Healthcare Glossary** | `./healthcare-glossary/` *(ready to deploy)* | 45-term plain-English symptom search glossary covering CARC/RARC denial codes, Group Codes, X12 5010, FHIR R4 / Da Vinci, and payer tactics, with inline SVG claim flows | `./healthcare-glossary/llms.txt` · `window.glossary` · `#q=` |
 
 ---
 
